@@ -1,6 +1,6 @@
 local skill_icon_tag = {}
 
----The icon tags the game gives every buff skill and every debuff skill.
+---The generic buff icon and the generic debuff icon.
 ---@type table<string, true>
 local GENERIC_ICON_TAGS = {
   ["UI.Skill.Action.Icon.Support"] = true,

@@ -2,8 +2,9 @@
 local assert = require("luassert")
 local skill_icon_tag = require("skill_icon_tag")
 
-local SLOW = 7
-local HASTE = 8
+-- The game's status effect numbers (`eUnitStatusCondition`); 13 has no icon tag.
+local SLOW = 12
+local HASTE = 33
 local UNTAGGED = 13
 
 ---@type table<integer, string>
