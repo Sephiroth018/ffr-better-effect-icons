@@ -64,7 +64,9 @@ jobs:
         run: busted --coverage
       - name: Check coverage
         run: |
-          coverage=$(awk '/^Total/ { sub("%", "", $NF); total = $NF } END { print total }' luacov.report.out)
-          echo "Coverage: ${coverage:-missing}%, threshold ${COVERAGE_THRESHOLD}%"
-          awk -v coverage="${coverage}" -v threshold="${COVERAGE_THRESHOLD}" \
-            'BEGIN { exit !(coverage != "" && coverage + 0 >= threshold + 0) }'
+          awk -v threshold="${COVERAGE_THRESHOLD}" '
+            /^Total/ { sub("%", "", $NF); coverage = $NF }
+            END {
+              printf "Coverage: %s%%, threshold %s%%\n", (coverage == "" ? "missing" : coverage), threshold
+              exit !(coverage != "" && coverage + 0 >= threshold + 0)
+            }' luacov.report.out
