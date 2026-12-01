@@ -26,16 +26,24 @@ Nothing but the skeleton exists yet. How the mod replaces an icon is an architec
 - **`BetterEffectIcons/` is the mod folder**, as UE4SS loads it from its `Mods` folder: `Scripts/main.lua` (the entry
   file UE4SS runs) and `enabled.txt` (its presence enables the mod).
 - **Everything else is repository-only:** `CLAUDE.md`, the README and LICENSE, the tools' configuration,
-  `tools/` (development scripts), `types/` (type definitions for `emmylua_check`) and `.github/`.- **`.claude/shared/` holds the copy of the shared files** this file imports (see "Hygiene"); the language files this
+  `tools/` (development scripts), `spec/` (busted specs), `types/` (type definitions for `emmylua_check`) and
+  `.github/`.
+- **`.claude/shared/` holds the copy of the shared files** this file imports (see "Hygiene"); the language files this
   project doesn't use and `repository-setup.md` come with it.
 
 ## Commands
 
 `ci.yml` pins the tool versions; `.emmyrc.json`'s `$schema` URL follows its EmmyLua version. StyLua and `emmylua_check`
-come from their GitHub releases, on `PATH`.
+come from their GitHub releases, on `PATH`. Lua 5.4 and LuaRocks come from lua.org and luarocks.org, and LuaRocks installs
+busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks' tree must be on `PATH` too.
 
 - **Format:** `stylua .`; CI runs `stylua --check .`.
 - **Static checks:** `emmylua_check --warnings-as-errors .`
+- **Tests:** `busted --coverage`, from the repository root; `.busted` puts `BetterEffectIcons/Scripts/` on the module
+  path, and LuaCov writes its report to `luacov.report.out`. Every module lives in `BetterEffectIcons/Scripts/`, which
+  `spec/` mirrors: a module's spec is `spec/<module>_spec.lua`. busted's and luassert's types are vendored like UE4SS's
+  in `types/busted/` and `types/luassert/`, from LuaCATS. A spec binds `local assert = require("luassert")`: the checker
+  keeps Lua's built-in type for the global `assert` that busted replaces with that module.
 - **Test in the game:** `tools/switch-game-mod.ps1 checkout` swaps an installed copy of the mod in the game's
   `ue4ss\Mods` folder for a junction to the checkout the script lies in; `installed` swaps back (see the script's help).
   A swap takes effect at the game's next start. Remove only a junction, never its target's contents
@@ -86,13 +94,16 @@ In order of authority:
 
 ## Verification
 
-CI runs the Definition of done's steps 2 and 5 (`stylua --check` and `emmylua_check`). Tests aren't defined yet: whether
-the mod gets logic that busted can test outside the game is decided with the plan that adds the first such logic, and
-until then steps 1 and 4 don't apply. Step 3 and everything the player sees are checks in the game by the user, on the
-junction (see "Commands"), listed in the PR's description; Claude then reads `UE4SS.log` for errors from the mod.
+CI runs the Definition of done's steps 2, 4 and 5 (`stylua --check`, `busted --coverage` and `emmylua_check`). Logic
+that doesn't call UE4SS's API is tested with busted. Modules that call UE4SS's API can't run outside the game: `.luacov`
+excludes them by name (for now the entry file `main.lua`), and the coverage threshold in `ci.yml` covers the rest. Step
+3 and everything the player sees are checks in the game by the user, on the junction (see "Commands"), listed in the
+PR's description; Claude then reads `UE4SS.log` for errors from the mod.
 
 A PR that touches only `CLAUDE.md`, the README, dotfiles and dot folders has no checklist: the game loads none of them.
 
 ## Versioning
 
-None yet, and no releases: both are decided before the first version that's given to anyone.
+None yet, and no releases: both are decided before the first version that's given to anyone. Before the first release
+or before the repository is made public, the assumption that the LuaCATS type definitions in `types/busted/` and
+`types/luassert/` are under the MIT license is checked again (see their `SOURCE.md`).

@@ -1,0 +1,5 @@
+return {
+  _all = {
+    lpath = "BetterEffectIcons/Scripts/?.lua",
+  },
+}

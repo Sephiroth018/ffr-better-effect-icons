@@ -4,8 +4,8 @@
     "version": "Lua5.4"
   },
   "workspace": {
-    "ignoreGlobs": ["types/ue4ss/**"],
-    "library": ["types/ue4ss"]
+    "ignoreGlobs": ["types/ue4ss/**", "types/busted/**", "types/luassert/**"],
+    "library": ["types/ue4ss", "types/busted", "types/luassert"]
   },
   "diagnostics": {
     "enables": ["incomplete-signature-doc"]

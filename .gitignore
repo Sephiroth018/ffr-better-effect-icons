@@ -1,3 +1,7 @@
+# LuaCov output
+luacov.stats.out
+luacov.report.out
+
 # Compiled Lua sources
 luac.out
 
