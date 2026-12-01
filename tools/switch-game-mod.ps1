@@ -64,4 +64,6 @@ if ($Mode -eq "checkout") {
 } elseif ($hasSetAside) {
   Move-Item -LiteralPath $setAsidePath -Destination $modPath
   Write-Host "Moved the installed copy back to $modPath"
+} else {
+  Write-Host "Nothing set aside at $setAsidePath to move back."
 }
