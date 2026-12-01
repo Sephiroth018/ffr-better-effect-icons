@@ -1,0 +1,97 @@
+# CLAUDE.md — Better Effect Icons
+
+Three parts: **General** applies to any project, **Lua** to any Lua project, **Project** to this one only; where it
+overrides a General or Lua rule, it wins. General and Lua are the shared files imported below. Instructions never go in
+HTML comments; they're stripped before this file is loaded.
+
+@.claude/shared/general.md
+
+@.claude/shared/lua.md
+
+# Project
+
+A UE4SS Lua mod for Final Fantasy Resonance (Steam, Unreal Engine 5.6). The game shows one generic icon for every
+ability that gives a buff or a debuff; the mod's goal is to show the icon of the effect the ability applies instead. It
+changes no game file: everything happens in memory while the game runs.
+
+The mod's title is **Better Effect Icons**, its name (the mod folder) `BetterEffectIcons`. The repository is a private
+GitHub repository, `Sephiroth018/ffr-better-effect-icons`, and has no GitHub Project: "Help manage the GitHub Project"
+doesn't apply.
+
+Nothing but the skeleton exists yet. How the mod replaces an icon is an architecture decision still to be planned (see
+"Working agreement"), after the open questions under "What's known about the game" are answered.
+
+## Structure
+
+- **`BetterEffectIcons/` is the mod folder**, as UE4SS loads it from its `Mods` folder: `Scripts/main.lua` (the entry
+  file UE4SS runs) and `enabled.txt` (its presence enables the mod).
+- **Everything else is repository-only:** `CLAUDE.md`, the README and LICENSE, the tools' configuration and
+  `.github/`.
+- **`.claude/shared/` holds the copy of the shared files** this file imports (see "Hygiene"); the language files this
+  project doesn't use and `repository-setup.md` come with it.
+
+## Commands
+
+`ci.yml` pins the tool versions; `.emmyrc.json`'s `$schema` URL follows its EmmyLua version. StyLua and `emmylua_check`
+come from their GitHub releases, on `PATH`.
+
+- **Format:** `stylua .`; CI runs `stylua --check .`.
+- **Static checks:** `emmylua_check --warnings-as-errors .`
+- **Test in the game:** a directory junction named `BetterEffectIcons` in the game's `FFRS\Binaries\Win64\ue4ss\Mods`
+  folder, pointing at the checkout's `BetterEffectIcons` folder. Remove only the junction, never its target's contents
+  (`(Get-Item <junction>).Delete()`). UE4SS writes what the mod prints to `ue4ss\UE4SS.log`.
+
+## Game and runtime constraints
+
+- **The game is `FFRS`**: its executable is `FFRS\Binaries\Win64\FFRS-Win64-Shipping.exe` in the install folder, and
+  UE4SS sits next to it in `ue4ss\`. If the install isn't where memory says, ask the user.
+- **UE4SS is the experimental 3.0.1 build**, with the engine version overridden to 5.6 in `UE4SS-settings.ini`. Its Lua
+  is 5.4, which `.emmyrc.json` names.
+- **UE4SS's Lua API has no type definitions in this repository yet**, so `emmylua_check` knows none of its globals
+  (`RegisterHook`, `FindAllOf`, `StaticFindObject`, ...). Where they come from is part of the first plan that uses one.
+- **Game files are never copied into this repository**, and neither are other mods' files.
+
+## What's known about the game
+
+Found by reading the game's file index, the names in its executable and other mods' Lua. None of it is confirmed in the
+running game yet.
+
+- **A skill's icon is one of twelve categories**, the enum `ESkillIcon`: `Aid`, `Attack`, `BadStatus`, `Heal` and the
+  eight elements. The DataTables `DT_SkillIcon`, `DT_CommandSkillIcon` and `DT_ActionSkillIcon` exist; that they map the
+  enum to textures is inferred from their names.
+- **Every status effect has its own texture**, `ICON_BST_<name>` (77 of them). `DT_UnitStatusConditionBrush` exists;
+  that it maps a status effect to its icon is inferred from its name.
+- **A skill's status effects are in the data:** `SKILL_DATA` rows (`DT_SkillData`) have `effectBundleList`, whose
+  entries' `effectId` names a `SKILL_EFFECT_DATA` row (`DT_SkillEffectData`) with a `statusCondition`
+  (`eUnitStatusCondition`), and a `statusCondition` of their own. Another mod reads them from the live DataTables with
+  `FindAllOf("DataTable")` and `ForEachRow`.
+- **Lua can draw a packaged texture**: another mod loads one with `StaticFindObject` or `LoadAsset` and sets it on a
+  UMG `Image` with `SetBrushFromTexture`.
+- **Skill icon widgets:** `WBP_SKillIconEntryLayoutPanel` is the candidate for where a skill's icon is drawn.
+
+Open questions: which widget function sets a skill's icon and whether a hook on it can tell which skill it's for, which
+screens show skill icons (battle commands, ability lists), what to show for a skill with several effects, and the row
+layouts of `DT_SkillIcon` and `DT_UnitStatusConditionBrush`.
+
+## Knowledge sources
+
+In order of authority:
+
+1. **The running game**, through UE4SS's dumps and Live View: classes, properties, DataTable rows and widget trees as
+   they are in memory.
+2. **The game's packaged files**, read with a tool such as FModel, for assets that aren't loaded.
+3. **The UE4SS documentation** (docs.ue4ss.com) for its Lua API.
+4. **Other mods' source and community answers** are hints only, confirmed in the game before relying on them.
+
+## Verification
+
+CI runs the Definition of done's steps 2 and 5 (`stylua --check` and `emmylua_check`). Tests aren't defined yet: whether
+the mod gets logic that busted can test outside the game is decided with the plan that adds the first such logic, and
+until then steps 1 and 4 don't apply. Step 3 and everything the player sees are checks in the game by the user, on the
+junction (see "Commands"), listed in the PR's description; Claude then reads `UE4SS.log` for errors from the mod.
+
+A PR that touches only `CLAUDE.md`, the README, dotfiles and dot folders has no checklist: the game loads none of them.
+
+## Versioning
+
+None yet, and no releases: both are decided before the first version that's given to anyone.

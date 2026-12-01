@@ -1,0 +1,9 @@
+{
+  "$schema": "https://raw.githubusercontent.com/EmmyLuaLs/emmylua-analyzer-rust/0.25.1/crates/emmylua_code_analysis/resources/schema.json",
+  "runtime": {
+    "version": "Lua5.4"
+  },
+  "diagnostics": {
+    "enables": ["incomplete-signature-doc"]
+  }
+}

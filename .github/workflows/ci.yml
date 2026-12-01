@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  format:
+    name: Format (StyLua)
+    # Draft PRs skip CI to save Actions minutes; on a push to main the draft flag is null.
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: JohnnyMorganz/stylua-action@v5
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          version: 2.6.0
+          args: --check .
+
+  check:
+    name: Static checks (EmmyLua)
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    env:
+      EMMYLUA_VERSION: 0.25.1
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install emmylua_check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "${EMMYLUA_VERSION}" --repo EmmyLuaLs/emmylua-analyzer-rust \
+            --pattern emmylua_check-linux-x64.tar.gz --dir "${RUNNER_TEMP}"
+          tar -xzf "${RUNNER_TEMP}/emmylua_check-linux-x64.tar.gz" -C "${RUNNER_TEMP}"
+          echo "${RUNNER_TEMP}" >> "${GITHUB_PATH}"
+      - name: Run emmylua_check
+        run: emmylua_check --warnings-as-errors --output-format github .
