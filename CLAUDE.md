@@ -26,7 +26,9 @@ Nothing but the skeleton exists yet. How the mod replaces an icon is an architec
 - **`BetterEffectIcons/` is the mod folder**, as UE4SS loads it from its `Mods` folder: `Scripts/main.lua` (the entry
   file UE4SS runs) and `enabled.txt` (its presence enables the mod).
 - **Everything else is repository-only:** `CLAUDE.md`, the README and LICENSE, the tools' configuration,
-  `tools/` (development scripts) and `.github/`.
+  `tools/` (development scripts), `types/` (type definitions for `emmylua_check`) and `.github/`.
+- **`types/ue4ss/` is vendored:** UE4SS's own `Types.lua` and its `LICENSE`, unchanged, with `SOURCE.md` naming the
+  commit they come from and how to update them.
 - **`.claude/shared/` holds the copy of the shared files** this file imports (see "Hygiene"); the language files this
   project doesn't use and `repository-setup.md` come with it.
 
@@ -49,8 +51,9 @@ come from their GitHub releases, on `PATH`.
   set, ask the user.
 - **UE4SS is the experimental 3.0.1 build**, with the engine version overridden to 5.6 in `UE4SS-settings.ini`. Its Lua
   is 5.4, which `.emmyrc.json` names.
-- **UE4SS's Lua API has no type definitions in this repository yet**, so `emmylua_check` knows none of its globals
-  (`RegisterHook`, `FindAllOf`, `StaticFindObject`, ...). Where they come from is part of the first plan that uses one.
+- **UE4SS's Lua API is typed by UE4SS's own `Types.lua`** in `types/ue4ss/`, taken from `RE-UE4SS`'s `main` branch.
+  `.emmyrc.json` loads it as a library and keeps it out of the checked files; `.styluaignore` keeps StyLua off it. It's
+  replaced as a whole from upstream, never edited (see its `SOURCE.md`).
 - **Game files are never copied into this repository**, and neither are other mods' files.
 
 ## What's known about the game
