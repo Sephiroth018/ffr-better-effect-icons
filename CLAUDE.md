@@ -25,8 +25,8 @@ Nothing but the skeleton exists yet. How the mod replaces an icon is an architec
 
 - **`BetterEffectIcons/` is the mod folder**, as UE4SS loads it from its `Mods` folder: `Scripts/main.lua` (the entry
   file UE4SS runs) and `enabled.txt` (its presence enables the mod).
-- **Everything else is repository-only:** `CLAUDE.md`, the README and LICENSE, the tools' configuration and
-  `.github/`.
+- **Everything else is repository-only:** `CLAUDE.md`, the README and LICENSE, the tools' configuration,
+  `tools/` (development scripts) and `.github/`.
 - **`.claude/shared/` holds the copy of the shared files** this file imports (see "Hygiene"); the language files this
   project doesn't use and `repository-setup.md` come with it.
 
@@ -37,14 +37,16 @@ come from their GitHub releases, on `PATH`.
 
 - **Format:** `stylua .`; CI runs `stylua --check .`.
 - **Static checks:** `emmylua_check --warnings-as-errors .`
-- **Test in the game:** a directory junction named `BetterEffectIcons` in the game's `FFRS\Binaries\Win64\ue4ss\Mods`
-  folder, pointing at the checkout's `BetterEffectIcons` folder. Remove only the junction, never its target's contents
+- **Test in the game:** `tools/switch-game-mod.ps1 checkout` swaps an installed copy of the mod in the game's
+  `ue4ss\Mods` folder for a junction to the checkout the script lies in; `installed` swaps back (see the script's help).
+  A swap takes effect at the game's next start. Remove only a junction, never its target's contents
   (`(Get-Item <junction>).Delete()`). UE4SS writes what the mod prints to `ue4ss\UE4SS.log`.
 
 ## Game and runtime constraints
 
 - **The game is `FFRS`**: its executable is `FFRS\Binaries\Win64\FFRS-Win64-Shipping.exe` in the install folder, and
-  UE4SS sits next to it in `ue4ss\`. If the install isn't where memory says, ask the user.
+  UE4SS sits next to it in `ue4ss\`. The environment variable `FFR_GAME_FOLDER` names the install folder; if it isn't
+  set, ask the user.
 - **UE4SS is the experimental 3.0.1 build**, with the engine version overridden to 5.6 in `UE4SS-settings.ini`. Its Lua
   is 5.4, which `.emmyrc.json` names.
 - **UE4SS's Lua API has no type definitions in this repository yet**, so `emmylua_check` knows none of its globals
