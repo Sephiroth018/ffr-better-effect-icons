@@ -40,7 +40,10 @@ busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks' tree mus
 - **Format:** `stylua .`; CI runs `stylua --check .`.
 - **Static checks:** `emmylua_check --warnings-as-errors .`
 - **Tests:** `busted --coverage`, from the repository root; `.busted` puts `BetterEffectIcons/Scripts/` on the module
-  path, and LuaCov writes its report to `luacov.report.out`.
+  path, and LuaCov writes its report to `luacov.report.out`. Every module lives in `BetterEffectIcons/Scripts/`, which
+  `spec/` mirrors: a module's spec is `spec/<module>_spec.lua`. busted's and luassert's types are vendored like UE4SS's
+  in `types/busted/` and `types/luassert/`, from LuaCATS. A spec binds `local assert = require("luassert")`: the checker
+  keeps Lua's built-in type for the global `assert` that busted replaces with that module.
 - **Test in the game:** `tools/switch-game-mod.ps1 checkout` swaps an installed copy of the mod in the game's
   `ue4ss\Mods` folder for a junction to the checkout the script lies in; `installed` swaps back (see the script's help).
   A swap takes effect at the game's next start. Remove only a junction, never its target's contents
@@ -54,9 +57,7 @@ busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks' tree mus
 - **UE4SS is the experimental 3.0.1 build**, with the engine version overridden to 5.6 in `UE4SS-settings.ini`. Its Lua
   is 5.4, which `.emmyrc.json` names.
 - **UE4SS's Lua API is typed by UE4SS's own `Types.lua`**, vendored in `types/ue4ss/` from `RE-UE4SS`'s `main` branch;
-  `SOURCE.md` next to it names the commit and how to update it. busted's and luassert's types are vendored the same way
-  in `types/busted/` and `types/luassert/`, from LuaCATS. A spec binds `local assert = require("luassert")`: the checker
-  keeps Lua's built-in type for the global `assert` that busted replaces with that module.
+  `SOURCE.md` next to it names the commit and how to update it.
 - **Game files are never copied into this repository**, and neither are other mods' files.
 
 ## What's known about the game
@@ -103,4 +104,6 @@ A PR that touches only `CLAUDE.md`, the README, dotfiles and dot folders has no 
 
 ## Versioning
 
-None yet, and no releases: both are decided before the first version that's given to anyone.
+None yet, and no releases: both are decided before the first version that's given to anyone. Before the first release
+or before the repository is made public, the assumption that the LuaCATS type definitions in `types/busted/` and
+`types/luassert/` are under the MIT license is checked again (see their `SOURCE.md`).
