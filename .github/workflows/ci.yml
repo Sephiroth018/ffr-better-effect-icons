@@ -41,3 +41,30 @@ jobs:
           echo "${RUNNER_TEMP}" >> "${GITHUB_PATH}"
       - name: Run emmylua_check
         run: emmylua_check --warnings-as-errors --output-format github .
+
+  test:
+    name: Tests (busted)
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    env:
+      COVERAGE_THRESHOLD: 100
+    steps:
+      - uses: actions/checkout@v7
+      - uses: leafo/gh-actions-lua@v13.1.0
+        with:
+          luaVersion: 5.4.9
+      - uses: leafo/gh-actions-luarocks@v6.1.1
+        with:
+          luaRocksVersion: 3.13.0
+      - name: Install busted and LuaCov
+        run: |
+          luarocks install busted 2.3.0-1
+          luarocks install luacov 0.17.0-1
+      - name: Run busted
+        run: busted --coverage
+      - name: Check coverage
+        run: |
+          coverage=$(awk '/^Total/ { sub("%", "", $NF); total = $NF } END { print total }' luacov.report.out)
+          echo "Coverage: ${coverage:-missing}%, threshold ${COVERAGE_THRESHOLD}%"
+          awk -v coverage="${coverage}" -v threshold="${COVERAGE_THRESHOLD}" \
+            'BEGIN { exit !(coverage != "" && coverage + 0 >= threshold + 0) }'
