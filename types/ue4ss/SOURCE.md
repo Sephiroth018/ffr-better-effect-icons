@@ -1,7 +1,7 @@
 # Source
 
-`Types.lua` is UE4SS's own Lua type definition file, and `LICENSE` is UE4SS's license (MIT). Both are copied unchanged
-from [UE4SS-RE/RE-UE4SS](https://github.com/UE4SS-RE/RE-UE4SS):
+`Types.lua` is UE4SS's own Lua type definition file, and `LICENSE` is UE4SS's license (MIT), both from
+[UE4SS-RE/RE-UE4SS](https://github.com/UE4SS-RE/RE-UE4SS):
 
 - `Types.lua` from `assets/Mods/shared/Types.lua`
 - `LICENSE` from `LICENSE`
