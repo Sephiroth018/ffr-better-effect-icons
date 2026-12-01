@@ -37,10 +37,9 @@ come from their GitHub releases, on `PATH`.
 
 - **Format:** `stylua .`; CI runs `stylua --check .`.
 - **Static checks:** `emmylua_check --warnings-as-errors .`
-- **Test in the game:** `tools/switch-game-mod.ps1 checkout` sets an installed `BetterEffectIcons` folder in the game's
-  `FFRS\Binaries\Win64\ue4ss\Mods` aside as `ue4ss\BetterEffectIcons.installed` and puts a directory junction to the
-  checkout it lies in there instead; `tools/switch-game-mod.ps1 installed` removes the junction and moves the installed
-  copy back. A swap takes effect at the game's next start. Remove only a junction, never its target's contents
+- **Test in the game:** `tools/switch-game-mod.ps1 checkout` swaps an installed copy of the mod in the game's
+  `ue4ss\Mods` folder for a junction to the checkout the script lies in; `installed` swaps back (see the script's help).
+  A swap takes effect at the game's next start. Remove only a junction, never its target's contents
   (`(Get-Item <junction>).Delete()`). UE4SS writes what the mod prints to `ue4ss\UE4SS.log`.
 
 ## Game and runtime constraints

@@ -7,9 +7,6 @@ Swaps the installed copy of the mod and a junction to this checkout in the game'
 doesn't load it, and links this checkout in its place. "installed" removes the junction and moves the set-aside folder
 back. A swap takes effect at the game's next start.
 
-.PARAMETER Mode
-checkout or installed.
-
 .PARAMETER GameFolder
 The game's install folder, the one holding FFRS. Defaults to the environment variable FFR_GAME_FOLDER.
 #>
@@ -36,8 +33,11 @@ if (-not (Test-Path -LiteralPath $modsFolder -PathType Container)) {
 }
 $modPath = Join-Path $modsFolder $modName
 $setAsidePath = Join-Path $ue4ssFolder "$modName.installed"
+$checkoutModFolder = Join-Path (Split-Path $PSScriptRoot -Parent) $modName
+if ($Mode -eq "checkout" -and -not (Test-Path -LiteralPath $checkoutModFolder -PathType Container)) {
+  throw "No mod folder at '$checkoutModFolder' to link."
+}
 
-# A junction is a reparse point; the installed copy is a real folder.
 $modItem = Get-Item -LiteralPath $modPath -Force -ErrorAction Ignore
 $hasJunction = $modItem -and $modItem.Attributes.HasFlag([IO.FileAttributes]::ReparsePoint)
 $hasInstalledFolder = $modItem -and -not $hasJunction
@@ -59,7 +59,6 @@ if ($Mode -eq "checkout") {
     Move-Item -LiteralPath $modPath -Destination $setAsidePath
     Write-Host "Moved the installed copy to $setAsidePath"
   }
-  $checkoutModFolder = Join-Path (Split-Path $PSScriptRoot -Parent) $modName
   New-Item -ItemType Junction -Path $modPath -Target $checkoutModFolder | Out-Null
   Write-Host "Linked $modPath -> $checkoutModFolder"
 } elseif ($hasSetAside) {
