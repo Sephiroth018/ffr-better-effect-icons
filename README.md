@@ -1,20 +1,34 @@
 # Better Effect Icons
 
 A [UE4SS](https://github.com/UE4SS-RE/RE-UE4SS) Lua mod for Final Fantasy Resonance (Steam). The game shows one generic
-icon for every ability that gives a buff or a debuff. The goal of this mod is to show the icon of the effect the ability
-applies instead, the same icon the game shows on a unit that has the effect.
+icon for every ability that gives a buff or a debuff. This mod shows the icon of the status effect the ability applies
+instead, the same icon the game shows on a unit that has the effect: in the skill lists and in the battle command list.
 
-The mod is in early development: it loads, but doesn't change any icon yet.
+- Only abilities with the generic buff or debuff icon change; attacks, element spells and heals keep their icon.
+- An ability with several status effects shows the first one that has an icon.
+- Enemy abilities change too, since the game keeps them in the same table. Passive abilities don't change.
+
+The mod changes the game's tables in memory while the game runs, at its start and after every map load. It changes no
+game file and saves nothing: without the mod, the game shows its own icons again at the next start.
 
 ## Installation
 
 The mod needs UE4SS, installed as the game's other UE4SS mods need it. Copy the `BetterEffectIcons` folder into
-`FFRS\Binaries\Win64\ue4ss\Mods` in the game's folder. It changes no game file, so deleting the folder removes it.
+`FFRS\Binaries\Win64\ue4ss\Mods` in the game's folder. Deleting the folder removes it.
 
-## Building
+## Building and testing
 
-There's nothing to build: the `BetterEffectIcons` folder is the mod. Formatting and static checks run in CI;
-`.github/workflows/ci.yml` has the tools, their versions and the commands.
+There's nothing to build: the `BetterEffectIcons` folder is the mod. `.github/workflows/ci.yml` has the tools, their
+versions and the commands CI runs:
+
+- formatting with [StyLua](https://github.com/JohnnyMorganz/StyLua): `stylua --check .`
+- static checks with [EmmyLua](https://github.com/EmmyLuaLs/emmylua-analyzer-rust):
+  `emmylua_check --warnings-as-errors .`
+- tests with [busted](https://lunarmodules.github.io/busted/) on Lua 5.4: `busted --coverage`
+
+The code that reads and writes the game's tables runs only inside the game. To try a checkout there,
+`tools/switch-game-mod.ps1 checkout` links it into the game's `Mods` folder in place of an installed copy, and
+`tools/switch-game-mod.ps1 installed` swaps back; UE4SS writes what the mod logs to `ue4ss\UE4SS.log`.
 
 ## AI disclaimer
 

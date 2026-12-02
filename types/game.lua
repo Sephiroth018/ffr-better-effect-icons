@@ -1,0 +1,50 @@
+---@meta
+
+-- The game's types the mod reads and writes, with only the members it uses. Each class is named after the game's type.
+
+---The members of `UDataTable` the mod uses, for a table whose rows are `T`; UE4SS's definitions type every row as
+---`UScriptStruct`, which they don't declare.
+---@class GameDataTable<T>
+local GameDataTable = {}
+
+---@param RowName string
+---@param RowData T Copied into the table.
+function GameDataTable:AddRow(RowName, RowData) end
+
+---@param RowName string
+---@return T?
+function GameDataTable:FindRow(RowName) end
+
+---@param Callback fun(RowName: string, RowData: T): boolean?
+function GameDataTable:ForEachRow(Callback) end
+
+---@class FGameplayTag
+---@field TagName FName
+
+---The row struct of `DT_UnitStatusConditionBrush` and `CDT_SkillIcon`.
+---@class FGameplayTagBrush
+---@field Tag FGameplayTag
+
+---@class FSKILL_EFFECT_BUNDLE
+---@field effectId integer -1 for an unused slot.
+
+---The row struct of `DT_SkillData`; `SkillIcon` is inherited from `FSKILL_BASE_DATA`.
+---@class FSKILL_DATA
+---@field SkillIcon FGameplayTag
+---@field statusCondition integer `eUnitStatusCondition`.
+---@field effectBundleList TArray<FSKILL_EFFECT_BUNDLE>
+
+---The row struct of `DT_SkillEffectData`.
+---@class FSKILL_EFFECT_DATA
+---@field ID integer
+---@field statusCondition integer `eUnitStatusCondition`.
+
+---@class FUIStatusConditionProperty
+---@field IconTag FGameplayTag `None` for a status effect without an icon.
+
+---@class UCPP_DA_UI_StatusCondition : UObject
+local UCPP_DA_UI_StatusCondition = {}
+
+---@param StatusCondition integer `eUnitStatusCondition`.
+---@return FUIStatusConditionProperty
+function UCPP_DA_UI_StatusCondition:GetStatusConditionProperty(StatusCondition) end
