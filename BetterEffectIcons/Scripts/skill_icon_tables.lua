@@ -11,7 +11,6 @@ local SKILL_ICON_TABLE_PATH = "/Game/Datatable/UI/Skill/CDT_SkillIcon.CDT_SkillI
 local STATUS_EFFECT_DATA_ASSET_PATH = "/Game/UI/Common/Unit/Condition/Data/DA_UI_StatusCondition.DA_UI_StatusCondition"
 
 local COPIED_ROW_NAME_PREFIX = "BetterEffectIcons_"
-local NO_TAG = "None"
 
 ---A skill row and the status effects it applies, in selection order.
 ---@class SkillStatusEffects
@@ -91,27 +90,6 @@ local function list_skill_status_effects(skill_table, status_effect_by_effect_id
   return skills
 end
 
----@param data_asset UCPP_DA_UI_StatusCondition
----@param skills SkillStatusEffects[]
----@return table<integer, string> # A status effect without an icon tag is absent.
-local function map_icon_tag_by_status_effect(data_asset, skills)
-  local icon_tag_by_status_effect = {}
-  for _, skill in ipairs(skills) do
-    for _, status_effect in ipairs(skill.status_effects) do
-      if icon_tag_by_status_effect[status_effect] == nil then
-        icon_tag_by_status_effect[status_effect] =
-          data_asset:GetStatusConditionProperty(status_effect).IconTag.TagName:ToString()
-      end
-    end
-  end
-  for status_effect, icon_tag in pairs(icon_tag_by_status_effect) do
-    if icon_tag == NO_TAG then
-      icon_tag_by_status_effect[status_effect] = nil
-    end
-  end
-  return icon_tag_by_status_effect
-end
-
 ---Copies the status effect icons into the skill icon table and gives every skill with a generic icon its status
 ---effect's icon. Changes nothing when a table or the data asset isn't loaded; safe to run any number of times.
 function skill_icon_tables.apply_status_effect_icons()
@@ -128,7 +106,9 @@ function skill_icon_tables.apply_status_effect_icons()
 
   local copied_count = copy_status_effect_icon_rows(status_effect_icon_table, skill_icon_table)
   local skills = list_skill_status_effects(skill_table, map_status_effect_by_effect_id(skill_effect_table))
-  local icon_tag_by_status_effect = map_icon_tag_by_status_effect(data_asset, skills)
+  local icon_tag_by_status_effect = skill_icon_tag.map_icon_tag_by_status_effect(skills, function(status_effect)
+    return data_asset:GetStatusConditionProperty(status_effect).IconTag.TagName:ToString()
+  end)
   local changed_count = 0
   for _, skill in ipairs(skills) do
     local icon_tag = skill_icon_tag.select_status_effect_icon_tag(

@@ -25,8 +25,8 @@ doesn't apply.
   - `main.lua`, the entry file UE4SS runs: applies the icons on the game thread at the mod's start and after every map
     load.
   - `skill_icon_tables.lua` reads and writes the game's tables (see "How the mod changes an icon"). It calls UE4SS.
-  - `skill_icon_tag.lua` holds the pure rules: which status effects a skill applies, in order, and which icon tag a
-    skill gets.
+  - `skill_icon_tag.lua` holds the pure rules: which status effects a skill applies, in order, which of them have an
+    icon tag, and which icon tag a skill gets.
 - **Everything else is repository-only:** `CLAUDE.md`, the README and LICENSE, the tools' configuration,
   `tools/` (development scripts), `spec/` (busted specs), `types/` (type definitions for `emmylua_check`) and
   `.github/`.
