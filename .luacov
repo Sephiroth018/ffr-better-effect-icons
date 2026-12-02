@@ -1,7 +1,11 @@
 return {
   include = { "^BetterEffectIcons/Scripts/" },
   -- Modules that call UE4SS's API only run inside the game.
-  exclude = { "^BetterEffectIcons/Scripts/main$", "^BetterEffectIcons/Scripts/skill_icon_tables$" },
+  exclude = {
+    "^BetterEffectIcons/Scripts/main$",
+    "^BetterEffectIcons/Scripts/game_objects$",
+    "^BetterEffectIcons/Scripts/skill_icon_tables$",
+  },
   includeuntestedfiles = true,
   runreport = true,
 }

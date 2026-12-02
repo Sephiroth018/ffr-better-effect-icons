@@ -27,6 +27,9 @@ doesn't apply.
   - `skill_icon_tables.lua` reads and writes the game's tables (see "How the mod changes an icon"). It calls UE4SS.
   - `skill_icon_tag.lua` holds the pure rules: which status effects a skill applies, in order, which of them have an
     icon tag, and which icon tag a skill gets.
+  - `game_objects.lua` finds the game's tables and data asset by their paths, each cast to its type, and logs one
+    that isn't loaded. It calls UE4SS.
+  - `mod_log.lua` writes a line with the mod's name to UE4SS's log.
 - **Everything else is repository-only:** `CLAUDE.md`, the README and LICENSE, the tools' configuration,
   `tools/` (development scripts), `spec/` (busted specs), `types/` (type definitions for `emmylua_check`) and
   `.github/`.
@@ -104,7 +107,7 @@ In order of authority:
 
 CI runs the Definition of done's steps 2, 4 and 5 (`stylua --check`, `busted --coverage` and `emmylua_check`). Logic
 that doesn't call UE4SS's API is tested with busted. Modules that call UE4SS's API can't run outside the game: `.luacov`
-excludes them by name (`main.lua` and `skill_icon_tables.lua`), and the coverage threshold in `ci.yml` covers the
+excludes them by name (`main.lua`, `game_objects.lua` and `skill_icon_tables.lua`), and the coverage threshold in `ci.yml` covers the
 rest. Step 3 and everything the player sees are checks in the game by the user, on the junction (see "Commands"),
 listed in the PR's description; Claude then reads `UE4SS.log` for errors from the mod.
 
