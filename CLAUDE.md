@@ -70,7 +70,7 @@ busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks' tree mus
 
 ## How the mod changes an icon
 
-Confirmed in the running game; issue #1 has the investigation.
+Confirmed in the running game.
 
 - **A skill's icon is a gameplay tag:** `SkillIcon` of its `FSKILL_DATA` row in `DT_SkillData`. Every skill entry draws
   it with a brush that looks the tag up in the composite table `CDT_SkillIcon` (rows `FGameplayTagBrush`: `Tag` and
