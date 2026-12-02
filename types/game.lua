@@ -32,6 +32,7 @@ function GameDataTable:ForEachRow(Callback) end
 
 ---@class FSlateBrush
 ---@field UVRegion FBox2f The part of the texture drawn, in texture coordinates from 0 to 1; used only when valid.
+---@field ImageSize FVector2f The size the icon is drawn at, in slate units.
 
 ---The row struct of `DT_UnitStatusConditionBrush` and `CDT_SkillIcon`.
 ---@class FGameplayTagBrush
@@ -55,7 +56,11 @@ function GameDataTable:ForEachRow(Callback) end
 ---@class FUIStatusConditionProperty
 ---@field IconTag FGameplayTag `None` for a status effect without an icon.
 
+---@class FUIStatusConditionOverrideProperty
+---@field bIsDisplay boolean Used only when `bOverrideDisplay` is set.
+
 ---@class UCPP_DA_UI_StatusCondition : UObject
+---@field OverrideConditionPropertyMap TMap<integer, FUIStatusConditionOverrideProperty> Keyed by `eUnitStatusCondition`.
 local UCPP_DA_UI_StatusCondition = {}
 
 ---@param StatusCondition integer `eUnitStatusCondition`.

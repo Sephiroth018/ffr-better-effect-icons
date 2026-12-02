@@ -11,8 +11,9 @@ HTML comments; they're stripped before this file is loaded.
 # Project
 
 A UE4SS Lua mod for Final Fantasy Resonance (Steam, Unreal Engine 5.6). The game shows one generic icon for every
-ability that gives a buff or a debuff; the mod shows the icon of the status effect the ability applies instead. It
-changes no game file: everything happens in memory while the game runs.
+ability that gives a buff or a debuff; the mod shows the icon of the status effect the ability applies instead. It also
+shows the status icon of Defend on a defending unit, which the game hides. It changes no game file: everything happens
+in memory while the game runs.
 
 The mod's title is **Better Effect Icons**, its name (the mod folder) `BetterEffectIcons`. The repository is a private
 GitHub repository, `Sephiroth018/ffr-better-effect-icons`, and has no GitHub Project: "Help manage the GitHub Project"
@@ -22,9 +23,11 @@ doesn't apply.
 
 - **`BetterEffectIcons/` is the mod folder**, as UE4SS loads it from its `Mods` folder: `enabled.txt` (its presence
   enables the mod) and the modules in `Scripts/`:
-  - `main.lua`, the entry file UE4SS runs: applies the icons on the game thread at the mod's start and after every map
-    load.
+  - `main.lua`, the entry file UE4SS runs: applies the skill icons and then the status bar on the game thread at the
+    mod's start and after every map load.
   - `skill_icon_tables.lua` reads and writes the game's tables (see "How the mod changes an icon"). It calls UE4SS.
+  - `status_bar_tables.lua` reads and writes the status bar's data (see "How the mod shows Defend's status icon"). It
+    calls UE4SS.
   - `skill_icon_tag.lua` holds the pure rules: which status effects a skill applies, in order, which of them have an
     icon tag, and which icon tag a skill gets.
   - `game_objects.lua` finds the game's tables and data asset by their paths, each cast to its type, and logs one
@@ -67,8 +70,8 @@ busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks' tree mus
   the global `FName` as a function.
 - **The game's types are hand-written in `types/game.lua`**, only the members the mod uses, each named after the
   game's type. `GameDataTable<T>` types a DataTable's rows, which UE4SS types as an undeclared `UScriptStruct`. The
-  known casts: `StaticFindObject`'s `UObject` to the table or data asset the path names, and a `TArray` element's
-  `get()` to its struct.
+  known casts: `StaticFindObject`'s `UObject` to the table or data asset the path names, and a `TArray` element's or
+  `TMap` value's `get()` to its struct.
 - **Game files are never copied into this repository**, and neither are other mods' files.
 
 ## How the mod changes an icon
@@ -93,6 +96,20 @@ Confirmed in the running game.
   and heal icons stay. Applying holds no state and can run any number of times: a changed skill no longer has a generic
   icon, and rows are copied (and cropped) only when missing.
 
+## How the mod shows Defend's status icon
+
+Confirmed in the running game.
+
+- **The status bar** (`WBP_UnitStatusConditionList`, the icons above a unit's HP) shows one icon per status effect,
+  when `GetStatusConditionProperty` of `DA_UI_StatusCondition` says to display it; the icon is the
+  `DT_UnitStatusConditionBrush` row with its tag.
+- **Defending is the status effect `Deffence` (36).** Its entry in the data asset's `OverrideConditionPropertyMap`
+  (tag `UI.Unit.Condition.Guard`) overrides the display with `bIsDisplay` false. Its icon, the Defend command's round
+  shield, fills its 64 by 64 texture, while the status badges fill about half of theirs.
+- **The mod** sets the entry's `bIsDisplay`, and the image size of the row tagged `UI.Unit.Condition.Guard` to 43, so
+  the shield shows at about the badges' size. It runs after the skill icons, which copy the row before it is resized.
+  The setting isn't per side: a defending enemy shows the icon too.
+
 ## Knowledge sources
 
 In order of authority:
@@ -107,8 +124,8 @@ In order of authority:
 
 CI runs the Definition of done's steps 2, 4 and 5 (`stylua --check`, `busted --coverage` and `emmylua_check`). Logic
 that doesn't call UE4SS's API is tested with busted. Modules that call UE4SS's API can't run outside the game: `.luacov`
-excludes them by name (`main.lua`, `game_objects.lua` and `skill_icon_tables.lua`), and the coverage threshold in `ci.yml` covers the
-rest. Step 3 and everything the player sees are checks in the game by the user, on the junction (see "Commands"),
+excludes them by name (`main.lua`, `game_objects.lua`, `skill_icon_tables.lua` and `status_bar_tables.lua`), and the
+coverage threshold in `ci.yml` covers the rest. Step 3 and everything the player sees are checks in the game by the user, on the junction (see "Commands"),
 listed in the PR's description; Claude then reads `UE4SS.log` for errors from the mod.
 
 A PR that touches only `CLAUDE.md`, the README, dotfiles and dot folders has no checklist: the game loads none of them.
