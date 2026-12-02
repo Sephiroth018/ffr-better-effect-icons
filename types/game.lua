@@ -21,17 +21,9 @@ function GameDataTable:ForEachRow(Callback) end
 ---@class FGameplayTag
 ---@field TagName FName
 
----@class FVector2D
----@field X number
----@field Y number
-
----@class FSlateBrush
----@field ImageSize FVector2D
-
 ---The row struct of `DT_UnitStatusConditionBrush` and `CDT_SkillIcon`.
 ---@class FGameplayTagBrush
 ---@field Tag FGameplayTag
----@field Brush FSlateBrush
 
 ---@class FSKILL_EFFECT_BUNDLE
 ---@field effectId integer -1 for an unused slot.

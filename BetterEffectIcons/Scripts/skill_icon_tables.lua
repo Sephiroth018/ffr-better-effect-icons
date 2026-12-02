@@ -44,34 +44,16 @@ local function read_integer(value, description)
   return value
 end
 
----@param skill_icon_table GameDataTable<FGameplayTagBrush>
----@return FVector2D?
-local function find_generic_icon_size(skill_icon_table)
-  local size = nil
-  skill_icon_table:ForEachRow(function(_, row)
-    if row.Tag.TagName:ToString() == skill_icon_tag.GENERIC_BUFF_ICON_TAG then
-      -- A copy: the row's struct is a reference into the table, which copying rows into changes.
-      size = { X = row.Brush.ImageSize.X, Y = row.Brush.ImageSize.Y }
-      return true
-    end
-  end)
-  return size
-end
-
----Copies the status effect icon rows the skill icon table lacks, drawn at the generic icon's size.
+---Copies the status effect icon rows the skill icon table lacks.
 ---@param status_effect_icon_table GameDataTable<FGameplayTagBrush>
 ---@param skill_icon_table GameDataTable<FGameplayTagBrush>
----@param generic_icon_size FVector2D
 ---@return integer # The number of copied rows.
-local function copy_status_effect_icon_rows(status_effect_icon_table, skill_icon_table, generic_icon_size)
+local function copy_status_effect_icon_rows(status_effect_icon_table, skill_icon_table)
   local copied_count = 0
   status_effect_icon_table:ForEachRow(function(_, row)
     local row_name = COPIED_ROW_NAME_PREFIX .. row.Tag.TagName:ToString()
     if not skill_icon_table:FindRow(row_name) then
       skill_icon_table:AddRow(row_name, row)
-      local copy = assert(skill_icon_table:FindRow(row_name), row_name .. " is missing after AddRow")
-      copy.Brush.ImageSize.X = generic_icon_size.X
-      copy.Brush.ImageSize.Y = generic_icon_size.Y
       copied_count = copied_count + 1
     end
   end)
@@ -143,13 +125,8 @@ function skill_icon_tables.apply_status_effect_icons()
     log("nothing changed")
     return
   end
-  local generic_icon_size = find_generic_icon_size(skill_icon_table)
-  if not generic_icon_size then
-    log(SKILL_ICON_TABLE_PATH .. " has no row for " .. skill_icon_tag.GENERIC_BUFF_ICON_TAG .. "; nothing changed")
-    return
-  end
 
-  local copied_count = copy_status_effect_icon_rows(status_effect_icon_table, skill_icon_table, generic_icon_size)
+  local copied_count = copy_status_effect_icon_rows(status_effect_icon_table, skill_icon_table)
   local skills = list_skill_status_effects(skill_table, map_status_effect_by_effect_id(skill_effect_table))
   local icon_tag_by_status_effect = map_icon_tag_by_status_effect(data_asset, skills)
   local changed_count = 0

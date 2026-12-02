@@ -81,10 +81,10 @@ Confirmed in the running game; issue #1 has the investigation.
   its tag with `GetStatusConditionProperty`; a status effect without an icon reads `None`.
 - **A skill's status effects:** its own `statusCondition`, then those of the `DT_SkillEffectData` rows its
   `effectBundleList` names by `effectId` (-1 is an unused slot, status effect 0 is none).
-- **The mod** copies the status effect rows into `CDT_SkillIcon` as `BetterEffectIcons_<tag>`, drawn at the generic
-  icon's `Brush.ImageSize`, and sets `SkillIcon` of every skill with a generic icon to the tag of its first status
-  effect that has one. Attack, element and heal icons stay. Applying holds no state and can run any number of times: a
-  changed skill no longer has a generic icon, and rows are copied only when missing.
+- **The mod** copies the status effect rows into `CDT_SkillIcon` as `BetterEffectIcons_<tag>` and sets `SkillIcon` of
+  every skill with a generic icon to the tag of its first status effect that has one. Attack, element and heal icons
+  stay. Applying holds no state and can run any number of times: a changed skill no longer has a generic icon, and rows
+  are copied only when missing.
 
 ## Knowledge sources
 
