@@ -7,6 +7,28 @@ local GENERIC_ICON_TAGS = {
   ["UI.Skill.Action.Icon.BadStatus"] = true,
 }
 
+---The status effect (`eUnitStatusCondition`) that means none.
+local NO_STATUS_EFFECT = 0
+
+---Lists a skill's status effects in the order the selection rule tries them: its own, then its effects'.
+---@param own_status_effect integer The skill's own status effect (`eUnitStatusCondition`).
+---@param effect_ids integer[] The skill's effect ids in slot order; an unused slot is -1.
+---@param status_effect_by_effect_id table<integer, integer?> An effect id that names no effect is absent.
+---@return integer[]
+function skill_icon_tag.list_status_effects(own_status_effect, effect_ids, status_effect_by_effect_id)
+  local status_effects = {}
+  if own_status_effect ~= NO_STATUS_EFFECT then
+    status_effects[#status_effects + 1] = own_status_effect
+  end
+  for _, effect_id in ipairs(effect_ids) do
+    local status_effect = status_effect_by_effect_id[effect_id]
+    if status_effect and status_effect ~= NO_STATUS_EFFECT then
+      status_effects[#status_effects + 1] = status_effect
+    end
+  end
+  return status_effects
+end
+
 ---Selects the icon tag of the first of a skill's status effects that has one, for a skill that shows a generic icon.
 ---@param current_tag string The skill's icon tag.
 ---@param status_effects integer[] The skill's status effects (`eUnitStatusCondition`), first one wins.
