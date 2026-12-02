@@ -2,9 +2,9 @@ local skill_icon_tables = require("skill_icon_tables")
 local status_bar_tables = require("status_bar_tables")
 
 local function apply_changes()
-  -- The skill icons first: they copy the status effect icon rows, Defend's before it is resized.
+  -- The skill icons first: they copy the status effect icon rows before the status bar resizes any.
   skill_icon_tables.apply_status_effect_icons()
-  status_bar_tables.show_defend_status_effect()
+  status_bar_tables.show_status_effect_icons()
 end
 
 -- The tables are loaded only with the first map, and the game may reload them on a map change.

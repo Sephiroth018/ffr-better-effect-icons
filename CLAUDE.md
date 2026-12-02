@@ -26,8 +26,8 @@ doesn't apply.
   - `main.lua`, the entry file UE4SS runs: applies the skill icons and then the status bar on the game thread at the
     mod's start and after every map load.
   - `skill_icon_tables.lua` reads and writes the game's tables (see "How the mod changes an icon"). It calls UE4SS.
-  - `status_bar_tables.lua` reads and writes the status bar's data (see "How the mod shows Defend's status icon"). It
-    calls UE4SS.
+  - `status_bar_tables.lua` reads and writes the status bar's data (see "How the mod shows a status icon on the status
+    bar"). It calls UE4SS.
   - `skill_icon_tag.lua` holds the pure rules: which status effects a skill applies, in order, which of them have an
     icon tag, and which icon tag a skill gets.
   - `game_objects.lua` finds the game's tables and data asset by their paths, each cast to its type, and logs one
@@ -96,19 +96,20 @@ Confirmed in the running game.
   and heal icons stay. Applying holds no state and can run any number of times: a changed skill no longer has a generic
   icon, and rows are copied (and cropped) only when missing.
 
-## How the mod shows Defend's status icon
+## How the mod shows a status icon on the status bar
 
 Confirmed in the running game.
 
 - **The status bar** (`WBP_UnitStatusConditionList`, the icons above a unit's HP) shows one icon per status effect,
-  when `GetStatusConditionProperty` of `DA_UI_StatusCondition` says to display it; the icon is the
-  `DT_UnitStatusConditionBrush` row with its tag.
-- **Defending is the status effect `Deffence` (36).** Its entry in the data asset's `OverrideConditionPropertyMap`
-  (tag `UI.Unit.Condition.Guard`) overrides the display with `bIsDisplay` false. Its icon, the Defend command's round
-  shield, fills its 64 by 64 texture, while the status badges fill about half of theirs.
-- **The mod** sets the entry's `bIsDisplay`, and the image size of the row tagged `UI.Unit.Condition.Guard` to 43, so
-  the shield shows at about the badges' size. It runs after the skill icons, which copy the row before it is resized.
-  The setting isn't per side: a defending enemy shows the icon too.
+  with its remaining turns, when `GetStatusConditionProperty` of `DA_UI_StatusCondition` says to display it; the icon
+  is the `DT_UnitStatusConditionBrush` row with its tag. An entry in the data asset's `OverrideConditionPropertyMap`
+  overrides the display with `bIsDisplay` when `bOverrideDisplay` is set.
+- **The icons the mod shows** fill their 64 by 64 texture, while the status badges fill about half of theirs. The mod
+  sets the image size of an icon's row to 43, so it shows at about the badges' size. This runs after the skill icons,
+  which copy the status effect icon rows before any is resized.
+- **Defend** is the first case: its status effect `Deffence` (36) has an entry (tag `UI.Unit.Condition.Guard`, the
+  Defend command's round shield) that the game hides with `bIsDisplay` false; the mod sets it. The setting isn't per
+  side: a defending enemy shows the icon too.
 
 ## Knowledge sources
 
