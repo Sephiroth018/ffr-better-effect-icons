@@ -21,9 +21,22 @@ function GameDataTable:ForEachRow(Callback) end
 ---@class FGameplayTag
 ---@field TagName FName
 
+---@class FVector2f
+---@field X number
+---@field Y number
+
+---@class FBox2f
+---@field min FVector2f
+---@field max FVector2f
+---@field bIsValid boolean
+
+---@class FSlateBrush
+---@field UVRegion FBox2f The part of the texture drawn, in texture coordinates from 0 to 1; used only when valid.
+
 ---The row struct of `DT_UnitStatusConditionBrush` and `CDT_SkillIcon`.
 ---@class FGameplayTagBrush
 ---@field Tag FGameplayTag
+---@field Brush FSlateBrush
 
 ---@class FSKILL_EFFECT_BUNDLE
 ---@field effectId integer -1 for an unused slot.

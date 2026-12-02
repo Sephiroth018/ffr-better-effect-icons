@@ -11,6 +11,9 @@ local SKILL_ICON_TABLE_PATH = "/Game/Datatable/UI/Skill/CDT_SkillIcon.CDT_SkillI
 local STATUS_EFFECT_DATA_ASSET_PATH = "/Game/UI/Common/Unit/Condition/Data/DA_UI_StatusCondition.DA_UI_StatusCondition"
 
 local COPIED_ROW_NAME_PREFIX = "BetterEffectIcons_"
+-- The share of a status effect texture cropped off each edge, so that its badge, which spans about half of the
+-- texture, shows at about the size of the game's skill icons.
+local STATUS_EFFECT_ICON_CROP = 0.10
 
 ---A skill row and the status effects it applies, in selection order.
 ---@class SkillStatusEffects
@@ -43,7 +46,7 @@ local function read_integer(value, description)
   return value
 end
 
----Copies the status effect icon rows the skill icon table lacks.
+---Copies the status effect icon rows the skill icon table lacks, with their icons cropped.
 ---@param status_effect_icon_table GameDataTable<FGameplayTagBrush>
 ---@param skill_icon_table GameDataTable<FGameplayTagBrush>
 ---@return integer # The number of copied rows.
@@ -53,6 +56,16 @@ local function copy_status_effect_icon_rows(status_effect_icon_table, skill_icon
     local row_name = COPIED_ROW_NAME_PREFIX .. row.Tag.TagName:ToString()
     if not skill_icon_table:FindRow(row_name) then
       skill_icon_table:AddRow(row_name, row)
+      local copied_row = skill_icon_table:FindRow(row_name)
+      if not copied_row then
+        error(row_name .. " is missing from the skill icon table right after it was added")
+      end
+      -- Written through the full path from the row, the form confirmed to change the row in place.
+      copied_row.Brush.UVRegion.min.X = STATUS_EFFECT_ICON_CROP
+      copied_row.Brush.UVRegion.min.Y = STATUS_EFFECT_ICON_CROP
+      copied_row.Brush.UVRegion.max.X = 1 - STATUS_EFFECT_ICON_CROP
+      copied_row.Brush.UVRegion.max.Y = 1 - STATUS_EFFECT_ICON_CROP
+      copied_row.Brush.UVRegion.bIsValid = true
       copied_count = copied_count + 1
     end
   end)
