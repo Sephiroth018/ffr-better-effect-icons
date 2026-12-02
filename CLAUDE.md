@@ -11,20 +11,22 @@ HTML comments; they're stripped before this file is loaded.
 # Project
 
 A UE4SS Lua mod for Final Fantasy Resonance (Steam, Unreal Engine 5.6). The game shows one generic icon for every
-ability that gives a buff or a debuff; the mod's goal is to show the icon of the effect the ability applies instead. It
+ability that gives a buff or a debuff; the mod shows the icon of the status effect the ability applies instead. It
 changes no game file: everything happens in memory while the game runs.
 
 The mod's title is **Better Effect Icons**, its name (the mod folder) `BetterEffectIcons`. The repository is a private
 GitHub repository, `Sephiroth018/ffr-better-effect-icons`, and has no GitHub Project: "Help manage the GitHub Project"
 doesn't apply.
 
-Nothing but the skeleton exists yet. How the mod replaces an icon is an architecture decision still to be planned (see
-"Working agreement"), after the open questions under "What's known about the game" are answered.
-
 ## Structure
 
-- **`BetterEffectIcons/` is the mod folder**, as UE4SS loads it from its `Mods` folder: `Scripts/main.lua` (the entry
-  file UE4SS runs) and `enabled.txt` (its presence enables the mod).
+- **`BetterEffectIcons/` is the mod folder**, as UE4SS loads it from its `Mods` folder: `enabled.txt` (its presence
+  enables the mod) and the modules in `Scripts/`:
+  - `main.lua`, the entry file UE4SS runs: applies the icons on the game thread at the mod's start and after every map
+    load.
+  - `skill_icon_tables.lua` reads and writes the game's tables (see "How the mod changes an icon"). It calls UE4SS.
+  - `skill_icon_tag.lua` holds the pure rules: which status effects a skill applies, in order, and which icon tag a
+    skill gets.
 - **Everything else is repository-only:** `CLAUDE.md`, the README and LICENSE, the tools' configuration,
   `tools/` (development scripts), `spec/` (busted specs), `types/` (type definitions for `emmylua_check`) and
   `.github/`.
@@ -57,30 +59,32 @@ busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks' tree mus
 - **UE4SS is the experimental 3.0.1 build**, with the engine version overridden to 5.6 in `UE4SS-settings.ini`. Its Lua
   is 5.4, which `.emmyrc.json` names.
 - **UE4SS's Lua API is typed by UE4SS's own `Types.lua`**, vendored in `types/ue4ss/` from `RE-UE4SS`'s `main` branch;
-  `SOURCE.md` next to it names the commit and how to update it.
+  `SOURCE.md` next to it names the commit and how to update it. What it lacks or gets wrong is declared in
+  `types/ue4ss_additions.lua`: `RegisterLoadMapPostHook`, and `FName:ToString`, which `Types.lua` loses by redefining
+  the global `FName` as a function.
+- **The game's types are hand-written in `types/game.lua`**, only the members the mod uses, each named after the
+  game's type. `GameDataTable<T>` types a DataTable's rows, which UE4SS types as an undeclared `UScriptStruct`. The
+  known casts: `StaticFindObject`'s `UObject` to the table or data asset the path names, and a `TArray` element's
+  `get()` to its struct.
 - **Game files are never copied into this repository**, and neither are other mods' files.
 
-## What's known about the game
+## How the mod changes an icon
 
-Found by reading the game's file index, the names in its executable and other mods' Lua. None of it is confirmed in the
-running game yet.
+Confirmed in the running game; issue #1 has the investigation.
 
-- **A skill's icon is one of twelve categories**, the enum `ESkillIcon`: `Aid`, `Attack`, `BadStatus`, `Heal` and the
-  eight elements. The DataTables `DT_SkillIcon`, `DT_CommandSkillIcon` and `DT_ActionSkillIcon` exist; that they map the
-  enum to textures is inferred from their names.
-- **Every status effect has its own texture**, `ICON_BST_<name>` (77 of them). `DT_UnitStatusConditionBrush` exists;
-  that it maps a status effect to its icon is inferred from its name.
-- **A skill's status effects are in the data:** `SKILL_DATA` rows (`DT_SkillData`) have `effectBundleList`, whose
-  entries' `effectId` names a `SKILL_EFFECT_DATA` row (`DT_SkillEffectData`) with a `statusCondition`
-  (`eUnitStatusCondition`), and a `statusCondition` of their own. Another mod reads them from the live DataTables with
-  `FindAllOf("DataTable")` and `ForEachRow`.
-- **Lua can draw a packaged texture**: another mod loads one with `StaticFindObject` or `LoadAsset` and sets it on a
-  UMG `Image` with `SetBrushFromTexture`.
-- **Skill icon widgets:** `WBP_SKillIconEntryLayoutPanel` is the candidate for where a skill's icon is drawn.
-
-Open questions: which widget function sets a skill's icon and whether a hook on it can tell which skill it's for, which
-screens show skill icons (battle commands, ability lists), what to show for a skill with several effects, and the row
-layouts of `DT_SkillIcon` and `DT_UnitStatusConditionBrush`.
+- **A skill's icon is a gameplay tag:** `SkillIcon` of its `FSKILL_DATA` row in `DT_SkillData`. Every skill entry draws
+  it with a brush that looks the tag up in the composite table `CDT_SkillIcon` (rows `FGameplayTagBrush`: `Tag` and
+  `Brush`), and the game reads the tag from the table whenever it fills an entry. The generic icons are
+  `UI.Skill.Action.Icon.Support` (buff) and `UI.Skill.Action.Icon.BadStatus` (debuff).
+- **Status effect icons** are the rows of `DT_UnitStatusConditionBrush` (also `FGameplayTagBrush`, tags
+  `UI.Unit.Condition.<name>`). The data asset `DA_UI_StatusCondition` maps a status effect (`eUnitStatusCondition`) to
+  its tag with `GetStatusConditionProperty`; a status effect without an icon reads `None`.
+- **A skill's status effects:** its own `statusCondition`, then those of the `DT_SkillEffectData` rows its
+  `effectBundleList` names by `effectId` (-1 is an unused slot, status effect 0 is none).
+- **The mod** copies the status effect rows into `CDT_SkillIcon` as `BetterEffectIcons_<tag>`, drawn at the generic
+  icon's `Brush.ImageSize`, and sets `SkillIcon` of every skill with a generic icon to the tag of its first status
+  effect that has one. Attack, element and heal icons stay. Applying holds no state and can run any number of times: a
+  changed skill no longer has a generic icon, and rows are copied only when missing.
 
 ## Knowledge sources
 
@@ -96,9 +100,9 @@ In order of authority:
 
 CI runs the Definition of done's steps 2, 4 and 5 (`stylua --check`, `busted --coverage` and `emmylua_check`). Logic
 that doesn't call UE4SS's API is tested with busted. Modules that call UE4SS's API can't run outside the game: `.luacov`
-excludes them by name (for now the entry file `main.lua`), and the coverage threshold in `ci.yml` covers the rest. Step
-3 and everything the player sees are checks in the game by the user, on the junction (see "Commands"), listed in the
-PR's description; Claude then reads `UE4SS.log` for errors from the mod.
+excludes them by name (`main.lua` and `skill_icon_tables.lua`), and the coverage threshold in `ci.yml` covers the
+rest. Step 3 and everything the player sees are checks in the game by the user, on the junction (see "Commands"),
+listed in the PR's description; Claude then reads `UE4SS.log` for errors from the mod.
 
 A PR that touches only `CLAUDE.md`, the README, dotfiles and dot folders has no checklist: the game loads none of them.
 
