@@ -75,16 +75,20 @@ Confirmed in the running game.
 - **A skill's icon is a gameplay tag:** `SkillIcon` of its `FSKILL_DATA` row in `DT_SkillData`. Every skill entry draws
   it with a brush that looks the tag up in the composite table `CDT_SkillIcon` (rows `FGameplayTagBrush`: `Tag` and
   `Brush`), and the game reads the tag from the table whenever it fills an entry. The generic icons are
-  `UI.Skill.Action.Icon.Support` (buff) and `UI.Skill.Action.Icon.BadStatus` (debuff).
+  `UI.Skill.Action.Icon.Support` (buff) and `UI.Skill.Action.Icon.BadStatus` (debuff). The game's skill icon textures
+  are rounded squares that fill most of the texture.
 - **Status effect icons** are the rows of `DT_UnitStatusConditionBrush` (also `FGameplayTagBrush`, tags
-  `UI.Unit.Condition.<name>`). The data asset `DA_UI_StatusCondition` maps a status effect (`eUnitStatusCondition`) to
-  its tag with `GetStatusConditionProperty`; a status effect without an icon reads `None`.
+  `UI.Unit.Condition.<name>`). Their textures (`ICON_BST_<name>`) are complete icons: a pentagon badge with its own
+  border and gradient that spans about half the texture, in wide transparent padding. The data asset
+  `DA_UI_StatusCondition` maps a status effect (`eUnitStatusCondition`) to its tag with `GetStatusConditionProperty`; a
+  status effect without an icon reads `None`.
 - **A skill's status effects:** its own `statusCondition`, then those of the `DT_SkillEffectData` rows its
   `effectBundleList` names by `effectId` (-1 is an unused slot, status effect 0 is none).
-- **The mod** copies the status effect rows into `CDT_SkillIcon` as `BetterEffectIcons_<tag>` and sets `SkillIcon` of
-  every skill with a generic icon to the tag of its first status effect that has one. Attack, element and heal icons
-  stay. Applying holds no state and can run any number of times: a changed skill no longer has a generic icon, and rows
-  are copied only when missing.
+- **The mod** copies the status effect rows into `CDT_SkillIcon` as `BetterEffectIcons_<tag>`, crops 10% off each
+  edge of a copy's texture (`Brush.UVRegion`) so the badge shows at about the size of the game's skill icons, and sets
+  `SkillIcon` of every skill with a generic icon to the tag of its first status effect that has one. Attack, element
+  and heal icons stay. Applying holds no state and can run any number of times: a changed skill no longer has a generic
+  icon, and rows are copied (and cropped) only when missing.
 
 ## Knowledge sources
 
