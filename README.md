@@ -8,6 +8,9 @@ instead, the same icon the game shows on a unit that has the effect: in the skil
 - An ability with several status effects shows the first one that has an icon.
 - Enemy abilities change too, since the game keeps them in the same table. Passive abilities don't change.
 
+It also shows a status icon on a defending unit, the Defend command's shield with its remaining turns, among the other
+status icons above the unit's HP; the game hides it. Defending enemies show it too.
+
 The mod changes the game's tables in memory while the game runs, at its start and after every map load. It changes no
 game file and saves nothing: without the mod, the game shows its own icons again at the next start.
 
