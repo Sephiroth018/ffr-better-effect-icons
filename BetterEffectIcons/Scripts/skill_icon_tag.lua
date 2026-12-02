@@ -1,9 +1,12 @@
 local skill_icon_tag = {}
 
+---The generic buff icon's tag.
+skill_icon_tag.GENERIC_BUFF_ICON_TAG = "UI.Skill.Action.Icon.Support"
+
 ---The generic buff icon and the generic debuff icon.
 ---@type table<string, true>
 local GENERIC_ICON_TAGS = {
-  ["UI.Skill.Action.Icon.Support"] = true,
+  [skill_icon_tag.GENERIC_BUFF_ICON_TAG] = true,
   ["UI.Skill.Action.Icon.BadStatus"] = true,
 }
 

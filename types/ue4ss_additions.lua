@@ -1,0 +1,15 @@
+---@meta
+
+-- UE4SS functions the game's UE4SS build has that the vendored definitions lack, as UE4SS's docs/lua-api.md describes them.
+
+---Registers a callback that will get called after `UEngine::LoadMap` is called.
+---@param Callback fun(Engine: RemoteUnrealParam, WorldContext: RemoteUnrealParam, URL: RemoteUnrealParam, PendingGame: RemoteUnrealParam, Error: string)
+function RegisterLoadMapPostHook(Callback) end
+
+-- The vendored definitions declare FName's methods on the global FName, which they then redefine as a function.
+---@class FName
+local FName = {}
+
+---Returns the content as string
+---@return string
+function FName:ToString() end
