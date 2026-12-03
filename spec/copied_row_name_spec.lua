@@ -10,11 +10,11 @@ describe("build", function()
   end)
 end)
 
-describe("is_copied_row_name", function()
+describe("is_copied", function()
   it("recognises a built row name", function()
     local row_name = copied_row_name.build("UI.Unit.Condition.Slow")
 
-    assert.is_true(copied_row_name.is_copied_row_name(row_name))
+    assert.is_true(copied_row_name.is_copied(row_name))
   end)
 
   local other_row_names = {
@@ -23,7 +23,7 @@ describe("is_copied_row_name", function()
   }
   for _, other in ipairs(other_row_names) do
     it("doesn't recognise " .. other.case, function()
-      assert.is_false(copied_row_name.is_copied_row_name(other.row_name))
+      assert.is_false(copied_row_name.is_copied(other.row_name))
     end)
   end
 end)
