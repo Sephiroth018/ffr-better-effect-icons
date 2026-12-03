@@ -86,18 +86,15 @@ local function show_resist_prediction(widget)
   end
   local predict_property = find_predict_property(data_asset, resistance)
   -- The game's bindings draw what the view model announces and call SetProperty again, which finds the looks shown.
-  if view_model.bDisplay then
-    if shows_predict_property(view_model, predict_property) then
-      return
-    end
-    view_model.PredictProperty = predict_property
-    view_model:K2_BroadcastFieldValueChanged({ FieldName = FName("PredictProperty") })
+  if view_model.bDisplay and shows_predict_property(view_model, predict_property) then
     return
   end
   view_model.PredictProperty = predict_property
-  view_model.bDisplay = true
   view_model:K2_BroadcastFieldValueChanged({ FieldName = FName("PredictProperty") })
-  view_model:K2_BroadcastFieldValueChanged({ FieldName = FName("bDisplay") })
+  if not view_model.bDisplay then
+    view_model.bDisplay = true
+    view_model:K2_BroadcastFieldValueChanged({ FieldName = FName("bDisplay") })
+  end
 end
 
 ---@param context UObject
