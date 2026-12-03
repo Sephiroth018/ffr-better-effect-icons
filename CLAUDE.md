@@ -27,13 +27,14 @@ doesn't apply.
     mod's start and after every map load.
   - `skill_icon_tables.lua` reads and writes the game's tables (see "How the mod changes an icon"). It calls UE4SS.
   - `skill_status_effect_tables.lua` reads the skill and skill effect tables and lists every skill with the status
-    effects it applies, by `skill_icon_tag`'s rule. It calls UE4SS.
+    effects it applies, by `skill_status_effects`'s rule. It calls UE4SS.
+  - `skill_status_effects.lua` holds the pure rule for which status effects a skill applies, in order.
   - `status_bar_tables.lua` reads and writes the status bar's data (see "How the mod shows a status icon on the status
     bar"). It calls UE4SS.
   - `status_bar_icons.lua` holds the list of the icons the mod adds to the status bar, finds the icon an effect row
     gets and assigns the icons free status effects.
-  - `skill_icon_tag.lua` holds the pure rules: which status effects a skill applies, in order, which of them have an
-    icon tag, and which icon tag a skill gets.
+  - `skill_icon_tag.lua` holds the pure rules for which of a skill's status effects have an icon tag and which icon
+    tag a skill gets.
   - `copied_row_name.lua` builds the names of the rows the mod copies into the game's tables (`BetterEffectIcons_<tag>`)
     and tells whether a row name is one of them.
   - `game_objects.lua` finds the game's tables, data asset and status effect enum by their paths, each cast to its type, and logs one

@@ -1,4 +1,4 @@
-local skill_icon_tag = require("skill_icon_tag")
+local skill_status_effects = require("skill_status_effects")
 
 local skill_status_effect_tables = {}
 
@@ -45,7 +45,7 @@ function skill_status_effect_tables.list(skill_table, skill_effect_table, skippe
     local own_status_effect = read_integer(row.statusCondition, row_name .. ".statusCondition")
     skills[#skills + 1] = {
       row = row,
-      status_effects = skill_icon_tag.list_status_effects(
+      status_effects = skill_status_effects.list_status_effects(
         own_status_effect,
         effect_ids,
         status_effect_by_effect_id,
