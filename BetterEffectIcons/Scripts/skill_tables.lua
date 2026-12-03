@@ -2,7 +2,7 @@ local game_objects = require("game_objects")
 local property_number = require("property_number")
 local skill_status_effects = require("skill_status_effects")
 
-local skill_status_effect_tables = {}
+local skill_tables = {}
 
 ---A skill row, its id, whether it deals damage and the status effects it applies, in selection order.
 ---@class SkillStatusEffects
@@ -27,7 +27,7 @@ end
 ---@param skill_effect_table GameDataTable<FSKILL_EFFECT_DATA>
 ---@param skipped_status_effects table<integer, true>
 ---@return SkillStatusEffects[]
-function skill_status_effect_tables.list(skill_table, skill_effect_table, skipped_status_effects)
+function skill_tables.list(skill_table, skill_effect_table, skipped_status_effects)
   local status_effect_by_effect_id = map_status_effect_by_effect_id(skill_effect_table)
   local skills = {}
   skill_table:ForEachRow(function(row_name, row)
@@ -56,13 +56,13 @@ end
 ---Lists every skill with the status effects it applies, from the game's loaded tables.
 ---@param skipped_status_effects table<integer, true>
 ---@return SkillStatusEffects[]? # nil when a table isn't loaded.
-function skill_status_effect_tables.list_from_loaded_tables(skipped_status_effects)
+function skill_tables.list_from_loaded_tables(skipped_status_effects)
   local skill_table = game_objects.find_skill_table()
   local skill_effect_table = game_objects.find_skill_effect_table()
   if not (skill_table and skill_effect_table) then
     return nil
   end
-  return skill_status_effect_tables.list(skill_table, skill_effect_table, skipped_status_effects)
+  return skill_tables.list(skill_table, skill_effect_table, skipped_status_effects)
 end
 
-return skill_status_effect_tables
+return skill_tables

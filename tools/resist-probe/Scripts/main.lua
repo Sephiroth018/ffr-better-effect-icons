@@ -13,7 +13,7 @@ package.path = mod_scripts_folder .. "?.lua;" .. package.path
 
 local game_objects = require("game_objects")
 local property_number = require("property_number")
-local skill_status_effect_tables = require("skill_status_effect_tables")
+local skill_tables = require("skill_tables")
 
 -- The focused skill's id while no skill is focused.
 local NO_SKILL_ID = -1
@@ -198,11 +198,8 @@ local function log_battle()
   end
   ---@type table<integer, SkillStatusEffects>
   local skill_by_id = {}
-  local skills = skill_status_effect_tables.list(
-    skill_table,
-    skill_effect_table,
-    collect_undefined_status_effects(status_effect_enum)
-  )
+  local skills =
+    skill_tables.list(skill_table, skill_effect_table, collect_undefined_status_effects(status_effect_enum))
   for _, skill in ipairs(skills) do
     skill_by_id[skill.id] = skill
   end
