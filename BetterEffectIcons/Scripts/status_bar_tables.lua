@@ -161,8 +161,9 @@ local function set_effect_status_effects(skill_effect_table, status_effect_by_ic
     local icon = status_bar_icons.find_icon(effect_id, effect_type, function()
       ---@type integer[]
       local parameters = {}
-      row.ParamList:ForEach(function(_, parameter)
-        parameters[#parameters + 1] = parameter:get() --[[@as integer]]
+      row.ParamList:ForEach(function(index, parameter)
+        parameters[#parameters + 1] =
+          property_number.read_integer(parameter:get(), ("%s.ParamList[%d]"):format(row_name, index))
       end)
       return parameters
     end)
