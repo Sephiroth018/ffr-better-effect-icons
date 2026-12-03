@@ -78,7 +78,11 @@ busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks' tree mus
   (`WBP_BtlSkillResistPredict_C`), the enemy's name, whether it's analysed, the focused skill's id, whether the skill
   deals damage, and the enemy's resistance to each of the skill's status effects. It leaves out the status effects
   `eUnitStatusCondition` doesn't define. They include the ones the mod assigns to its status bar icons, which the probe
-  can't read from the mod's Lua state.
+  can't read from the mod's Lua state. Then it logs the focused skill (`FocusSkillId` of the battle's view model) with its
+  `skillAttrType`, `isReflectPenetration`, `TargetType` and whether it deals damage; and for each unit's layout
+  (`WBP_Btl_UnitUILayout_C`), party members included, the unit's name, its relation, whether it has Reflect (status
+  effect 32), its `TargetSelectState`, and the class names of the layout's entries, of its canvas's children and of the
+  unit's continuing effects. Enum values are logged as numbers.
 
 ## Game and runtime constraints
 
@@ -91,10 +95,10 @@ busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks' tree mus
   `SOURCE.md` next to it names the commit and how to update it. What it lacks or gets wrong is declared in
   `types/ue4ss_additions.lua`: `RegisterLoadMapPostHook`, and `FName:ToString` and `FText:ToString`, which `Types.lua`
   loses to the global functions `FName` and `FText`.
-- **The game's types are hand-written in `types/game.lua`**, only the members the mod uses, each named after the
+- **The game's types are hand-written in `types/game.lua`**, only the members the mod and the probe use, each named after the
   game's type. `GameDataTable<T>` types a DataTable's rows, which UE4SS types as an undeclared `UScriptStruct`. The
   known casts: `StaticFindObject`'s `UObject` to the table, data asset or enum (`UEnum`) the path names, `FindAllOf`'s
-  `UObject` to the class it names, a `TArray` element's or `TMap` value's `get()` to its struct, a hook's context to
+  `UObject` to the class it names, a `TArray` element's or `TMap` value's `get()` to its struct or object, a hook's context to
   the `RemoteUnrealParam` UE4SS passes, and the prediction appearance's outer's outer to the prediction widget.
 - **Game files are never copied into this repository**, and neither are other mods' files.
 

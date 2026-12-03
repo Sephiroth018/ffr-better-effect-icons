@@ -1,4 +1,5 @@
--- A development probe: on Ctrl+F5 in battle, logs how each enemy resists the focused skill's status effects.
+-- A development probe: on Ctrl+F5 in battle, logs how each enemy resists the focused skill's status effects, the
+-- focused skill's reflect-related fields, and each unit's layout and whether it has Reflect.
 
 -- The source of this file is its path, as UE4SS loaded it from the probe's folder in Mods.
 local script_info = debug.getinfo(1, "S")
@@ -18,6 +19,8 @@ local skill_status_effect_tables = require("skill_status_effect_tables")
 local NO_SKILL_ID = -1
 -- eUnitStatusCondition's values fit in a byte.
 local MAX_STATUS_EFFECT = 255
+-- eUnitStatusCondition's Reflect.
+local REFLECT_STATUS_EFFECT = 32
 
 ---@param message string
 local function write_log(message)
@@ -82,7 +85,86 @@ local function describe_prediction(widget, skill_by_id)
   )
 end
 
-local function log_resist_predictions()
+---@param skill_id integer
+---@param skill_by_id table<integer, SkillStatusEffects>
+---@return string
+local function describe_focused_skill(skill_id, skill_by_id)
+  if skill_id == NO_SKILL_ID then
+    return "no skill focused"
+  end
+  local skill = skill_by_id[skill_id]
+  if not skill then
+    return ("focused skill %d isn't in the skill table"):format(skill_id)
+  end
+  return ("focused skill %d: attribute %d, reflect penetration %s, target type %d, deals %s"):format(
+    skill_id,
+    property_number.read_integer(skill.row.skillAttrType, "FSKILL_DATA.skillAttrType"),
+    tostring(skill.row.isReflectPenetration),
+    property_number.read_integer(skill.row.TargetType, "FSKILL_DATA.TargetType"),
+    skill.deals_damage and "damage" or "no damage"
+  )
+end
+
+---@param objects TArray<UObject>
+---@return string
+local function describe_class_names(objects)
+  local class_names = {}
+  objects:ForEach(function(_, element)
+    -- The arrays the probe reads hold objects.
+    local object = element:get() --[[@as UObject]]
+    class_names[#class_names + 1] = object:IsValid() and object:GetClass():GetFName():ToString() or "an invalid object"
+  end)
+  return #class_names > 0 and table.concat(class_names, ", ") or "none"
+end
+
+---@param layout UWBP_Btl_UnitUILayout_C
+---@return string
+local function describe_unit_layout(layout)
+  local unit = layout.CPP_VM_BtlUnitParam
+  if not (unit and unit:IsValid() and unit.BtlUnitParam:IsValid()) then
+    return "a unit layout without a unit"
+  end
+  local unit_parameter = unit.BtlUnitParam
+  return (
+    "%s: relation %d, Reflect %s, target select state %d, layout entries: %s, canvas children: %s, "
+    .. "continuing effects: %s"
+  ):format(
+    unit.ShortName:ToString(),
+    property_number.read_integer(unit:GetRelation(), "VM_BtlUnitParam.GetRelation"),
+    tostring(unit_parameter:HasStatusCondition(REFLECT_STATUS_EFFECT)),
+    property_number.read_integer(unit.TargetSelectState, "VM_BtlUnitParam.TargetSelectState"),
+    describe_class_names(layout.EntryLayoutWidgetList),
+    describe_class_names(layout.Canvas_Layout:GetAllChildren()),
+    describe_class_names(unit_parameter:GetContEffectList())
+  )
+end
+
+---@param layouts UWBP_Btl_UnitUILayout_C[]
+---@return UCPP_VM_Battle? # The battle's view model of the first layout that has a valid one.
+local function find_battle(layouts)
+  for _, layout in ipairs(layouts) do
+    local battle = layout.CPP_VM_Battle
+    if battle and battle:IsValid() then
+      return battle
+    end
+  end
+  return nil
+end
+
+---@param layouts UWBP_Btl_UnitUILayout_C[]
+---@param skill_by_id table<integer, SkillStatusEffects>
+local function log_focused_skill(layouts, skill_by_id)
+  local battle = find_battle(layouts)
+  if not battle then
+    write_log("no unit layout with a battle view model")
+    return
+  end
+  write_log(
+    describe_focused_skill(property_number.read_integer(battle.FocusSkillId, "VM_Battle.FocusSkillId"), skill_by_id)
+  )
+end
+
+local function log_battle()
   local widgets = FindAllOf("WBP_BtlSkillResistPredict_C")
   if not widgets then
     write_log("no prediction widgets: not in battle")
@@ -108,10 +190,20 @@ local function log_resist_predictions()
     -- FindAllOf returns instances of the class it names.
     write_log(describe_prediction(widget --[[@as UWBP_BtlSkillResistPredict_C]], skill_by_id))
   end
+  -- FindAllOf returns instances of the class it names.
+  local layouts = FindAllOf("WBP_Btl_UnitUILayout_C") --[[@as UWBP_Btl_UnitUILayout_C[]?]]
+  if not layouts then
+    write_log("no unit layouts")
+    return
+  end
+  log_focused_skill(layouts, skill_by_id)
+  for _, layout in ipairs(layouts) do
+    write_log(describe_unit_layout(layout))
+  end
 end
 
 write_log("reads the mod's modules from " .. mod_scripts_folder)
 RegisterKeyBind(Key.F5, { ModifierKey.CONTROL }, function()
   -- Key binds run outside the game thread, and the probe calls the game's functions.
-  ExecuteInGameThread(log_resist_predictions)
+  ExecuteInGameThread(log_battle)
 end)

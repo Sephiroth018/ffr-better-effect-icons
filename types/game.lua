@@ -1,6 +1,7 @@
 ---@meta
 
--- The game's types the mod reads and writes, with only the members it uses. Each class is named after the game's type.
+-- The game's types the mod and its probe read and write, with only the members they use. Each class is named after the
+-- game's type.
 
 ---The members of `UDataTable` the mod uses, for a table whose rows are `T`; UE4SS's definitions type every row as
 ---`UScriptStruct`, which they don't declare.
@@ -49,6 +50,9 @@ function GameDataTable:ForEachRow(Callback) end
 ---@field damageCalcType integer `eSkillDamageCalcType`.
 ---@field statusCondition integer `eUnitStatusCondition`.
 ---@field effectBundleList TArray<FSKILL_EFFECT_BUNDLE>
+---@field skillAttrType integer `eSkillAttributeType`.
+---@field isReflectPenetration boolean
+---@field TargetType integer `eSkillTargetType`.
 
 ---The row struct of `DT_SkillEffectData`.
 ---@class FSKILL_EFFECT_DATA
@@ -83,11 +87,43 @@ local UCPP_BtlUnitParameter = {}
 ---@return integer # A percentage: 0 is no resistance, 100 is immune.
 function UCPP_BtlUnitParameter:GetResistanceToStatusCondition(statusCondition) end
 
+---Inherited from `UCPP_UnitParameter`.
+---@param statusCondition integer `eUnitStatusCondition`.
+---@return boolean
+function UCPP_BtlUnitParameter:HasStatusCondition(statusCondition) end
+
+---Inherited from `UCPP_UnitParameter`.
+---@return TArray<UObject> # The unit's continuing effects, `UCPP_ContEffect` objects.
+function UCPP_BtlUnitParameter:GetContEffectList() end
+
 ---A unit's view model in battle; `ShortName` is inherited from `UCPP_VM_UnitParam`.
 ---@class UCPP_VM_BtlUnitParam : UObject
 ---@field ShortName FText
 ---@field BtlUnitParam UCPP_BtlUnitParameter
 ---@field bIsAnalyzed boolean
+---@field TargetSelectState integer `eSkillTargetSelectStateType`.
+local UCPP_VM_BtlUnitParam = {}
+
+---@return integer # `eRelation`.
+function UCPP_VM_BtlUnitParam:GetRelation() end
+
+---The battle's view model.
+---@class UCPP_VM_Battle : UObject
+---@field FocusSkillId integer -1 while no skill is focused.
+
+---`GetAllChildren` is inherited from `UPanelWidget`.
+---@class UCanvasPanel : UObject
+local UCanvasPanel = {}
+
+---@return TArray<UObject> # `UWidget` objects.
+function UCanvasPanel:GetAllChildren() end
+
+---The layout of the widgets over one unit in battle.
+---@class UWBP_Btl_UnitUILayout_C : UObject
+---@field CPP_VM_BtlUnitParam UCPP_VM_BtlUnitParam
+---@field CPP_VM_Battle UCPP_VM_Battle
+---@field EntryLayoutWidgetList TArray<UObject> `UWidget` objects.
+---@field Canvas_Layout UCanvasPanel
 
 ---The looks of one kind of resistance in an enemy's prediction; the mod only copies it.
 ---@class FUISkillResistPredictProperty
