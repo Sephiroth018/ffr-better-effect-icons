@@ -57,7 +57,11 @@ function GameDataTable:ForEachRow(Callback) end
 ---@field IconTag FGameplayTag `None` for a status effect without an icon.
 
 ---@class FUIStatusConditionOverrideProperty
+---@field IconTag FGameplayTag
+---@field bOverrideDisplay boolean
 ---@field bIsDisplay boolean Used only when `bOverrideDisplay` is set.
+---@field bOverrideMinCountDisplay boolean
+---@field MinCountDisplay integer
 
 ---@class UCPP_DA_UI_StatusCondition : UObject
 ---@field OverrideConditionPropertyMap TMap<integer, FUIStatusConditionOverrideProperty> Keyed by `eUnitStatusCondition`.

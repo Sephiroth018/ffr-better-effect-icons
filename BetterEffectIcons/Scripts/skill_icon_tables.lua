@@ -24,15 +24,16 @@ local function read_integer(value, description)
   return value
 end
 
----Copies the status effect icon rows the skill icon table lacks, with their icons cropped.
+---Copies the status effect icon rows the skill icon table lacks, with their icons cropped. Leaves out the mod's own
+---rows, which are copies of skill icons.
 ---@param status_effect_icon_table GameDataTable<FGameplayTagBrush>
 ---@param skill_icon_table GameDataTable<FGameplayTagBrush>
 ---@return integer # The number of copied rows.
 local function copy_status_effect_icon_rows(status_effect_icon_table, skill_icon_table)
   local copied_count = 0
-  status_effect_icon_table:ForEachRow(function(_, row)
+  status_effect_icon_table:ForEachRow(function(status_effect_icon_row_name, row)
     local row_name = copied_row_name.build(row.Tag.TagName:ToString())
-    if not skill_icon_table:FindRow(row_name) then
+    if not copied_row_name.is_copied(status_effect_icon_row_name) and not skill_icon_table:FindRow(row_name) then
       skill_icon_table:AddRow(row_name, row)
       local copied_row = skill_icon_table:FindRow(row_name)
       if not copied_row then
@@ -63,8 +64,9 @@ end
 
 ---@param skill_table GameDataTable<FSKILL_DATA>
 ---@param status_effect_by_effect_id table<integer, integer>
+---@param skipped_status_effects table<integer, true>
 ---@return SkillStatusEffects[]
-local function list_skill_status_effects(skill_table, status_effect_by_effect_id)
+local function list_skill_status_effects(skill_table, status_effect_by_effect_id, skipped_status_effects)
   local skills = {}
   skill_table:ForEachRow(function(row_name, row)
     local effect_ids = {}
@@ -75,7 +77,12 @@ local function list_skill_status_effects(skill_table, status_effect_by_effect_id
     local own_status_effect = read_integer(row.statusCondition, row_name .. ".statusCondition")
     skills[#skills + 1] = {
       row = row,
-      status_effects = skill_icon_tag.list_status_effects(own_status_effect, effect_ids, status_effect_by_effect_id),
+      status_effects = skill_icon_tag.list_status_effects(
+        own_status_effect,
+        effect_ids,
+        status_effect_by_effect_id,
+        skipped_status_effects
+      ),
     }
   end)
   return skills
@@ -83,7 +90,8 @@ end
 
 ---Copies the status effect icons into the skill icon table and gives every skill with a generic icon its status
 ---effect's icon. Changes nothing when a table or the data asset isn't loaded; safe to run any number of times.
-function skill_icon_tables.apply_status_effect_icons()
+---@param skipped_status_effects table<integer, true> Status effects that give no skill an icon.
+function skill_icon_tables.apply_status_effect_icons(skipped_status_effects)
   local skill_table = game_objects.find_skill_table()
   local skill_effect_table = game_objects.find_skill_effect_table()
   local status_effect_icon_table = game_objects.find_status_effect_icon_table()
@@ -95,7 +103,8 @@ function skill_icon_tables.apply_status_effect_icons()
   end
 
   local copied_count = copy_status_effect_icon_rows(status_effect_icon_table, skill_icon_table)
-  local skills = list_skill_status_effects(skill_table, map_status_effect_by_effect_id(skill_effect_table))
+  local skills =
+    list_skill_status_effects(skill_table, map_status_effect_by_effect_id(skill_effect_table), skipped_status_effects)
   local icon_tag_by_status_effect = skill_icon_tag.map_icon_tag_by_status_effect(skills, function(status_effect)
     return data_asset:GetStatusConditionProperty(status_effect).IconTag.TagName:ToString()
   end)
