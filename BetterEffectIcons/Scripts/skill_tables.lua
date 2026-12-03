@@ -5,7 +5,7 @@ local skill_status_effects = require("skill_status_effects")
 local skill_tables = {}
 
 ---A skill row, its id, whether it deals damage and the status effects it applies, in selection order.
----@class SkillStatusEffects
+---@class Skill
 ---@field row FSKILL_DATA
 ---@field id integer
 ---@field deals_damage boolean
@@ -26,7 +26,7 @@ end
 ---@param skill_table GameDataTable<FSKILL_DATA>
 ---@param skill_effect_table GameDataTable<FSKILL_EFFECT_DATA>
 ---@param skipped_status_effects table<integer, true>
----@return SkillStatusEffects[]
+---@return Skill[]
 function skill_tables.list(skill_table, skill_effect_table, skipped_status_effects)
   local status_effect_by_effect_id = map_status_effect_by_effect_id(skill_effect_table)
   local skills = {}
@@ -55,7 +55,7 @@ end
 
 ---Lists every skill with the status effects it applies, from the game's loaded tables.
 ---@param skipped_status_effects table<integer, true>
----@return SkillStatusEffects[]? # nil when a table isn't loaded.
+---@return Skill[]? # nil when a table isn't loaded.
 function skill_tables.list_from_loaded_tables(skipped_status_effects)
   local skill_table = game_objects.find_skill_table()
   local skill_effect_table = game_objects.find_skill_effect_table()

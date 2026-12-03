@@ -30,8 +30,8 @@ doesn't apply.
     indication (see "How the mod shows a resist indication"). It calls UE4SS.
   - `resist_prediction.lua` holds the pure rule for which indication an enemy shows.
   - `skill_icon_tables.lua` reads and writes the game's tables (see "How the mod changes an icon"). It calls UE4SS.
-  - `skill_status_effect_tables.lua` reads the skill and skill effect tables and lists every skill with the status
-    effects it applies, by `skill_status_effects`'s rule. It calls UE4SS.
+  - `skill_tables.lua` reads the skill and skill effect tables and lists every skill with its row, its id, whether it
+    deals damage and the status effects it applies, by `skill_status_effects`'s rule. It calls UE4SS.
   - `skill_status_effects.lua` holds the pure rule for which status effects a skill applies, in order, and the status
     effect that means none.
   - `status_bar_tables.lua` reads and writes the status bar's data (see "How the mod shows a status icon on the status
@@ -51,8 +51,7 @@ doesn't apply.
   `emmylua_check`) and `.github/`.
 - **`tools/resist-probe/` is a development probe**, a second UE4SS mod laid out like the mod (`enabled.txt`,
   `Scripts/main.lua`) and loaded as `BetterEffectIconsResistProbe`. It reads the skills through the mod's
-  `skill_status_effect_tables`: it puts the `BetterEffectIcons/Scripts/` folder next to its own in `Mods` on its module
-  path. UE4SS runs each mod in a Lua state of its own, so the probe shares no state with the mod.
+  `skill_tables`: it puts the `BetterEffectIcons/Scripts/` folder next to its own in `Mods` on its module path. UE4SS runs each mod in a Lua state of its own, so the probe shares no state with the mod.
 - **`.claude/shared/` holds the copy of the shared files** this file imports (see "Hygiene"); the language files this
   project doesn't use and `repository-setup.md` come with it.
 
@@ -209,9 +208,9 @@ In order of authority:
 CI runs the Definition of done's steps 2, 4 and 5 (`stylua --check`, `busted --coverage` and `emmylua_check`). Logic
 that doesn't call UE4SS's API is tested with busted. Modules that call UE4SS's API can't run outside the game: `.luacov`
 excludes them by name (`main.lua`, `game_objects.lua`, `resist_prediction_widgets.lua`, `skill_icon_tables.lua`,
-`skill_status_effect_tables.lua` and `status_bar_tables.lua`), and the coverage threshold in `ci.yml` covers the rest. The probe lies outside
-`.luacov`'s `include`. Step 3 and everything the player sees are checks in the game by the user, on the junction (see
-"Commands"), listed in the PR's description; Claude then reads `UE4SS.log` for errors from the mod.
+`skill_tables.lua` and `status_bar_tables.lua`), and the coverage threshold in `ci.yml` covers the rest. The probe lies
+outside `.luacov`'s `include`. Step 3 and everything the player sees are checks in the game by the user, on the
+junction (see "Commands"), listed in the PR's description; Claude then reads `UE4SS.log` for errors from the mod.
 
 A PR that touches only `CLAUDE.md`, the README, dotfiles and dot folders has no checklist: the game loads none of them.
 

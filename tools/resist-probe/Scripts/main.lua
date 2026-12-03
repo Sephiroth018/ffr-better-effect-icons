@@ -50,7 +50,7 @@ local function collect_undefined_status_effects(status_effect_enum)
 end
 
 ---@param widget UWBP_BtlSkillResistPredict_C
----@param skill_by_id table<integer, SkillStatusEffects>
+---@param skill_by_id table<integer, Skill>
 ---@return string
 local function describe_prediction(widget, skill_by_id)
   -- The widget in WBP_Btl_EnemyUI's class has no view model, and widgets of an earlier battle may linger until they
@@ -86,7 +86,7 @@ local function describe_prediction(widget, skill_by_id)
 end
 
 ---@param skill_id integer
----@param skill_by_id table<integer, SkillStatusEffects>
+---@param skill_by_id table<integer, Skill>
 ---@return string
 local function describe_focused_skill(skill_id, skill_by_id)
   if skill_id == NO_SKILL_ID then
@@ -172,7 +172,7 @@ local function find_battle(layouts)
 end
 
 ---@param layouts UWBP_Btl_UnitUILayout_C[]
----@param skill_by_id table<integer, SkillStatusEffects>
+---@param skill_by_id table<integer, Skill>
 local function log_focused_skill(layouts, skill_by_id)
   local battle = find_battle(layouts)
   if not battle then
@@ -196,7 +196,7 @@ local function log_battle()
   if not (skill_table and skill_effect_table and status_effect_enum) then
     return
   end
-  ---@type table<integer, SkillStatusEffects>
+  ---@type table<integer, Skill>
   local skill_by_id = {}
   local skills =
     skill_tables.list(skill_table, skill_effect_table, collect_undefined_status_effects(status_effect_enum))
