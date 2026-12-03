@@ -162,7 +162,7 @@ Confirmed in the running game.
 
 ## How the mod shows a resist indication
 
-Confirmed in the running game, except where marked.
+Confirmed in the running game.
 
 - **The game's indication** ("Weak", "Resisted", "Immune" and so on over an enemy, for elements) is the widget
   `WBP_BtlSkillResistPredict` in each enemy's `WBP_Btl_EnemyUI`, with the view model `VM_BtlSkillResistPredict`
@@ -186,8 +186,9 @@ Confirmed in the running game, except where marked.
 - **Two pieces of module-level state of `resist_prediction_widgets`,** exceptions to "No mutable module-level state":
   whether the hook is registered, since `RegisterHook` adds a second hook on a second call; and the skills by id from
   the last apply, since reading the skill table on every focus change would be too slow.
-- **Not confirmed:** whether `GetResistanceToStatusCondition` includes the resistance the game builds up after repeated
-  applications; the mod shows whatever it returns.
+- **`GetResistanceToStatusCondition` includes the resistance an application builds up:** each application raises it by
+  a fixed amount (20 for Blind on a Sandworm), it wears off over the following rounds, and a new battle starts from the
+  table's value. An enemy without resistance shows "Resisted" after an application.
 
 ## Knowledge sources
 
