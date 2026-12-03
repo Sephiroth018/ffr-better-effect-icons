@@ -23,8 +23,12 @@ doesn't apply.
 
 - **`BetterEffectIcons/` is the mod folder**, as UE4SS loads it from its `Mods` folder: `enabled.txt` (its presence
   enables the mod) and the modules in `Scripts/`:
-  - `main.lua`, the entry file UE4SS runs: applies the status bar and then the skill icons on the game thread at the
-    mod's start and after every map load.
+  - `main.lua`, the entry file UE4SS runs: applies the status bar and then the skill icons and reads the skills for
+    the resist indication on the game thread at the mod's start and after every map load, and registers the resist
+    indication.
+  - `resist_prediction_widgets.lua` registers the resist indication's hook, reads the enemy's resistances and draws the
+    indication (see "How the mod shows a resist indication"). It calls UE4SS.
+  - `resist_prediction.lua` holds the pure rule for which indication an enemy shows.
   - `skill_icon_tables.lua` reads and writes the game's tables (see "How the mod changes an icon"). It calls UE4SS.
   - `skill_status_effect_tables.lua` reads the skill and skill effect tables and lists every skill with the status
     effects it applies, by `skill_status_effects`'s rule. It calls UE4SS.
@@ -39,8 +43,8 @@ doesn't apply.
   - `property_number.lua` checks that a number read from a game property is an integer, for the table modules.
   - `copied_row_name.lua` builds the names of the rows the mod copies into the game's tables (`BetterEffectIcons_<tag>`)
     and tells whether a row name is one of them.
-  - `game_objects.lua` finds the game's tables, data asset and status effect enum by their paths, each cast to its type, and logs one
-    that isn't loaded. It calls UE4SS.
+  - `game_objects.lua` finds the game's tables, data assets and status effect enum by their paths, each cast to its
+    type, and logs one that isn't loaded. It calls UE4SS.
   - `mod_log.lua` writes a line with the mod's name to UE4SS's log.
 - **Everything else is repository-only:** `CLAUDE.md`, the README and LICENSE, the tools' configuration,
   `tools/` (development scripts and the probe), `spec/` (busted specs), `types/` (type definitions for
@@ -89,8 +93,9 @@ busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks' tree mus
   loses to the global functions `FName` and `FText`.
 - **The game's types are hand-written in `types/game.lua`**, only the members the mod uses, each named after the
   game's type. `GameDataTable<T>` types a DataTable's rows, which UE4SS types as an undeclared `UScriptStruct`. The
-  known casts: `StaticFindObject`'s `UObject` to the table, data asset or enum (`UEnum`) the path names, `FindAllOf`'s `UObject` to
-  the class it names, and a `TArray` element's or `TMap` value's `get()` to its struct.
+  known casts: `StaticFindObject`'s `UObject` to the table, data asset or enum (`UEnum`) the path names, `FindAllOf`'s
+  `UObject` to the class it names, a `TArray` element's or `TMap` value's `get()` to its struct, a hook's context to
+  the `RemoteUnrealParam` UE4SS passes, and the prediction appearance's outer's outer to the prediction widget.
 - **Game files are never copied into this repository**, and neither are other mods' files.
 
 ## How the mod changes an icon
@@ -155,6 +160,35 @@ Confirmed in the running game.
   applies; an exception to "No mutable module-level state". Recovering it from the data asset on every apply would be
   more logic for the same result: once applied, the mod's own values read as in use.
 
+## How the mod shows a resist indication
+
+Confirmed in the running game, except where marked.
+
+- **The game's indication** ("Weak", "Resisted", "Immune" and so on over an enemy, for elements) is the widget
+  `WBP_BtlSkillResistPredict` in each enemy's `WBP_Btl_EnemyUI`, with the view model `VM_BtlSkillResistPredict`
+  (`UCPP_VM_BtlSkillResistPredict`). It follows the focused skill (`SkillId`, -1 while none is focused; commands have
+  ids that aren't in `DT_SkillData`). Its looks are the entries of `DA_BtlSkillResistPredict`'s `TypePropertyMap`, by
+  `eResistance`: 2 `Halved` "Resisted", 3 `Invalid` "Immune".
+- **The mod's indication** is for skills that deal no damage (`damageCalcType` 0) on an analysed enemy
+  (`TargetUnitParamVM.bIsAnalyzed`): "Immune" when the enemy's resistance to every status effect of the skill is 100,
+  "Resisted" when one is above 0. The resistance is `GetResistanceToStatusCondition` of the unit's `BtlUnitParam`, a
+  percentage. A skill's status effects are the ones the skill icons use, the status bar's assigned ones left out.
+- **The trigger** is a hook on the appearance widget's `SetProperty`
+  (`WBP_BtlSkillResistPredictAppearance_C:SetProperty`), which the game calls on every change of the focused skill. The
+  widget class loads only with a battle, which doesn't start with a map load, so the mod registers the hook once, on
+  the game thread, when `NotifyOnNewObject` reports the first view model (`/Script/mucha.CPP_VM_BtlSkillResistPredict`).
+  `appearance:GetOuter():GetOuter()` is the prediction widget.
+- **The draw** runs on the next tick (`ExecuteInGameThread`), after the game's own call has set the view model, and
+  only when the game shows nothing (`bDisplay` false): it writes the data asset's entry to `PredictProperty`, sets
+  `bDisplay` and announces both with `K2_BroadcastFieldValueChanged`. The game's bindings draw it and hide it at the
+  next focus change. Calling the widget's `SetDisplay` or `SetProperty` instead draws nothing and calls the hook again
+  on every tick.
+- **Two pieces of module-level state of `resist_prediction_widgets`,** exceptions to "No mutable module-level state":
+  whether the hook is registered, since `RegisterHook` adds a second hook on a second call; and the skills by id from
+  the last apply, since reading the skill table on every focus change would be too slow.
+- **Not confirmed:** whether `GetResistanceToStatusCondition` includes the resistance the game builds up after repeated
+  applications; the mod shows whatever it returns.
+
 ## Knowledge sources
 
 In order of authority:
@@ -169,8 +203,8 @@ In order of authority:
 
 CI runs the Definition of done's steps 2, 4 and 5 (`stylua --check`, `busted --coverage` and `emmylua_check`). Logic
 that doesn't call UE4SS's API is tested with busted. Modules that call UE4SS's API can't run outside the game: `.luacov`
-excludes them by name (`main.lua`, `game_objects.lua`, `skill_icon_tables.lua`, `skill_status_effect_tables.lua`
-and `status_bar_tables.lua`), and the coverage threshold in `ci.yml` covers the rest. The probe lies outside
+excludes them by name (`main.lua`, `game_objects.lua`, `resist_prediction_widgets.lua`, `skill_icon_tables.lua`,
+`skill_status_effect_tables.lua` and `status_bar_tables.lua`), and the coverage threshold in `ci.yml` covers the rest. The probe lies outside
 `.luacov`'s `include`. Step 3 and everything the player sees are checks in the game by the user, on the junction (see
 "Commands"), listed in the PR's description; Claude then reads `UE4SS.log` for errors from the mod.
 
