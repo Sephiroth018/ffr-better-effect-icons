@@ -73,7 +73,8 @@ busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks' tree mus
 - **Probe the enemies' resistances:** Ctrl+F5 in battle logs, for each enemy's prediction widget
   (`WBP_BtlSkillResistPredict_C`), the enemy's name, whether it's analysed, the focused skill's id, whether the skill
   deals damage, and the enemy's resistance to each of the skill's status effects. It leaves out the status effects
-  `eUnitStatusCondition` doesn't define: the ones the mod assigns to its status bar icons.
+  `eUnitStatusCondition` doesn't define. They include the ones the mod assigns to its status bar icons, which the probe
+  can't read from the mod's Lua state.
 
 ## Game and runtime constraints
 
@@ -170,9 +171,8 @@ CI runs the Definition of done's steps 2, 4 and 5 (`stylua --check`, `busted --c
 that doesn't call UE4SS's API is tested with busted. Modules that call UE4SS's API can't run outside the game: `.luacov`
 excludes them by name (`main.lua`, `game_objects.lua`, `skill_icon_tables.lua`, `skill_status_effect_tables.lua`
 and `status_bar_tables.lua`), and the coverage threshold in `ci.yml` covers the rest. The probe lies outside
-`.luacov`'s `include`. Step 3 and everything the player
-sees are checks in the game by the user, on the junction (see "Commands"), listed in the PR's description; Claude
-then reads `UE4SS.log` for errors from the mod.
+`.luacov`'s `include`. Step 3 and everything the player sees are checks in the game by the user, on the junction (see
+"Commands"), listed in the PR's description; Claude then reads `UE4SS.log` for errors from the mod.
 
 A PR that touches only `CLAUDE.md`, the README, dotfiles and dot folders has no checklist: the game loads none of them.
 

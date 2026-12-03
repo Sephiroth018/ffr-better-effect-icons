@@ -24,8 +24,8 @@ local function write_log(message)
   print("[BetterEffectIconsResistProbe] " .. message .. "\n")
 end
 
----Collects the status effects the enum doesn't define: those the mod assigns to its status bar icons, which the
----feature leaves out of a skill's status effects too.
+---Collects the status effects the enum doesn't define. They include those the mod assigns to its status bar icons,
+---which it leaves out of a skill's status effects, but which the probe can't read from the mod's Lua state.
 ---@param status_effect_enum UEnum
 ---@return table<integer, true>
 local function collect_undefined_status_effects(status_effect_enum)
