@@ -27,9 +27,10 @@ doesn't apply.
     skill icons and the resist indication, on the game thread at the mod's start and after every map load; and
     registers the resist indication.
   - `resist_prediction_widgets.lua` registers the resist indication's hook, reads the enemy's Reflect and resistances
-    and draws the indication (see "How the mod shows a resist indication"). It calls UE4SS.
-  - `resist_prediction.lua` holds the pure rules for which skills Reflect bounces and which indication an enemy shows,
-    over the game's own or where the game shows nothing.
+    and draws the indication, and shows the party members' Reflect in widgets it creates (see "How the mod shows a
+    resist indication"). It calls UE4SS.
+  - `resist_prediction.lua` holds the pure rules for which skills Reflect bounces, which indication an enemy shows,
+    over the game's own or where the game shows nothing, and which party members show Reflect.
   - `skill_icon_tables.lua` reads and writes the game's tables (see "How the mod changes an icon"). It calls UE4SS.
   - `skill_tables.lua` reads the skill and skill effect tables and lists every skill with its row, its id, whether it
     deals damage, whether Reflect bounces it, by `resist_prediction`'s rule, and the status effects it applies, by
@@ -45,8 +46,9 @@ doesn't apply.
   - `property_number.lua` checks that a number read from a game property is an integer, for the table modules.
   - `copied_row_name.lua` builds the names of the rows the mod copies into the game's tables (`BetterEffectIcons_<tag>`)
     and tells whether a row name is one of them.
-  - `game_objects.lua` finds the game's tables, data assets and status effect enum by their paths, each cast to its
-    type, and logs one that isn't loaded. It calls UE4SS.
+  - `game_objects.lua` finds the game's tables, data assets, status effect enum, the prediction appearance's class and
+    the widget library's default object by their paths, each cast to its type, and logs one that isn't loaded. It
+    calls UE4SS.
   - `mod_log.lua` writes a line with the mod's name to UE4SS's log.
 - **Everything else is repository-only:** `CLAUDE.md`, the README and LICENSE, the tools' configuration,
   `tools/` (development scripts and the probe), `spec/` (busted specs), `types/` (type definitions for
@@ -99,9 +101,11 @@ busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks' tree mus
   loses to the global functions `FName` and `FText`.
 - **The game's types are hand-written in `types/game.lua`**, only the members the mod and the probe use, each named after the
   game's type. `GameDataTable<T>` types a DataTable's rows, which UE4SS types as an undeclared `UScriptStruct`. The
-  known casts: `StaticFindObject`'s `UObject` to the table, data asset or enum (`UEnum`) the path names, `FindAllOf`'s
-  `UObject` to the class it names, a `TArray` element's or `TMap` value's `get()` to its struct or object, a hook's context to
-  the `RemoteUnrealParam` UE4SS passes, and the prediction appearance's outer's outer to the prediction widget.
+  known casts: `StaticFindObject`'s `UObject` to the table, data asset, enum (`UEnum`), class (`UClass`) or default
+  object the path names, `FindAllOf`'s `UObject` to the class it names, a `TArray` element's or `TMap` value's `get()`
+  to its struct or object (a canvas's `Slots` element to `UCanvasPanelSlot`), a hook's context to the
+  `RemoteUnrealParam` UE4SS passes, the prediction appearance's outer's outer to the prediction widget, a canvas
+  child to the class its name was checked against, and the widget library's `Create` to the class it's given.
 - **Game files are never copied into this repository**, and neither are other mods' files.
 
 ## How the mod changes an icon
@@ -199,6 +203,20 @@ Confirmed in the running game.
 - **Over the game's indication** (`bDisplay` true) the mod writes and announces only `PredictProperty`, and only when
   the view model doesn't show the entry yet, compared by the address of `PredictProperty.Texture`. The comparison ends
   the redraw: the announcement makes the game call `SetProperty`, and so the hook, again.
+- **The party members' Reflect** shows the REFLECT logo over every party member (`GetRelation()` 1, `Friendlies`)
+  with Reflect while the battle's focused skill (`CPP_VM_Battle.FocusSkillId` of the unit's `WBP_Btl_UnitUILayout_C`)
+  is reflectable, wherever the target cursor is. A party member's layout has no prediction widget, so the mod creates
+  the game's appearance widget (`WBP_BtlSkillResistPredictAppearance_C`) the first time one has to show: `Create` of
+  `/Script/UMG.Default__WidgetBlueprintLibrary` with the layout as world context and no owning player, added to the
+  layout's `Canvas_Layout` with `AddChildToCanvas`, with the `LayoutData`, `bAutoSize` and `ZOrder` of the break
+  logo's slot (`WBP_Btl_Logo_Break_C`) in the same canvas, and the REFLECT looks set once with its `SetProperty`.
+  After that only its visibility changes: `HitTestInvisible` (3), so it never takes a click meant for the unit, or
+  `Collapsed` (1). The update runs on the hook's tick after the enemy's draw, for every layout from `FindAllOf`;
+  layouts without a unit (an earlier battle's) are skipped.
+- **The mod's widget is found again in the canvas,** not kept: it's the canvas's direct child (`Slots`, each slot's
+  `Content`) of the appearance class, which a party member's canvas has no other of (an enemy's is nested in its
+  `WBP_Btl_EnemyUI_C`). Its `SetProperty` fires the hook too; the hook skips an appearance whose outer's outer isn't a
+  `WBP_BtlSkillResistPredict_C`.
 - **Two pieces of module-level state of `resist_prediction_widgets`,** exceptions to "No mutable module-level state":
   whether the hook is registered, since `RegisterHook` adds a second hook on a second call; and the skills by id from
   the last apply, since reading the skill table on every focus change would be too slow.
