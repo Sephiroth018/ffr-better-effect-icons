@@ -16,8 +16,9 @@ icon, Focus Magic the Passive command's. The number on the icon is how many more
 actions in a bonus phase are boosted too and don't use it up. Enemies with these buffs show the icons too.
 
 A unit whose attacks are enhanced with an element, by an item, a passive ability or a timed buff, shows that element's
-attack icon there too. A permanent enhancement shows no number; a timed one shows its remaining turns. Several
-elements can be active together, and all of them apply. An enhancement that applies to one skill only shows no icon.
+attack icon there too. A permanent enhancement shows no number; a timed one shows its remaining turns. The game lets
+several elements be active together and applies all of them; each shows its icon. An enhancement that applies to one
+skill only shows no icon.
 
 The mod changes the game's tables in memory while the game runs, at its start and after every map load. It changes no
 game file and saves nothing: without the mod, the game shows its own icons again at the next start.
