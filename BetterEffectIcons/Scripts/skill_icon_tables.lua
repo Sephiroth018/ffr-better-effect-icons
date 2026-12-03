@@ -2,7 +2,7 @@ local copied_row_name = require("copied_row_name")
 local game_objects = require("game_objects")
 local mod_log = require("mod_log")
 local skill_icon_tag = require("skill_icon_tag")
-local skill_status_effects = require("skill_status_effects")
+local skill_status_effect_tables = require("skill_status_effect_tables")
 
 local skill_icon_tables = {}
 
@@ -55,7 +55,7 @@ function skill_icon_tables.apply_status_effect_icons(skipped_status_effects)
   end
 
   local copied_count = copy_status_effect_icon_rows(status_effect_icon_table, skill_icon_table)
-  local skills = skill_status_effects.list(skill_table, skill_effect_table, skipped_status_effects)
+  local skills = skill_status_effect_tables.list(skill_table, skill_effect_table, skipped_status_effects)
   local icon_tag_by_status_effect = skill_icon_tag.map_icon_tag_by_status_effect(skills, function(status_effect)
     return data_asset:GetStatusConditionProperty(status_effect).IconTag.TagName:ToString()
   end)

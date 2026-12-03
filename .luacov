@@ -5,7 +5,7 @@ return {
     "^BetterEffectIcons/Scripts/main$",
     "^BetterEffectIcons/Scripts/game_objects$",
     "^BetterEffectIcons/Scripts/skill_icon_tables$",
-    "^BetterEffectIcons/Scripts/skill_status_effects$",
+    "^BetterEffectIcons/Scripts/skill_status_effect_tables$",
     "^BetterEffectIcons/Scripts/status_bar_tables$",
   },
   includeuntestedfiles = true,
