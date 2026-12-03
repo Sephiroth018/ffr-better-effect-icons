@@ -157,7 +157,6 @@ local function set_effect_status_effects(skill_effect_table, status_effect_by_ic
   skill_effect_table:ForEachRow(function(row_name, row)
     local effect_id = property_number.read_integer(row.ID, row_name .. ".ID")
     local effect_type = property_number.read_integer(row.EffectType, row_name .. ".EffectType")
-    local current_status_effect = property_number.read_integer(row.statusCondition, row_name .. ".statusCondition")
     local icon = status_bar_icons.find_icon(effect_id, effect_type, function()
       ---@type integer[]
       local parameters = {}
@@ -171,6 +170,7 @@ local function set_effect_status_effects(skill_effect_table, status_effect_by_ic
     if not (icon and status_effect) then
       return
     end
+    local current_status_effect = property_number.read_integer(row.statusCondition, row_name .. ".statusCondition")
     if status_bar_icons.can_set_status_effect(current_status_effect, status_effect) then
       row.statusCondition = status_effect
       matched_icons[icon] = true
