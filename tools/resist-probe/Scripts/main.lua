@@ -50,9 +50,10 @@ end
 ---@param skill_by_id table<integer, SkillStatusEffects>
 ---@return string
 local function describe_prediction(widget, skill_by_id)
-  -- Widgets of an earlier battle may linger until they are collected.
+  -- The widget in WBP_Btl_EnemyUI's class has no view model, and widgets of an earlier battle may linger until they
+  -- are collected.
   local view_model = widget.VM_BtlSkillResistPredict
-  local unit = view_model:IsValid() and view_model.TargetUnitParamVM
+  local unit = view_model and view_model:IsValid() and view_model.TargetUnitParamVM
   if not (unit and unit:IsValid() and unit.BtlUnitParam:IsValid()) then
     return "a prediction widget without an enemy"
   end
