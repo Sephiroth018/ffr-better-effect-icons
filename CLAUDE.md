@@ -23,7 +23,7 @@ doesn't apply.
 
 - **`BetterEffectIcons/` is the mod folder**, as UE4SS loads it from its `Mods` folder: `enabled.txt` (its presence
   enables the mod) and the modules in `Scripts/`:
-  - `main.lua`, the entry file UE4SS runs: applies the skill icons and then the status bar on the game thread at the
+  - `main.lua`, the entry file UE4SS runs: applies the status bar and then the skill icons on the game thread at the
     mod's start and after every map load.
   - `skill_icon_tables.lua` reads and writes the game's tables (see "How the mod changes an icon"). It calls UE4SS.
   - `status_bar_tables.lua` reads and writes the status bar's data (see "How the mod shows a status icon on the status
@@ -112,8 +112,9 @@ Confirmed in the running game.
   is the `DT_UnitStatusConditionBrush` row with its tag. An entry in the data asset's `OverrideConditionPropertyMap`
   overrides the display with `bIsDisplay` when `bOverrideDisplay` is set.
 - **The icons the mod shows** fill their 64 by 64 texture, while the status badges fill about half of theirs. The mod
-  sets the image size of an icon's row to 43, so it shows at about the badges' size. This runs after the skill icons,
-  which copy the status effect icon rows before any is resized.
+  sets the image size of an icon's row to 43, so it shows at about the badges' size. This runs before the skill icons,
+  so that the skill icons skip the assigned status effects from the first apply on; the copy of Defend's row that the
+  skill icons make on the first apply carries the resized image size.
 - **Defend** is the first case: its status effect `Deffence` (36) has an entry (tag `UI.Unit.Condition.Guard`, the
   Defend command's round shield) that the game hides with `bIsDisplay` false; the mod sets it. The setting isn't per
   side: a defending enemy shows the icon too.
