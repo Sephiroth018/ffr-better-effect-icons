@@ -35,6 +35,7 @@ doesn't apply.
     gets and assigns the icons free status effects.
   - `skill_icon_tag.lua` holds the pure rules for which of a skill's status effects have an icon tag and which icon
     tag a skill gets.
+  - `property_number.lua` checks that a number read from a game property is an integer, for the table modules.
   - `copied_row_name.lua` builds the names of the rows the mod copies into the game's tables (`BetterEffectIcons_<tag>`)
     and tells whether a row name is one of them.
   - `game_objects.lua` finds the game's tables, data asset and status effect enum by their paths, each cast to its type, and logs one

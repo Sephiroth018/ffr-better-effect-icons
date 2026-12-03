@@ -1,3 +1,4 @@
+local property_number = require("property_number")
 local skill_status_effects = require("skill_status_effects")
 
 local skill_status_effect_tables = {}
@@ -7,23 +8,13 @@ local skill_status_effect_tables = {}
 ---@field row FSKILL_DATA
 ---@field status_effects integer[]
 
----@param value any A number read from a game property.
----@param description string
----@return integer
-local function read_integer(value, description)
-  if math.type(value) ~= "integer" then
-    error(("%s reads as %s, not as an integer"):format(description, tostring(value)))
-  end
-  return value
-end
-
 ---@param skill_effect_table GameDataTable<FSKILL_EFFECT_DATA>
 ---@return table<integer, integer>
 local function map_status_effect_by_effect_id(skill_effect_table)
   local status_effect_by_effect_id = {}
   skill_effect_table:ForEachRow(function(row_name, row)
-    status_effect_by_effect_id[read_integer(row.ID, row_name .. ".ID")] =
-      read_integer(row.statusCondition, row_name .. ".statusCondition")
+    status_effect_by_effect_id[property_number.read_integer(row.ID, row_name .. ".ID")] =
+      property_number.read_integer(row.statusCondition, row_name .. ".statusCondition")
   end)
   return status_effect_by_effect_id
 end
@@ -40,9 +31,9 @@ function skill_status_effect_tables.list(skill_table, skill_effect_table, skippe
     local effect_ids = {}
     row.effectBundleList:ForEach(function(_, element)
       local bundle = element:get() --[[@as FSKILL_EFFECT_BUNDLE]]
-      effect_ids[#effect_ids + 1] = read_integer(bundle.effectId, row_name .. ".effectId")
+      effect_ids[#effect_ids + 1] = property_number.read_integer(bundle.effectId, row_name .. ".effectId")
     end)
-    local own_status_effect = read_integer(row.statusCondition, row_name .. ".statusCondition")
+    local own_status_effect = property_number.read_integer(row.statusCondition, row_name .. ".statusCondition")
     skills[#skills + 1] = {
       row = row,
       status_effects = skill_status_effects.list_status_effects(
