@@ -85,7 +85,8 @@ local function show_resist_prediction(widget)
     return
   end
   local predict_property = find_predict_property(data_asset, resistance)
-  -- The game's bindings draw what the view model announces and call SetProperty again, which finds the looks shown.
+  -- The game's bindings draw what the view model announces and call SetProperty again, which finds bDisplay set and,
+  -- for a resistance over the game's indication, the looks shown.
   if view_model.bDisplay and shows_predict_property(view_model, predict_property) then
     return
   end
