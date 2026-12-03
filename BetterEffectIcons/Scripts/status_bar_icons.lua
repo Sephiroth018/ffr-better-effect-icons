@@ -1,7 +1,11 @@
 local status_bar_icons = {}
 
+---Which effect rows an icon belongs to: the row with an effect id, or every row that adds an element.
+---@alias StatusBarIconKind "effect_id" | "element"
+
 ---An icon the mod shows on the status bar for effects that apply no status effect.
 ---@class StatusBarIcon
+---@field kind StatusBarIconKind
 ---@field icon_tag string The tag of the `CDT_SkillIcon` row whose icon shows.
 
 ---An icon for the `DT_SkillEffectData` row with an effect id.
