@@ -63,8 +63,11 @@ local function show_resist_prediction(widget)
     )
   end
   local resistance = resist_prediction.select_resistance(skill.deals_damage, unit.bIsAnalyzed, resistances)
-  local data_asset = resistance and game_objects.find_resist_prediction_data_asset()
-  if not (resistance and data_asset) then
+  if not resistance then
+    return
+  end
+  local data_asset = game_objects.find_resist_prediction_data_asset()
+  if not data_asset then
     return
   end
   -- The game's bindings draw what the view model announces; this call of SetProperty then finds bDisplay set.
