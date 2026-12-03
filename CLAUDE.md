@@ -26,6 +26,8 @@ doesn't apply.
   - `main.lua`, the entry file UE4SS runs: applies the status bar and then the skill icons on the game thread at the
     mod's start and after every map load.
   - `skill_icon_tables.lua` reads and writes the game's tables (see "How the mod changes an icon"). It calls UE4SS.
+  - `skill_status_effects.lua` lists every skill with the status effects it applies, read from the skill and skill
+    effect tables. It calls UE4SS.
   - `status_bar_tables.lua` reads and writes the status bar's data (see "How the mod shows a status icon on the status
     bar"). It calls UE4SS.
   - `status_bar_icons.lua` holds the list of the icons the mod adds to the status bar, finds the icon an effect row
@@ -154,9 +156,9 @@ In order of authority:
 
 CI runs the Definition of done's steps 2, 4 and 5 (`stylua --check`, `busted --coverage` and `emmylua_check`). Logic
 that doesn't call UE4SS's API is tested with busted. Modules that call UE4SS's API can't run outside the game: `.luacov`
-excludes them by name (`main.lua`, `game_objects.lua`, `skill_icon_tables.lua` and `status_bar_tables.lua`), and the
-coverage threshold in `ci.yml` covers the rest. Step 3 and everything the player sees are checks in the game by the
-user, on the junction (see "Commands"), listed in the PR's description; Claude then reads `UE4SS.log` for errors from
+excludes them by name (`main.lua`, `game_objects.lua`, `skill_icon_tables.lua`, `skill_status_effects.lua` and
+`status_bar_tables.lua`), and the coverage threshold in `ci.yml` covers the rest. Step 3 and everything the player
+sees are checks in the game by the user, on the junction (see "Commands"), listed in the PR's description; Claude then reads `UE4SS.log` for errors from
 the mod.
 
 A PR that touches only `CLAUDE.md`, the README, dotfiles and dot folders has no checklist: the game loads none of them.
