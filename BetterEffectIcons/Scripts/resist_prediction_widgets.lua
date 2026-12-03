@@ -52,7 +52,7 @@ local function show_resist_prediction(widget)
   local unit = view_model.TargetUnitParamVM
   -- Nothing focused (-1) and commands aren't in the skill table.
   local skill = skill_by_id[property_number.read_integer(view_model.SkillId, "VM_BtlSkillResistPredict.SkillId")]
-  if not (skill and unit:IsValid() and unit.BtlUnitParam:IsValid()) then
+  if not (skill and unit and unit:IsValid() and unit.BtlUnitParam:IsValid()) then
     return
   end
   local resistances = {}
@@ -82,7 +82,11 @@ local function on_set_property(context)
   -- UE4SS passes a hook's context wrapped as a RemoteUnrealParam (docs: RegisterHook), unlike its definitions say.
   local appearance = (context --[[@as RemoteUnrealParam<UObject>]]):get()
   -- The appearance widget's outer is the prediction widget's widget tree, whose outer is the prediction widget.
-  local widget = appearance:GetOuter():GetOuter() --[[@as UWBP_BtlSkillResistPredict_C]]
+  local widget_tree = appearance:GetOuter()
+  if not widget_tree:IsValid() then
+    return
+  end
+  local widget = widget_tree:GetOuter() --[[@as UWBP_BtlSkillResistPredict_C]]
   -- On the next tick, once the game's own call has set the view model.
   ExecuteInGameThread(function()
     show_resist_prediction(widget)
