@@ -51,7 +51,8 @@ doesn't apply.
   `emmylua_check`) and `.github/`.
 - **`tools/resist-probe/` is a development probe**, a second UE4SS mod laid out like the mod (`enabled.txt`,
   `Scripts/main.lua`) and loaded as `BetterEffectIconsResistProbe`. It reads the skills through the mod's
-  `skill_tables`: it puts the `BetterEffectIcons/Scripts/` folder next to its own in `Mods` on its module path. UE4SS runs each mod in a Lua state of its own, so the probe shares no state with the mod.
+  `skill_tables`: it puts the `BetterEffectIcons/Scripts/` folder next to its own in `Mods` on its module path. UE4SS
+  runs each mod in a Lua state of its own, so the probe shares no state with the mod.
 - **`.claude/shared/` holds the copy of the shared files** this file imports (see "Hygiene"); the language files this
   project doesn't use and `repository-setup.md` come with it.
 
