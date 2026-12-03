@@ -1,3 +1,4 @@
+local resist_prediction_widgets = require("resist_prediction_widgets")
 local skill_icon_tables = require("skill_icon_tables")
 local status_bar_tables = require("status_bar_tables")
 
@@ -11,3 +12,4 @@ end
 ExecuteInGameThread(apply_changes)
 -- UEngine::LoadMap runs on the game thread, and so does this hook.
 RegisterLoadMapPostHook(apply_changes)
+resist_prediction_widgets.register()

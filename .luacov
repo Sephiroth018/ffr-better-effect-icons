@@ -3,6 +3,7 @@ return {
   -- Modules that call UE4SS's API only run inside the game.
   exclude = {
     "^BetterEffectIcons/Scripts/main$",
+    "^BetterEffectIcons/Scripts/resist_prediction_widgets$",
     "^BetterEffectIcons/Scripts/game_objects$",
     "^BetterEffectIcons/Scripts/skill_icon_tables$",
     "^BetterEffectIcons/Scripts/skill_status_effect_tables$",
