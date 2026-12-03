@@ -58,6 +58,15 @@ function status_bar_icons.find_icon(effect_id, effect_type, read_parameters)
   return nil
 end
 
+---Tells whether an effect row that gets an icon can take the icon's status effect: a row keeps a status effect of its
+---own, which the game or another mod relies on.
+---@param status_effect integer The row's `statusCondition`, `eUnitStatusCondition`.
+---@param assigned_status_effect integer The status effect assigned to the row's icon.
+---@return boolean
+function status_bar_icons.can_set_status_effect(status_effect, assigned_status_effect)
+  return status_effect == 0 or status_effect == assigned_status_effect
+end
+
 -- The highest status effect assigned: `statusCondition` is one byte, and 255 is left out in case the game treats it as
 -- invalid.
 local HIGHEST_STATUS_EFFECT = 254

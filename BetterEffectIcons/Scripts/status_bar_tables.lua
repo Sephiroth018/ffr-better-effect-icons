@@ -145,7 +145,8 @@ local function copy_skill_icon_row(objects, icon_tag)
   return is_added
 end
 
----Sets the assigned status effect on every effect row whose icon (status_bar_icons.find_icon) has one.
+---Sets the assigned status effect on every effect row whose icon (status_bar_icons.find_icon) has one, unless the row
+---keeps its own (status_bar_icons.can_set_status_effect).
 ---@param skill_effect_table GameDataTable<FSKILL_EFFECT_DATA>
 ---@param status_effect_by_icon table<StatusBarIcon, integer>
 ---@return table<StatusBarIcon, true> # The icons that matched a row.
@@ -162,9 +163,20 @@ local function set_effect_status_effects(skill_effect_table, status_effect_by_ic
       return parameters
     end)
     local status_effect = icon and status_effect_by_icon[icon]
-    if icon and status_effect then
+    if not (icon and status_effect) then
+      return
+    end
+    if status_bar_icons.can_set_status_effect(row.statusCondition, status_effect) then
       row.statusCondition = status_effect
       matched_icons[icon] = true
+    else
+      mod_log.write(
+        ("skill effect %d keeps its status effect %d instead of the one of the status bar icon %s"):format(
+          row.ID,
+          row.statusCondition,
+          icon.icon_tag
+        )
+      )
     end
   end)
   return matched_icons

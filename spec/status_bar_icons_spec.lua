@@ -72,6 +72,20 @@ describe("find_icon", function()
   end)
 end)
 
+describe("can_set_status_effect", function()
+  it("returns true for a row without a status effect", function()
+    assert.is_true(status_bar_icons.can_set_status_effect(0, 254))
+  end)
+
+  it("returns true for a row that has the assigned status effect", function()
+    assert.is_true(status_bar_icons.can_set_status_effect(254, 254))
+  end)
+
+  it("returns false for a row with another status effect", function()
+    assert.is_false(status_bar_icons.can_set_status_effect(33, 254))
+  end)
+end)
+
 describe("assign_status_effects", function()
   it("assigns status effects from 254 downward", function()
     local assigned = status_bar_icons.assign_status_effects({}, 2)

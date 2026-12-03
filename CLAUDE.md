@@ -123,7 +123,8 @@ Confirmed in the running game.
   Each gets a status effect value the game doesn't define, which the status bar shows with the game's turn count and
   which changes neither the buff's duration nor its effect. The mod sets the effect row's `statusCondition` to it, adds
   a display entry for it to `OverrideConditionPropertyMap`, and copies the icon's `CDT_SkillIcon` row into
-  `DT_UnitStatusConditionBrush` under its copied row name.
+  `DT_UnitStatusConditionBrush` under its copied row name. An effect row that already has another status effect keeps
+  it and is logged: the game or another mod relies on it.
 - **Element icons** work the same way, one per element (`eElement` 1 to 8), with the attack element icons
   (`UI.Skill.Action.Icon.Fire` and so on). An element's icon belongs to every effect row that adds the element to the
   unit's attacks, chosen by a rule so that rows a game update or another mod adds are covered: `EffectType`
