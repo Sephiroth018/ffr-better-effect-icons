@@ -39,26 +39,19 @@ local ADD_ELEMENT_EFFECT_TYPES = { [17] = true, [66] = true }
 -- The second parameter of an element enhancement that isn't limited to a skill.
 local NO_SKILL = -1
 
----@param icon AnyStatusBarIcon
----@param effect_id integer
----@param effect_type integer `eSkillEffectType`.
----@param parameters integer[]
----@return boolean
-local function is_icon_of_effect(icon, effect_id, effect_type, parameters)
-  if icon.kind == "effect_id" then
-    return icon.effect_id == effect_id
-  end
-  return ADD_ELEMENT_EFFECT_TYPES[effect_type] == true and parameters[1] == icon.element and parameters[2] == NO_SKILL
-end
-
 ---Finds the icon a `DT_SkillEffectData` row gets.
 ---@param effect_id integer The row's `ID`.
 ---@param effect_type integer The row's `EffectType`, `eSkillEffectType`.
----@param parameters integer[] The row's `ParamList`.
+---@param read_parameters fun(): integer[] Reads the row's `ParamList`; called only for an element enhancement.
 ---@return AnyStatusBarIcon? # The icon in `ICONS`, nil for none.
-function status_bar_icons.find_icon(effect_id, effect_type, parameters)
+function status_bar_icons.find_icon(effect_id, effect_type, read_parameters)
+  local parameters = ADD_ELEMENT_EFFECT_TYPES[effect_type] and read_parameters()
   for _, icon in ipairs(status_bar_icons.ICONS) do
-    if is_icon_of_effect(icon, effect_id, effect_type, parameters) then
+    if icon.kind == "effect_id" then
+      if icon.effect_id == effect_id then
+        return icon
+      end
+    elseif parameters and parameters[1] == icon.element and parameters[2] == NO_SKILL then
       return icon
     end
   end

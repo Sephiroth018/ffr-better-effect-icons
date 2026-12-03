@@ -153,12 +153,14 @@ local function set_effect_status_effects(skill_effect_table, status_effect_by_ic
   ---@type table<StatusBarIcon, true>
   local matched_icons = {}
   skill_effect_table:ForEachRow(function(_, row)
-    ---@type integer[]
-    local parameters = {}
-    row.ParamList:ForEach(function(_, parameter)
-      parameters[#parameters + 1] = parameter:get() --[[@as integer]]
+    local icon = status_bar_icons.find_icon(row.ID, row.EffectType, function()
+      ---@type integer[]
+      local parameters = {}
+      row.ParamList:ForEach(function(_, parameter)
+        parameters[#parameters + 1] = parameter:get() --[[@as integer]]
+      end)
+      return parameters
     end)
-    local icon = status_bar_icons.find_icon(row.ID, row.EffectType, parameters)
     local status_effect = icon and status_effect_by_icon[icon]
     if icon and status_effect then
       row.statusCondition = status_effect
@@ -172,24 +174,20 @@ end
 ---@param icon_assignments StatusBarIconAssignment[]
 ---@return integer # How many of the icons now show.
 local function show_added_status_effect_icons(objects, icon_assignments)
-  ---@type StatusBarIconAssignment[]
-  local ready_assignments = {}
   ---@type table<StatusBarIcon, integer>
   local status_effect_by_icon = {}
   for _, assignment in ipairs(icon_assignments) do
     add_display_entry(objects.data_asset, assignment.status_effect, assignment.icon.icon_tag)
     if copy_skill_icon_row(objects, assignment.icon.icon_tag) then
-      ready_assignments[#ready_assignments + 1] = assignment
       status_effect_by_icon[assignment.icon] = assignment.status_effect
     end
   end
   local matched_icons = set_effect_status_effects(objects.skill_effect_table, status_effect_by_icon)
   local shown_count = 0
-  for _, assignment in ipairs(ready_assignments) do
-    local icon_tag = assignment.icon.icon_tag
-    if not matched_icons[assignment.icon] then
-      mod_log.write(("no skill effect gets the status bar icon %s"):format(icon_tag))
-    elseif resize_icon(objects.status_effect_icon_table, icon_tag) then
+  for icon in pairs(status_effect_by_icon) do
+    if not matched_icons[icon] then
+      mod_log.write(("no skill effect gets the status bar icon %s"):format(icon.icon_tag))
+    elseif resize_icon(objects.status_effect_icon_table, icon.icon_tag) then
       shown_count = shown_count + 1
     end
   end
