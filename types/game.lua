@@ -74,3 +74,27 @@ local UCPP_DA_UI_StatusCondition = {}
 ---@param StatusCondition integer `eUnitStatusCondition`.
 ---@return FUIStatusConditionProperty
 function UCPP_DA_UI_StatusCondition:GetStatusConditionProperty(StatusCondition) end
+
+---A unit's battle parameters.
+---@class UCPP_BtlUnitParameter : UObject
+local UCPP_BtlUnitParameter = {}
+
+---@param statusCondition integer `eUnitStatusCondition`.
+---@return integer # A percentage: 0 is no resistance, 100 is immune.
+function UCPP_BtlUnitParameter:GetResistanceToStatusCondition(statusCondition) end
+
+---A unit's view model in battle; `ShortName` is inherited from `UCPP_VM_UnitParam`.
+---@class UCPP_VM_BtlUnitParam : UObject
+---@field ShortName FText
+---@field BtlUnitParam UCPP_BtlUnitParameter
+---@field bIsAnalyzed boolean
+
+---The view model of an enemy's prediction of how it resists the focused skill.
+---@class UCPP_VM_BtlSkillResistPredict : UObject
+---@field TargetUnitParamVM UCPP_VM_BtlUnitParam
+---@field SkillId integer -1 while no skill is focused.
+
+---The widget that shows an enemy's prediction above it; its view model is a `VM_BtlSkillResistPredict_C`, a Blueprint
+---subclass of `UCPP_VM_BtlSkillResistPredict` that adds nothing.
+---@class UWBP_BtlSkillResistPredict_C : UObject
+---@field VM_BtlSkillResistPredict UCPP_VM_BtlSkillResistPredict

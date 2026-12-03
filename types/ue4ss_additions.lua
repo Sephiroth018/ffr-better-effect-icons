@@ -13,3 +13,11 @@ local FName = {}
 ---Returns the content as string
 ---@return string
 function FName:ToString() end
+
+-- The vendored definitions lose FText's methods the same way, to the global function FText.
+---@class FText
+local FText = {}
+
+---Returns the content as string
+---@return string
+function FText:ToString() end
