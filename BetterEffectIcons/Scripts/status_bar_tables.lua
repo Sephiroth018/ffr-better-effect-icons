@@ -12,6 +12,8 @@ local DEFEND_ICON_TAG = "UI.Unit.Condition.Guard"
 -- Two thirds of the 64 pixels of the icons the mod shows on the status bar: they fill their texture, while the
 -- game's status badges fill about half of theirs, so this shows them at about the badges' size.
 local STATUS_BAR_ICON_SIZE = 43
+-- Names a key of the data asset's map in the integer check's error.
+local OVERRIDE_MAP_KEY_DESCRIPTION = "a key of DA_UI_StatusCondition.OverrideConditionPropertyMap"
 
 ---An icon the mod adds and the status effect assigned to it.
 ---@class StatusBarIconAssignment
@@ -38,7 +40,7 @@ local assignments = nil
 local function switch_on_display(data_asset, status_effect)
   local is_found = false
   data_asset.OverrideConditionPropertyMap:ForEach(function(key, value)
-    if key:get() == status_effect then
+    if property_number.read_integer(key:get(), OVERRIDE_MAP_KEY_DESCRIPTION) == status_effect then
       local entry = value:get() --[[@as FUIStatusConditionOverrideProperty]]
       entry.bIsDisplay = true
       is_found = true
@@ -95,7 +97,7 @@ local function collect_used_status_effects(objects)
     used_status_effects[value] = true
   end)
   objects.data_asset.OverrideConditionPropertyMap:ForEach(function(key)
-    used_status_effects[key:get()] = true
+    used_status_effects[property_number.read_integer(key:get(), OVERRIDE_MAP_KEY_DESCRIPTION)] = true
   end)
   objects.skill_effect_table:ForEachRow(function(row_name, row)
     used_status_effects[property_number.read_integer(row.statusCondition, row_name .. ".statusCondition")] = true
