@@ -130,19 +130,19 @@ local function copy_skill_icon_row(objects, icon_tag)
   if objects.status_effect_icon_table:FindRow(row_name) then
     return true
   end
-  local is_copied = false
+  local is_added = false
   objects.skill_icon_table:ForEachRow(function(skill_icon_row_name, row)
     -- The mod's own rows are cropped copies of status effect icons.
     if row.Tag.TagName:ToString() == icon_tag and not copied_row_name.is_copied(skill_icon_row_name) then
       objects.status_effect_icon_table:AddRow(row_name, row)
-      is_copied = true
+      is_added = true
       return true
     end
   end)
-  if not is_copied then
+  if not is_added then
     mod_log.write(("no skill icon is tagged %s"):format(icon_tag))
   end
-  return is_copied
+  return is_added
 end
 
 ---@param skill_effect_table GameDataTable<FSKILL_EFFECT_DATA>
@@ -181,7 +181,7 @@ end
 
 ---@param objects StatusBarObjects
 ---@return StatusBarIconAssignment[]
-local function assign_status_effects(objects)
+local function assign_icons(objects)
   local status_effects =
     status_bar_icons.assign_status_effects(collect_used_status_effects(objects), #status_bar_icons.ICONS)
   local new_assignments = {}
@@ -241,7 +241,7 @@ function status_bar_tables.show_status_effect_icons()
   end
   local objects = find_objects(data_asset, status_effect_icon_table)
   if objects then
-    assignments = assignments or assign_status_effects(objects)
+    assignments = assignments or assign_icons(objects)
     for _, assignment in ipairs(assignments) do
       if show_added_status_effect_icon(objects, assignment.icon, assignment.status_effect) then
         shown_count = shown_count + 1
