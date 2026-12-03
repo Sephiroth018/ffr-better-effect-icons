@@ -75,9 +75,14 @@ local function show_resist_prediction(widget)
     )
   end
   local is_reflected = skill.is_reflectable and unit.BtlUnitParam:HasStatusCondition(REFLECT_STATUS_EFFECT)
-  local resistance =
-    resist_prediction.select_resistance(is_reflected, skill.deals_damage, unit.bIsAnalyzed, resistances)
-  if not resistance or (view_model.bDisplay and not resist_prediction.replaces_game_indication(resistance)) then
+  local resistance = resist_prediction.select_resistance(
+    is_reflected,
+    view_model.bDisplay,
+    skill.deals_damage,
+    unit.bIsAnalyzed,
+    resistances
+  )
+  if not resistance then
     return
   end
   local data_asset = game_objects.find_resist_prediction_data_asset()
@@ -86,7 +91,7 @@ local function show_resist_prediction(widget)
   end
   local predict_property = find_predict_property(data_asset, resistance)
   -- The game's bindings draw what the view model announces and call SetProperty again, which finds bDisplay set and,
-  -- for a resistance over the game's indication, the looks shown.
+  -- for Reflect, the looks shown.
   if view_model.bDisplay and shows_predict_property(view_model, predict_property) then
     return
   end

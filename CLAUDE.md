@@ -28,8 +28,8 @@ doesn't apply.
     registers the resist indication.
   - `resist_prediction_widgets.lua` registers the resist indication's hook, reads the enemy's Reflect and resistances
     and draws the indication (see "How the mod shows a resist indication"). It calls UE4SS.
-  - `resist_prediction.lua` holds the pure rules for which skills Reflect bounces, which indication an enemy shows and
-    which indication replaces the game's own.
+  - `resist_prediction.lua` holds the pure rules for which skills Reflect bounces and which indication an enemy shows,
+    over the game's own or where the game shows nothing.
   - `skill_icon_tables.lua` reads and writes the game's tables (see "How the mod changes an icon"). It calls UE4SS.
   - `skill_tables.lua` reads the skill and skill effect tables and lists every skill with its row, its id, whether it
     deals damage, whether Reflect bounces it, by `resist_prediction`'s rule, and the status effects it applies, by
