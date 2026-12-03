@@ -3,9 +3,11 @@ local skill_status_effects = require("skill_status_effects")
 
 local skill_status_effect_tables = {}
 
----A skill row and the status effects it applies, in selection order.
+---A skill row, its id, whether it deals damage and the status effects it applies, in selection order.
 ---@class SkillStatusEffects
 ---@field row FSKILL_DATA
+---@field id integer
+---@field deals_damage boolean
 ---@field status_effects integer[]
 
 ---@param skill_effect_table GameDataTable<FSKILL_EFFECT_DATA>
@@ -36,6 +38,9 @@ function skill_status_effect_tables.list(skill_table, skill_effect_table, skippe
     local own_status_effect = property_number.read_integer(row.statusCondition, row_name .. ".statusCondition")
     skills[#skills + 1] = {
       row = row,
+      id = property_number.read_integer(row.ID, row_name .. ".ID"),
+      -- eSkillDamageCalcType 0 is a skill that deals no damage.
+      deals_damage = property_number.read_integer(row.damageCalcType, row_name .. ".damageCalcType") ~= 0,
       status_effects = skill_status_effects.list_status_effects(
         own_status_effect,
         effect_ids,

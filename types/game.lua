@@ -42,9 +42,11 @@ function GameDataTable:ForEachRow(Callback) end
 ---@class FSKILL_EFFECT_BUNDLE
 ---@field effectId integer -1 for an unused slot.
 
----The row struct of `DT_SkillData`; `SkillIcon` is inherited from `FSKILL_BASE_DATA`.
+---The row struct of `DT_SkillData`; `ID` and `SkillIcon` are inherited from `FSKILL_BASE_DATA`.
 ---@class FSKILL_DATA
+---@field ID integer
 ---@field SkillIcon FGameplayTag
+---@field damageCalcType integer `eSkillDamageCalcType`.
 ---@field statusCondition integer `eUnitStatusCondition`.
 ---@field effectBundleList TArray<FSKILL_EFFECT_BUNDLE>
 
