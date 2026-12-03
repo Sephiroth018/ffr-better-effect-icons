@@ -2,7 +2,6 @@ local game_objects = require("game_objects")
 local mod_log = require("mod_log")
 local property_number = require("property_number")
 local resist_prediction = require("resist_prediction")
-local skill_status_effect_tables = require("skill_status_effect_tables")
 
 local resist_prediction_widgets = {}
 
@@ -115,16 +114,14 @@ function resist_prediction_widgets.register()
   end)
 end
 
----Reads the skills the indication looks up by id. Keeps the last ones when a table isn't loaded.
----@param skipped_status_effects table<integer, true> Status effects that give no skill an indication.
-function resist_prediction_widgets.read_skills(skipped_status_effects)
-  local skill_table = game_objects.find_skill_table()
-  local skill_effect_table = game_objects.find_skill_effect_table()
-  if not (skill_table and skill_effect_table) then
+---Sets the skills the indication looks up by id.
+---@param skills SkillStatusEffects[]? nil when the skill tables aren't loaded, which keeps the last ones.
+function resist_prediction_widgets.set_skills(skills)
+  if not skills then
     return
   end
   skill_by_id = {}
-  for _, skill in ipairs(skill_status_effect_tables.list(skill_table, skill_effect_table, skipped_status_effects)) do
+  for _, skill in ipairs(skills) do
     skill_by_id[skill.id] = skill
   end
 end

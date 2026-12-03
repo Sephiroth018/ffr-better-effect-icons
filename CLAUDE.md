@@ -23,9 +23,9 @@ doesn't apply.
 
 - **`BetterEffectIcons/` is the mod folder**, as UE4SS loads it from its `Mods` folder: `enabled.txt` (its presence
   enables the mod) and the modules in `Scripts/`:
-  - `main.lua`, the entry file UE4SS runs: applies the status bar and then the skill icons and reads the skills for
-    the resist indication on the game thread at the mod's start and after every map load, and registers the resist
-    indication.
+  - `main.lua`, the entry file UE4SS runs: applies the status bar, then lists the skills once and hands them to the
+    skill icons and the resist indication, on the game thread at the mod's start and after every map load; and
+    registers the resist indication.
   - `resist_prediction_widgets.lua` registers the resist indication's hook, reads the enemy's resistances and draws the
     indication (see "How the mod shows a resist indication"). It calls UE4SS.
   - `resist_prediction.lua` holds the pure rule for which indication an enemy shows.
