@@ -158,8 +158,8 @@ CI runs the Definition of done's steps 2, 4 and 5 (`stylua --check`, `busted --c
 that doesn't call UE4SS's API is tested with busted. Modules that call UE4SS's API can't run outside the game: `.luacov`
 excludes them by name (`main.lua`, `game_objects.lua`, `skill_icon_tables.lua`, `skill_status_effects.lua` and
 `status_bar_tables.lua`), and the coverage threshold in `ci.yml` covers the rest. Step 3 and everything the player
-sees are checks in the game by the user, on the junction (see "Commands"), listed in the PR's description; Claude then reads `UE4SS.log` for errors from
-the mod.
+sees are checks in the game by the user, on the junction (see "Commands"), listed in the PR's description; Claude
+then reads `UE4SS.log` for errors from the mod.
 
 A PR that touches only `CLAUDE.md`, the README, dotfiles and dot folders has no checklist: the game loads none of them.
 
