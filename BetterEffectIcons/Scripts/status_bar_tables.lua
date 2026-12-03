@@ -1,6 +1,7 @@
 local copied_row_name = require("copied_row_name")
 local game_objects = require("game_objects")
 local mod_log = require("mod_log")
+local property_number = require("property_number")
 local status_bar_icons = require("status_bar_icons")
 
 local status_bar_tables = {}
@@ -96,11 +97,11 @@ local function collect_used_status_effects(objects)
   objects.data_asset.OverrideConditionPropertyMap:ForEach(function(key)
     used_status_effects[key:get()] = true
   end)
-  objects.skill_effect_table:ForEachRow(function(_, row)
-    used_status_effects[row.statusCondition] = true
+  objects.skill_effect_table:ForEachRow(function(row_name, row)
+    used_status_effects[property_number.read_integer(row.statusCondition, row_name .. ".statusCondition")] = true
   end)
-  objects.skill_table:ForEachRow(function(_, row)
-    used_status_effects[row.statusCondition] = true
+  objects.skill_table:ForEachRow(function(row_name, row)
+    used_status_effects[property_number.read_integer(row.statusCondition, row_name .. ".statusCondition")] = true
   end)
   return used_status_effects
 end
@@ -153,8 +154,11 @@ end
 local function set_effect_status_effects(skill_effect_table, status_effect_by_icon)
   ---@type table<StatusBarIcon, true>
   local matched_icons = {}
-  skill_effect_table:ForEachRow(function(_, row)
-    local icon = status_bar_icons.find_icon(row.ID, row.EffectType, function()
+  skill_effect_table:ForEachRow(function(row_name, row)
+    local effect_id = property_number.read_integer(row.ID, row_name .. ".ID")
+    local effect_type = property_number.read_integer(row.EffectType, row_name .. ".EffectType")
+    local current_status_effect = property_number.read_integer(row.statusCondition, row_name .. ".statusCondition")
+    local icon = status_bar_icons.find_icon(effect_id, effect_type, function()
       ---@type integer[]
       local parameters = {}
       row.ParamList:ForEach(function(_, parameter)
@@ -166,14 +170,14 @@ local function set_effect_status_effects(skill_effect_table, status_effect_by_ic
     if not (icon and status_effect) then
       return
     end
-    if status_bar_icons.can_set_status_effect(row.statusCondition, status_effect) then
+    if status_bar_icons.can_set_status_effect(current_status_effect, status_effect) then
       row.statusCondition = status_effect
       matched_icons[icon] = true
     else
       mod_log.write(
         ("skill effect %d keeps its status effect %d instead of the one of the status bar icon %s"):format(
-          row.ID,
-          row.statusCondition,
+          effect_id,
+          current_status_effect,
           icon.icon_tag
         )
       )
