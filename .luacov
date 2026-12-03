@@ -6,7 +6,7 @@ return {
     "^BetterEffectIcons/Scripts/resist_prediction_widgets$",
     "^BetterEffectIcons/Scripts/game_objects$",
     "^BetterEffectIcons/Scripts/skill_icon_tables$",
-    "^BetterEffectIcons/Scripts/skill_status_effect_tables$",
+    "^BetterEffectIcons/Scripts/skill_tables$",
     "^BetterEffectIcons/Scripts/status_bar_tables$",
   },
   includeuntestedfiles = true,

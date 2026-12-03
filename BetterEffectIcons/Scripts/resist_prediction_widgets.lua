@@ -16,7 +16,7 @@ local TYPE_PROPERTY_MAP_KEY_DESCRIPTION = "a key of DA_BtlSkillResistPredict.Typ
 -- Whether the hook on SetProperty is registered; RegisterHook would add a second hook on a second call.
 local is_hook_registered = false
 -- The skills by id, from the last apply: reading the skill table on every focus change would be too slow.
----@type table<integer, SkillStatusEffects>
+---@type table<integer, Skill>
 local skill_by_id = {}
 
 ---@param data_asset UCPP_DA_BtlSkillResistPredict
@@ -115,7 +115,7 @@ function resist_prediction_widgets.register()
 end
 
 ---Sets the skills the indication looks up by id.
----@param skills SkillStatusEffects[]? nil when the skill tables aren't loaded, which keeps the last ones.
+---@param skills Skill[]? nil when the skill tables aren't loaded, which keeps the last ones.
 function resist_prediction_widgets.set_skills(skills)
   if not skills then
     return

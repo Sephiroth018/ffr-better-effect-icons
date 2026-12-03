@@ -41,7 +41,7 @@ end
 
 ---Copies the status effect icons into the skill icon table and gives every skill with a generic icon its status
 ---effect's icon. Changes nothing when a table or the data asset isn't loaded; safe to run any number of times.
----@param skills SkillStatusEffects[]? nil when the skill tables aren't loaded.
+---@param skills Skill[]? nil when the skill tables aren't loaded.
 function skill_icon_tables.apply_status_effect_icons(skills)
   local status_effect_icon_table = game_objects.find_status_effect_icon_table()
   local skill_icon_table = game_objects.find_skill_icon_table()
