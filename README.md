@@ -11,6 +11,10 @@ instead, the same icon the game shows on a unit that has the effect: in the skil
 It also shows a status icon on a defending unit, the Defend command's shield with its remaining turns, among the other
 status icons above the unit's HP; the game hides it. Defending enemies show it too.
 
+Focus and Focus Magic get a status icon there as well, which the game has none for: Focus shows the Skill command's
+icon, Focus Magic the Passive command's. The number on the icon is how many more activations of the unit the buff lasts;
+actions in a bonus phase are boosted too and don't use it up. Enemies with these buffs show the icons too.
+
 The mod changes the game's tables in memory while the game runs, at its start and after every map load. It changes no
 game file and saves nothing: without the mod, the game shows its own icons again at the next start.
 
@@ -18,6 +22,9 @@ game file and saves nothing: without the mod, the game shows its own icons again
 
 The mod needs UE4SS, installed as the game's other UE4SS mods need it. Copy the `BetterEffectIcons` folder into
 `FFRS\Binaries\Win64\ue4ss\Mods` in the game's folder. Deleting the folder removes it.
+
+Load it after other mods that change skills or status effects (in UE4SS's `mods.txt`, list it below them): the icons
+for Focus and Focus Magic use status effect values that nothing else uses at the time the mod starts.
 
 ## Building and testing
 

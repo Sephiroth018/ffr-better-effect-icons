@@ -1,5 +1,7 @@
+local copied_row_name = require("copied_row_name")
 local game_objects = require("game_objects")
 local mod_log = require("mod_log")
+local status_bar_icons = require("status_bar_icons")
 
 local status_bar_tables = {}
 
@@ -9,6 +11,25 @@ local DEFEND_ICON_TAG = "UI.Unit.Condition.Guard"
 -- Two thirds of the 64 pixels of the icons the mod shows on the status bar: they fill their texture, while the
 -- game's status badges fill about half of theirs, so this shows them at about the badges' size.
 local STATUS_BAR_ICON_SIZE = 43
+
+---An icon the mod adds and the status effect assigned to it.
+---@class StatusBarIconAssignment
+---@field icon StatusBarIcon
+---@field status_effect integer `eUnitStatusCondition`.
+
+-- The assignments for the game session; nil until the first apply that finds every object loaded. Kept so that later
+-- applies reuse them: by then the mod's own status effects read as in use.
+---@type StatusBarIconAssignment[]?
+local assignments = nil
+
+---The objects the status bar step reads and writes.
+---@class StatusBarObjects
+---@field data_asset UCPP_DA_UI_StatusCondition
+---@field status_effect_icon_table GameDataTable<FGameplayTagBrush>
+---@field skill_icon_table GameDataTable<FGameplayTagBrush>
+---@field skill_effect_table GameDataTable<FSKILL_EFFECT_DATA>
+---@field skill_table GameDataTable<FSKILL_DATA>
+---@field status_effect_enum UEnum
 
 ---@param data_asset UCPP_DA_UI_StatusCondition
 ---@param status_effect integer `eUnitStatusCondition`.
@@ -60,8 +81,152 @@ local function show_status_effect_icon(data_asset, status_effect_icon_table, sta
   return true
 end
 
----Shows the icons of status effects the game hides on a unit's status bar, at about the size of the game's status
----icons. Changes nothing when the data asset or the table isn't loaded; safe to run any number of times.
+---Collects the status effects the game and other mods use: the enum's values, the data asset's entries and the
+---status effects of the effect and skill rows.
+---@param objects StatusBarObjects
+---@return table<integer, true>
+local function collect_used_status_effects(objects)
+  ---@type table<integer, true>
+  local used_status_effects = {}
+  ---@param _ FName
+  ---@param value integer
+  objects.status_effect_enum:ForEachName(function(_, value)
+    used_status_effects[value] = true
+  end)
+  objects.data_asset.OverrideConditionPropertyMap:ForEach(function(key)
+    used_status_effects[key:get()] = true
+  end)
+  objects.skill_effect_table:ForEachRow(function(_, row)
+    used_status_effects[row.statusCondition] = true
+  end)
+  objects.skill_table:ForEachRow(function(_, row)
+    used_status_effects[row.statusCondition] = true
+  end)
+  return used_status_effects
+end
+
+---@param data_asset UCPP_DA_UI_StatusCondition
+---@param status_effect integer `eUnitStatusCondition`.
+---@param icon_tag string
+local function add_display_entry(data_asset, status_effect, icon_tag)
+  if data_asset:GetStatusConditionProperty(status_effect).IconTag.TagName:ToString() == icon_tag then
+    return
+  end
+  data_asset.OverrideConditionPropertyMap:Add(status_effect, {
+    IconTag = { TagName = FName(icon_tag) },
+    bOverrideDisplay = false,
+    bIsDisplay = true,
+    bOverrideMinCountDisplay = false,
+    MinCountDisplay = 1,
+  })
+end
+
+---Copies the icon's row from the skill icon table into the status effect icon table, when it's missing there.
+---@param objects StatusBarObjects
+---@param icon_tag string
+---@return boolean # Whether the status effect icon table has the row.
+local function copy_skill_icon_row(objects, icon_tag)
+  local row_name = copied_row_name.build(icon_tag)
+  if objects.status_effect_icon_table:FindRow(row_name) then
+    return true
+  end
+  local is_added = false
+  objects.skill_icon_table:ForEachRow(function(skill_icon_row_name, row)
+    -- The mod's own rows are cropped copies of status effect icons.
+    if row.Tag.TagName:ToString() == icon_tag and not copied_row_name.is_copied(skill_icon_row_name) then
+      objects.status_effect_icon_table:AddRow(row_name, row)
+      is_added = true
+      return true
+    end
+  end)
+  if not is_added then
+    mod_log.write(("no skill icon is tagged %s"):format(icon_tag))
+  end
+  return is_added
+end
+
+---@param skill_effect_table GameDataTable<FSKILL_EFFECT_DATA>
+---@param effect_id integer
+---@param status_effect integer `eUnitStatusCondition`.
+---@return boolean # Whether a row has the effect id.
+local function set_effect_status_effect(skill_effect_table, effect_id, status_effect)
+  local is_found = false
+  skill_effect_table:ForEachRow(function(_, row)
+    if row.ID == effect_id then
+      row.statusCondition = status_effect
+      is_found = true
+      return true
+    end
+  end)
+  if not is_found then
+    mod_log.write(("no skill effect has the id %d"):format(effect_id))
+  end
+  return is_found
+end
+
+---@param objects StatusBarObjects
+---@param icon StatusBarIcon
+---@param status_effect integer `eUnitStatusCondition`.
+---@return boolean # Whether the icon now shows.
+local function show_added_status_effect_icon(objects, icon, status_effect)
+  add_display_entry(objects.data_asset, status_effect, icon.icon_tag)
+  if not copy_skill_icon_row(objects, icon.icon_tag) then
+    return false
+  end
+  if not set_effect_status_effect(objects.skill_effect_table, icon.effect_id, status_effect) then
+    return false
+  end
+  return resize_icon(objects.status_effect_icon_table, icon.icon_tag)
+end
+
+---@param objects StatusBarObjects
+---@return StatusBarIconAssignment[]
+local function assign_icons(objects)
+  local status_effects =
+    status_bar_icons.assign_status_effects(collect_used_status_effects(objects), #status_bar_icons.ICONS)
+  local new_assignments = {}
+  for index, status_effect in ipairs(status_effects) do
+    new_assignments[index] = { icon = status_bar_icons.ICONS[index], status_effect = status_effect }
+  end
+  return new_assignments
+end
+
+---Finds the objects the added icons need besides the two Defend needs.
+---@param data_asset UCPP_DA_UI_StatusCondition
+---@param status_effect_icon_table GameDataTable<FGameplayTagBrush>
+---@return StatusBarObjects?
+local function find_objects(data_asset, status_effect_icon_table)
+  local skill_icon_table = game_objects.find_skill_icon_table()
+  local skill_effect_table = game_objects.find_skill_effect_table()
+  local skill_table = game_objects.find_skill_table()
+  local status_effect_enum = game_objects.find_status_effect_enum()
+  if not (skill_icon_table and skill_effect_table and skill_table and status_effect_enum) then
+    return nil
+  end
+  return {
+    data_asset = data_asset,
+    status_effect_icon_table = status_effect_icon_table,
+    skill_icon_table = skill_icon_table,
+    skill_effect_table = skill_effect_table,
+    skill_table = skill_table,
+    status_effect_enum = status_effect_enum,
+  }
+end
+
+---Returns the status effects assigned to the icons the mod adds, as a set; empty before the first assignment.
+---@return table<integer, true>
+function status_bar_tables.get_assigned_status_effects()
+  ---@type table<integer, true>
+  local assigned = {}
+  for _, assignment in ipairs(assignments or {}) do
+    assigned[assignment.status_effect] = true
+  end
+  return assigned
+end
+
+---Shows the icons of status effects the game hides and of the effects in status_bar_icons.ICONS on a unit's status
+---bar, at about the size of the game's status icons. Changes nothing when the data asset or the table isn't loaded,
+---and adds no icon when another object isn't; safe to run any number of times.
 function status_bar_tables.show_status_effect_icons()
   local data_asset = game_objects.find_status_effect_data_asset()
   local status_effect_icon_table = game_objects.find_status_effect_icon_table()
@@ -73,6 +238,17 @@ function status_bar_tables.show_status_effect_icons()
   local shown_count = 0
   if show_status_effect_icon(data_asset, status_effect_icon_table, DEFEND_STATUS_EFFECT, DEFEND_ICON_TAG) then
     shown_count = shown_count + 1
+  end
+  local objects = find_objects(data_asset, status_effect_icon_table)
+  if objects then
+    assignments = assignments or assign_icons(objects)
+    for _, assignment in ipairs(assignments) do
+      if show_added_status_effect_icon(objects, assignment.icon, assignment.status_effect) then
+        shown_count = shown_count + 1
+      end
+    end
+  else
+    mod_log.write("added no status effect icons")
   end
   mod_log.write(("showing %d status effect icons on the status bar"):format(shown_count))
 end

@@ -23,16 +23,18 @@ doesn't apply.
 
 - **`BetterEffectIcons/` is the mod folder**, as UE4SS loads it from its `Mods` folder: `enabled.txt` (its presence
   enables the mod) and the modules in `Scripts/`:
-  - `main.lua`, the entry file UE4SS runs: applies the skill icons and then the status bar on the game thread at the
+  - `main.lua`, the entry file UE4SS runs: applies the status bar and then the skill icons on the game thread at the
     mod's start and after every map load.
   - `skill_icon_tables.lua` reads and writes the game's tables (see "How the mod changes an icon"). It calls UE4SS.
   - `status_bar_tables.lua` reads and writes the status bar's data (see "How the mod shows a status icon on the status
     bar"). It calls UE4SS.
+  - `status_bar_icons.lua` holds the list of the icons the mod adds to the status bar and assigns them free status
+    effects.
   - `skill_icon_tag.lua` holds the pure rules: which status effects a skill applies, in order, which of them have an
     icon tag, and which icon tag a skill gets.
   - `copied_row_name.lua` builds the names of the rows the mod copies into the game's tables (`BetterEffectIcons_<tag>`)
     and tells whether a row name is one of them.
-  - `game_objects.lua` finds the game's tables and data asset by their paths, each cast to its type, and logs one
+  - `game_objects.lua` finds the game's tables, data asset and status effect enum by their paths, each cast to its type, and logs one
     that isn't loaded. It calls UE4SS.
   - `mod_log.lua` writes a line with the mod's name to UE4SS's log.
 - **Everything else is repository-only:** `CLAUDE.md`, the README and LICENSE, the tools' configuration,
@@ -72,7 +74,7 @@ busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks' tree mus
   the global `FName` as a function.
 - **The game's types are hand-written in `types/game.lua`**, only the members the mod uses, each named after the
   game's type. `GameDataTable<T>` types a DataTable's rows, which UE4SS types as an undeclared `UScriptStruct`. The
-  known casts: `StaticFindObject`'s `UObject` to the table or data asset the path names, and a `TArray` element's or
+  known casts: `StaticFindObject`'s `UObject` to the table, data asset or enum (`UEnum`) the path names, and a `TArray` element's or
   `TMap` value's `get()` to its struct.
 - **Game files are never copied into this repository**, and neither are other mods' files.
 
@@ -95,8 +97,11 @@ Confirmed in the running game.
 - **The mod** copies the status effect rows into `CDT_SkillIcon` as `BetterEffectIcons_<tag>`, crops 10% off each
   edge of a copy's texture (`Brush.UVRegion`) so the badge shows at about the size of the game's skill icons, and sets
   `SkillIcon` of every skill with a generic icon to the tag of its first status effect that has one. Attack, element
-  and heal icons stay. Applying holds no state and can run any number of times: a changed skill no longer has a generic
-  icon, and rows are copied (and cropped) only when missing.
+  and heal icons stay. Applying holds no state of its own and can run any number of times: a changed skill no longer
+  has a generic icon, and rows are copied (and cropped) only when missing.
+- **Two skips keep the status bar's added icons out of the skill icons:** a skill's status effects leave out the
+  status effects assigned to them, and the mod's own rows in `DT_UnitStatusConditionBrush` (copied row names) aren't
+  copied back.
 
 ## How the mod shows a status icon on the status bar
 
@@ -107,11 +112,25 @@ Confirmed in the running game.
   is the `DT_UnitStatusConditionBrush` row with its tag. An entry in the data asset's `OverrideConditionPropertyMap`
   overrides the display with `bIsDisplay` when `bOverrideDisplay` is set.
 - **The icons the mod shows** fill their 64 by 64 texture, while the status badges fill about half of theirs. The mod
-  sets the image size of an icon's row to 43, so it shows at about the badges' size. This runs after the skill icons,
-  which copy the status effect icon rows before any is resized.
+  sets the image size of an icon's row to 43, so it shows at about the badges' size. This runs before the skill icons,
+  so that the skill icons skip the assigned status effects from the first apply on; the copy of Defend's row that the
+  skill icons make on the first apply carries the resized image size.
 - **Defend** is the first case: its status effect `Deffence` (36) has an entry (tag `UI.Unit.Condition.Guard`, the
   Defend command's round shield) that the game hides with `bIsDisplay` false; the mod sets it. The setting isn't per
   side: a defending enemy shows the icon too.
+- **Added icons** are for effects that apply no status effect: Focus (effect 12907) shows the Skill command's icon
+  (`UI.Skill.Command.Icon.Skill`), Focus Magic (effect 15060) the Passive command's (`UI.Skill.Command.Icon.Passive`).
+  Each gets a status effect value the game doesn't define, which the status bar shows with the game's turn count and
+  which changes neither the buff's duration nor its effect. The mod sets the effect row's `statusCondition` to it, adds
+  a display entry for it to `OverrideConditionPropertyMap`, and copies the icon's `CDT_SkillIcon` row into
+  `DT_UnitStatusConditionBrush` under its copied row name.
+- **The values are assigned at run time,** on the first apply of a game session that finds every object loaded: free
+  values from 254 downward (255 is left out in case the game treats it as invalid), avoiding the values of the enum
+  `eUnitStatusCondition`, the data asset's map and every effect and skill row, other mods' included. Unused values such
+  as 37 and 59 aren't borrowed: the game's Dispel and turn-extension rules name them.
+- **The assignment is module-level state of `status_bar_tables`,** kept for the game session and reused by later
+  applies; an exception to "No mutable module-level state". Recovering it from the data asset on every apply would be
+  more logic for the same result: once applied, the mod's own values read as in use.
 
 ## Knowledge sources
 

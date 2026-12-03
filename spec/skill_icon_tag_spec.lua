@@ -29,29 +29,45 @@ local STATUS_EFFECT_BY_EFFECT_ID = {
 }
 
 describe("list_status_effects", function()
+  ---@type table<integer, true>
+  local NO_SKIPPED_STATUS_EFFECTS = {}
+
   it("lists the effects' status effects in slot order", function()
-    local status_effects =
-      skill_icon_tag.list_status_effects(NO_STATUS_EFFECT, { HASTE_EFFECT, SLOW_EFFECT }, STATUS_EFFECT_BY_EFFECT_ID)
+    local status_effects = skill_icon_tag.list_status_effects(
+      NO_STATUS_EFFECT,
+      { HASTE_EFFECT, SLOW_EFFECT },
+      STATUS_EFFECT_BY_EFFECT_ID,
+      NO_SKIPPED_STATUS_EFFECTS
+    )
 
     assert.are.same({ HASTE, SLOW }, status_effects)
   end)
 
   it("lists the skill's own status effect first", function()
-    local status_effects = skill_icon_tag.list_status_effects(SLOW, { HASTE_EFFECT }, STATUS_EFFECT_BY_EFFECT_ID)
+    local status_effects =
+      skill_icon_tag.list_status_effects(SLOW, { HASTE_EFFECT }, STATUS_EFFECT_BY_EFFECT_ID, NO_SKIPPED_STATUS_EFFECTS)
 
     assert.are.same({ SLOW, HASTE }, status_effects)
   end)
 
   it("skips an unused slot", function()
-    local status_effects =
-      skill_icon_tag.list_status_effects(NO_STATUS_EFFECT, { UNUSED_SLOT, SLOW_EFFECT }, STATUS_EFFECT_BY_EFFECT_ID)
+    local status_effects = skill_icon_tag.list_status_effects(
+      NO_STATUS_EFFECT,
+      { UNUSED_SLOT, SLOW_EFFECT },
+      STATUS_EFFECT_BY_EFFECT_ID,
+      NO_SKIPPED_STATUS_EFFECTS
+    )
 
     assert.are.same({ SLOW }, status_effects)
   end)
 
   it("skips an unknown effect id", function()
-    local status_effects =
-      skill_icon_tag.list_status_effects(NO_STATUS_EFFECT, { UNKNOWN_EFFECT, SLOW_EFFECT }, STATUS_EFFECT_BY_EFFECT_ID)
+    local status_effects = skill_icon_tag.list_status_effects(
+      NO_STATUS_EFFECT,
+      { UNKNOWN_EFFECT, SLOW_EFFECT },
+      STATUS_EFFECT_BY_EFFECT_ID,
+      NO_SKIPPED_STATUS_EFFECTS
+    )
 
     assert.are.same({ SLOW }, status_effects)
   end)
@@ -60,14 +76,38 @@ describe("list_status_effects", function()
     local status_effects = skill_icon_tag.list_status_effects(
       NO_STATUS_EFFECT,
       { NO_STATUS_EFFECT_EFFECT, SLOW_EFFECT },
-      STATUS_EFFECT_BY_EFFECT_ID
+      STATUS_EFFECT_BY_EFFECT_ID,
+      NO_SKIPPED_STATUS_EFFECTS
+    )
+
+    assert.are.same({ SLOW }, status_effects)
+  end)
+
+  it("skips the skill's own status effect when it's a skipped one", function()
+    local status_effects = skill_icon_tag.list_status_effects(
+      SLOW,
+      { HASTE_EFFECT },
+      STATUS_EFFECT_BY_EFFECT_ID,
+      { [SLOW] = true }
+    )
+
+    assert.are.same({ HASTE }, status_effects)
+  end)
+
+  it("skips an effect's status effect when it's a skipped one", function()
+    local status_effects = skill_icon_tag.list_status_effects(
+      NO_STATUS_EFFECT,
+      { HASTE_EFFECT, SLOW_EFFECT },
+      STATUS_EFFECT_BY_EFFECT_ID,
+      { [HASTE] = true }
     )
 
     assert.are.same({ SLOW }, status_effects)
   end)
 
   it("returns an empty list for a skill without status effects", function()
-    local status_effects = skill_icon_tag.list_status_effects(NO_STATUS_EFFECT, {}, STATUS_EFFECT_BY_EFFECT_ID)
+    local status_effects =
+      skill_icon_tag.list_status_effects(NO_STATUS_EFFECT, {}, STATUS_EFFECT_BY_EFFECT_ID, NO_SKIPPED_STATUS_EFFECTS)
 
     assert.are.same({}, status_effects)
   end)

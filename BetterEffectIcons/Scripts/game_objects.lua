@@ -9,9 +9,10 @@ local STATUS_EFFECT_ICON_TABLE_PATH =
 -- The composite table the skill entries' icon brushes search.
 local SKILL_ICON_TABLE_PATH = "/Game/Datatable/UI/Skill/CDT_SkillIcon.CDT_SkillIcon"
 local STATUS_EFFECT_DATA_ASSET_PATH = "/Game/UI/Common/Unit/Condition/Data/DA_UI_StatusCondition.DA_UI_StatusCondition"
+local STATUS_EFFECT_ENUM_PATH = "/Script/mucha.eUnitStatusCondition"
 
--- The functions below cast the result: the paths name DataTables and the data asset, and StaticFindObject is typed as
--- returning a plain UObject.
+-- The functions below cast the result: the paths name DataTables, the data asset and the enum, and StaticFindObject is
+-- typed as returning a plain UObject.
 
 ---@param path string
 ---@return UObject?
@@ -47,6 +48,11 @@ end
 ---@return UCPP_DA_UI_StatusCondition?
 function game_objects.find_status_effect_data_asset()
   return find_loaded_object(STATUS_EFFECT_DATA_ASSET_PATH) --[[@as UCPP_DA_UI_StatusCondition?]]
+end
+
+---@return UEnum?
+function game_objects.find_status_effect_enum()
+  return find_loaded_object(STATUS_EFFECT_ENUM_PATH) --[[@as UEnum?]]
 end
 
 return game_objects
