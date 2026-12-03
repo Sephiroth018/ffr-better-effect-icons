@@ -1,3 +1,5 @@
+local skill_status_effects = require("skill_status_effects")
+
 local status_bar_icons = {}
 
 ---Which effect rows an icon belongs to: the row with an effect id, or every row that adds an element.
@@ -68,7 +70,7 @@ end
 ---@param assigned_status_effect integer The status effect assigned to the row's icon.
 ---@return boolean
 function status_bar_icons.can_set_status_effect(status_effect, assigned_status_effect)
-  return status_effect == 0 or status_effect == assigned_status_effect
+  return status_effect == skill_status_effects.NO_STATUS_EFFECT or status_effect == assigned_status_effect
 end
 
 -- The highest status effect assigned: `statusCondition` is one byte, and 255 is left out in case the game treats it as

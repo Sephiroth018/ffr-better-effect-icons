@@ -28,7 +28,8 @@ doesn't apply.
   - `skill_icon_tables.lua` reads and writes the game's tables (see "How the mod changes an icon"). It calls UE4SS.
   - `skill_status_effect_tables.lua` reads the skill and skill effect tables and lists every skill with the status
     effects it applies, by `skill_status_effects`'s rule. It calls UE4SS.
-  - `skill_status_effects.lua` holds the pure rule for which status effects a skill applies, in order.
+  - `skill_status_effects.lua` holds the pure rule for which status effects a skill applies, in order, and the status
+    effect that means none.
   - `status_bar_tables.lua` reads and writes the status bar's data (see "How the mod shows a status icon on the status
     bar"). It calls UE4SS.
   - `status_bar_icons.lua` holds the list of the icons the mod adds to the status bar, finds the icon an effect row

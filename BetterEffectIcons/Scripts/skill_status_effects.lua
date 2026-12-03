@@ -1,7 +1,7 @@
 local skill_status_effects = {}
 
 ---The status effect (`eUnitStatusCondition`) that means none.
-local NO_STATUS_EFFECT = 0
+skill_status_effects.NO_STATUS_EFFECT = 0
 
 ---Lists a skill's status effects in the order the selection rule tries them: its own, then its effects'.
 ---@param own_status_effect integer The skill's own status effect (`eUnitStatusCondition`).
@@ -18,7 +18,11 @@ function skill_status_effects.list_status_effects(
   local status_effects = {}
   ---@param status_effect integer?
   local function add(status_effect)
-    if status_effect and status_effect ~= NO_STATUS_EFFECT and not skipped_status_effects[status_effect] then
+    if
+      status_effect
+      and status_effect ~= skill_status_effects.NO_STATUS_EFFECT
+      and not skipped_status_effects[status_effect]
+    then
       status_effects[#status_effects + 1] = status_effect
     end
   end
