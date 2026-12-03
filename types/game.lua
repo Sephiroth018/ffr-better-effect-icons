@@ -79,8 +79,9 @@ local UCPP_DA_UI_StatusCondition = {}
 ---@return FUIStatusConditionProperty
 function UCPP_DA_UI_StatusCondition:GetStatusConditionProperty(StatusCondition) end
 
----A unit's battle parameters.
+---A unit's battle parameters; `m_ContEffectList` is inherited from `UCPP_UnitParameter`.
 ---@class UCPP_BtlUnitParameter : UObject
+---@field m_ContEffectList TArray<UObject> The unit's continuing effects, `UCPP_ContEffect` objects.
 local UCPP_BtlUnitParameter = {}
 
 ---@param statusCondition integer `eUnitStatusCondition`.
@@ -91,10 +92,6 @@ function UCPP_BtlUnitParameter:GetResistanceToStatusCondition(statusCondition) e
 ---@param statusCondition integer `eUnitStatusCondition`.
 ---@return boolean
 function UCPP_BtlUnitParameter:HasStatusCondition(statusCondition) end
-
----Inherited from `UCPP_UnitParameter`.
----@return UObject[] # The unit's continuing effects, `UCPP_ContEffect` objects. UE4SS's array has no `ForEach`.
-function UCPP_BtlUnitParameter:GetContEffectList() end
 
 ---A unit's view model in battle; `ShortName` is inherited from `UCPP_VM_UnitParam`.
 ---@class UCPP_VM_BtlUnitParam : UObject
@@ -111,12 +108,13 @@ function UCPP_VM_BtlUnitParam:GetRelation() end
 ---@class UCPP_VM_Battle : UObject
 ---@field FocusSkillId integer -1 while no skill is focused.
 
----`GetAllChildren` is inherited from `UPanelWidget`.
----@class UCanvasPanel : UObject
-local UCanvasPanel = {}
+---A panel's slot for one child.
+---@class UPanelSlot : UObject
+---@field Content UObject The child, a `UWidget`.
 
----@return UObject[] # `UWidget` objects. UE4SS's array has no `ForEach`.
-function UCanvasPanel:GetAllChildren() end
+---`Slots` is inherited from `UPanelWidget`.
+---@class UCanvasPanel : UObject
+---@field Slots TArray<UPanelSlot>
 
 ---The layout of the widgets over one unit in battle.
 ---@class UWBP_Btl_UnitUILayout_C : UObject
