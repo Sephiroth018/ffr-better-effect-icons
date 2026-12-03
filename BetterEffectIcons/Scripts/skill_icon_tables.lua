@@ -2,27 +2,13 @@ local copied_row_name = require("copied_row_name")
 local game_objects = require("game_objects")
 local mod_log = require("mod_log")
 local skill_icon_tag = require("skill_icon_tag")
+local skill_status_effects = require("skill_status_effects")
 
 local skill_icon_tables = {}
 
 -- The share of a status effect texture cropped off each edge, so that its badge, which spans about half of the
 -- texture, shows at about the size of the game's skill icons.
 local STATUS_EFFECT_ICON_CROP = 0.10
-
----A skill row and the status effects it applies, in selection order.
----@class SkillStatusEffects
----@field row FSKILL_DATA
----@field status_effects integer[]
-
----@param value any A number read from a game property.
----@param description string
----@return integer
-local function read_integer(value, description)
-  if math.type(value) ~= "integer" then
-    error(("%s reads as %s, not as an integer"):format(description, tostring(value)))
-  end
-  return value
-end
 
 ---Copies the status effect icon rows the skill icon table lacks, with their icons cropped. Leaves out the mod's own
 ---rows, which are copies of skill icons.
@@ -54,43 +40,6 @@ local function copy_status_effect_icon_rows(status_effect_icon_table, skill_icon
   return copied_count
 end
 
----@param skill_effect_table GameDataTable<FSKILL_EFFECT_DATA>
----@return table<integer, integer>
-local function map_status_effect_by_effect_id(skill_effect_table)
-  local status_effect_by_effect_id = {}
-  skill_effect_table:ForEachRow(function(row_name, row)
-    status_effect_by_effect_id[read_integer(row.ID, row_name .. ".ID")] =
-      read_integer(row.statusCondition, row_name .. ".statusCondition")
-  end)
-  return status_effect_by_effect_id
-end
-
----@param skill_table GameDataTable<FSKILL_DATA>
----@param status_effect_by_effect_id table<integer, integer>
----@param skipped_status_effects table<integer, true>
----@return SkillStatusEffects[]
-local function list_skill_status_effects(skill_table, status_effect_by_effect_id, skipped_status_effects)
-  local skills = {}
-  skill_table:ForEachRow(function(row_name, row)
-    local effect_ids = {}
-    row.effectBundleList:ForEach(function(_, element)
-      local bundle = element:get() --[[@as FSKILL_EFFECT_BUNDLE]]
-      effect_ids[#effect_ids + 1] = read_integer(bundle.effectId, row_name .. ".effectId")
-    end)
-    local own_status_effect = read_integer(row.statusCondition, row_name .. ".statusCondition")
-    skills[#skills + 1] = {
-      row = row,
-      status_effects = skill_icon_tag.list_status_effects(
-        own_status_effect,
-        effect_ids,
-        status_effect_by_effect_id,
-        skipped_status_effects
-      ),
-    }
-  end)
-  return skills
-end
-
 ---Copies the status effect icons into the skill icon table and gives every skill with a generic icon its status
 ---effect's icon. Changes nothing when a table or the data asset isn't loaded; safe to run any number of times.
 ---@param skipped_status_effects table<integer, true> Status effects that give no skill an icon.
@@ -106,8 +55,7 @@ function skill_icon_tables.apply_status_effect_icons(skipped_status_effects)
   end
 
   local copied_count = copy_status_effect_icon_rows(status_effect_icon_table, skill_icon_table)
-  local skills =
-    list_skill_status_effects(skill_table, map_status_effect_by_effect_id(skill_effect_table), skipped_status_effects)
+  local skills = skill_status_effects.list(skill_table, skill_effect_table, skipped_status_effects)
   local icon_tag_by_status_effect = skill_icon_tag.map_icon_tag_by_status_effect(skills, function(status_effect)
     return data_asset:GetStatusConditionProperty(status_effect).IconTag.TagName:ToString()
   end)
