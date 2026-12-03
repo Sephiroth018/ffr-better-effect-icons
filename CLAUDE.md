@@ -28,8 +28,8 @@ doesn't apply.
   - `skill_icon_tables.lua` reads and writes the game's tables (see "How the mod changes an icon"). It calls UE4SS.
   - `status_bar_tables.lua` reads and writes the status bar's data (see "How the mod shows a status icon on the status
     bar"). It calls UE4SS.
-  - `status_bar_icons.lua` holds the list of the icons the mod adds to the status bar and assigns them free status
-    effects.
+  - `status_bar_icons.lua` holds the list of the icons the mod adds to the status bar, finds the icon an effect row
+    gets and assigns the icons free status effects.
   - `skill_icon_tag.lua` holds the pure rules: which status effects a skill applies, in order, which of them have an
     icon tag, and which icon tag a skill gets.
   - `copied_row_name.lua` builds the names of the rows the mod copies into the game's tables (`BetterEffectIcons_<tag>`)
@@ -124,6 +124,13 @@ Confirmed in the running game.
   which changes neither the buff's duration nor its effect. The mod sets the effect row's `statusCondition` to it, adds
   a display entry for it to `OverrideConditionPropertyMap`, and copies the icon's `CDT_SkillIcon` row into
   `DT_UnitStatusConditionBrush` under its copied row name.
+- **Element icons** work the same way, one per element (`eElement` 1 to 8), with the attack element icons
+  (`UI.Skill.Action.Icon.Fire` and so on). An element's icon belongs to every effect row that adds the element to the
+  unit's attacks, chosen by a rule so that rows a game update or another mod adds are covered: `EffectType`
+  `AddElement` (17) or `AddElementWhenNoneElement` (66), the element as first `ParamList` entry and -1 as second. A
+  second entry other than -1 is the one skill the effect is limited to; such a row describes that skill and gets no
+  icon. Several elements can be active together and all apply; one status effect per element means a permanent
+  enhancement hides the turn count of a timed one of the same element.
 - **The values are assigned at run time,** on the first apply of a game session that finds every object loaded: free
   values from 254 downward (255 is left out in case the game treats it as invalid), avoiding the values of the enum
   `eUnitStatusCondition`, the data asset's map and every effect and skill row, other mods' included. Unused values such

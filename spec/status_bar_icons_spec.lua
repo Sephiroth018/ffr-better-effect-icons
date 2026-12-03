@@ -2,6 +2,60 @@
 local assert = require("luassert")
 local status_bar_icons = require("status_bar_icons")
 
+-- eSkillEffectType values: AddElement, AddElementWhenNoneElement, and one that adds no element.
+local ADD_ELEMENT = 17
+local ADD_ELEMENT_WHEN_NONE_ELEMENT = 66
+local OTHER_EFFECT_TYPE = 1
+-- eElement::Fire.
+local FIRE = 1
+-- The effect id of Focus, which has an icon.
+local FOCUS_EFFECT_ID = 12907
+-- An effect id without an icon.
+local OTHER_EFFECT_ID = 1
+
+describe("find_icon", function()
+  it("returns the icon with the row's effect id", function()
+    local icon = status_bar_icons.find_icon(FOCUS_EFFECT_ID, OTHER_EFFECT_TYPE, {})
+
+    assert.are.same({ kind = "effect_id", icon_tag = "UI.Skill.Command.Icon.Skill", effect_id = FOCUS_EFFECT_ID }, icon)
+  end)
+
+  for _, case in ipairs({
+    { name = "AddElement", effect_type = ADD_ELEMENT },
+    { name = "AddElementWhenNoneElement", effect_type = ADD_ELEMENT_WHEN_NONE_ELEMENT },
+  }) do
+    it("returns the element's icon for an " .. case.name .. " row not limited to a skill", function()
+      local icon = status_bar_icons.find_icon(OTHER_EFFECT_ID, case.effect_type, { FIRE, -1 })
+
+      assert.are.same({ kind = "element", icon_tag = "UI.Skill.Action.Icon.Fire", element = FIRE }, icon)
+    end)
+  end
+
+  it("returns nil for an element enhancement limited to a skill", function()
+    local icon = status_bar_icons.find_icon(OTHER_EFFECT_ID, ADD_ELEMENT, { FIRE, 400490 })
+
+    assert.is_nil(icon)
+  end)
+
+  it("returns nil for a row of another effect type", function()
+    local icon = status_bar_icons.find_icon(OTHER_EFFECT_ID, OTHER_EFFECT_TYPE, { 30, -1 })
+
+    assert.is_nil(icon)
+  end)
+
+  it("returns nil for an element without an icon", function()
+    local icon = status_bar_icons.find_icon(OTHER_EFFECT_ID, ADD_ELEMENT, { 0, -1 })
+
+    assert.is_nil(icon)
+  end)
+
+  it("returns nil for a row of another effect type whose first parameter is an element", function()
+    local icon = status_bar_icons.find_icon(OTHER_EFFECT_ID, OTHER_EFFECT_TYPE, { FIRE, -1 })
+
+    assert.is_nil(icon)
+  end)
+end)
+
 describe("assign_status_effects", function()
   it("assigns status effects from 254 downward", function()
     local assigned = status_bar_icons.assign_status_effects({}, 2)

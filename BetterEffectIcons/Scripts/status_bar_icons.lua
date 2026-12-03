@@ -1,17 +1,69 @@
 local status_bar_icons = {}
 
----An icon the mod shows on the status bar for an effect that applies no status effect.
+---An icon the mod shows on the status bar for effects that apply no status effect.
 ---@class StatusBarIcon
 ---@field icon_tag string The tag of the `CDT_SkillIcon` row whose icon shows.
----@field effect_id integer The `ID` of the `DT_SkillEffectData` row that gets the assigned status effect.
 
----@type StatusBarIcon[]
+---An icon for the `DT_SkillEffectData` row with an effect id.
+---@class EffectIdStatusBarIcon : StatusBarIcon
+---@field kind "effect_id"
+---@field effect_id integer The row's `ID`.
+
+---An icon for every `DT_SkillEffectData` row that adds an element to the unit's attacks.
+---@class ElementStatusBarIcon : StatusBarIcon
+---@field kind "element"
+---@field element integer `eElement`.
+
+---@alias AnyStatusBarIcon EffectIdStatusBarIcon | ElementStatusBarIcon
+
+---@type AnyStatusBarIcon[]
 status_bar_icons.ICONS = {
   -- Focus: the Skill command's icon.
-  { icon_tag = "UI.Skill.Command.Icon.Skill", effect_id = 12907 },
+  { kind = "effect_id", icon_tag = "UI.Skill.Command.Icon.Skill", effect_id = 12907 },
   -- Focus Magic: the Passive command's icon.
-  { icon_tag = "UI.Skill.Command.Icon.Passive", effect_id = 15060 },
+  { kind = "effect_id", icon_tag = "UI.Skill.Command.Icon.Passive", effect_id = 15060 },
+  -- The attack element icons.
+  { kind = "element", icon_tag = "UI.Skill.Action.Icon.Fire", element = 1 },
+  { kind = "element", icon_tag = "UI.Skill.Action.Icon.Ice", element = 2 },
+  { kind = "element", icon_tag = "UI.Skill.Action.Icon.Wind", element = 3 },
+  { kind = "element", icon_tag = "UI.Skill.Action.Icon.Earth", element = 4 },
+  { kind = "element", icon_tag = "UI.Skill.Action.Icon.Thunder", element = 5 },
+  { kind = "element", icon_tag = "UI.Skill.Action.Icon.Water", element = 6 },
+  { kind = "element", icon_tag = "UI.Skill.Action.Icon.Light", element = 7 },
+  { kind = "element", icon_tag = "UI.Skill.Action.Icon.Dark", element = 8 },
 }
+
+-- eSkillEffectType::AddElement and eSkillEffectType::AddElementWhenNoneElement: their first parameter is the element
+-- added, their second the one skill the effect is limited to.
+local ADD_ELEMENT_EFFECT_TYPES = { [17] = true, [66] = true }
+-- The second parameter of an element enhancement that isn't limited to a skill.
+local NO_SKILL = -1
+
+---@param icon AnyStatusBarIcon
+---@param effect_id integer
+---@param effect_type integer `eSkillEffectType`.
+---@param parameters integer[]
+---@return boolean
+local function is_icon_of_effect(icon, effect_id, effect_type, parameters)
+  if icon.kind == "effect_id" then
+    return icon.effect_id == effect_id
+  end
+  return ADD_ELEMENT_EFFECT_TYPES[effect_type] == true and parameters[1] == icon.element and parameters[2] == NO_SKILL
+end
+
+---Finds the icon a `DT_SkillEffectData` row gets.
+---@param effect_id integer The row's `ID`.
+---@param effect_type integer The row's `EffectType`, `eSkillEffectType`.
+---@param parameters integer[] The row's `ParamList`.
+---@return AnyStatusBarIcon? # The icon in `ICONS`, nil for none.
+function status_bar_icons.find_icon(effect_id, effect_type, parameters)
+  for _, icon in ipairs(status_bar_icons.ICONS) do
+    if is_icon_of_effect(icon, effect_id, effect_type, parameters) then
+      return icon
+    end
+  end
+  return nil
+end
 
 -- The highest status effect assigned: `statusCondition` is one byte, and 255 is left out in case the game treats it as
 -- invalid.
