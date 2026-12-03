@@ -5,16 +5,86 @@ local resist_prediction = require("resist_prediction")
 -- eResistance's values.
 local HALVED = 2
 local INVALID = 3
+local REFLECT = 5
+
+-- eSkillAttributeType's values.
+local ABILITY = 3
+local MAGIC = 4
+local ITEM = 6
+
+describe("is_reflectable", function()
+  for _, case in ipairs({
+    { name = "magic", skill_attribute_type = MAGIC, is_reflect_penetration = false, expected = true },
+    {
+      name = "magic that penetrates Reflect",
+      skill_attribute_type = MAGIC,
+      is_reflect_penetration = true,
+      expected = false,
+    },
+    { name = "an ability", skill_attribute_type = ABILITY, is_reflect_penetration = false, expected = false },
+    { name = "an item", skill_attribute_type = ITEM, is_reflect_penetration = false, expected = false },
+  }) do
+    it("returns " .. tostring(case.expected) .. " for " .. case.name, function()
+      local is_reflectable = resist_prediction.is_reflectable(case.skill_attribute_type, case.is_reflect_penetration)
+
+      assert.are.equal(case.expected, is_reflectable)
+    end)
+  end
+end)
 
 describe("select_resistance", function()
   for _, case in ipairs({
-    { name = "a skill that deals damage", deals_damage = true, is_analysed = true, resistances = { 100 } },
-    { name = "an enemy that isn't analysed", deals_damage = false, is_analysed = false, resistances = { 100 } },
-    { name = "a skill without status effects", deals_damage = false, is_analysed = true, resistances = {} },
-    { name = "no resistance to any status effect", deals_damage = false, is_analysed = true, resistances = { 0, 0 } },
+    {
+      name = "a skill that deals damage",
+      is_game_indication_shown = false,
+      deals_damage = true,
+      is_analysed = true,
+      resistances = { 100 },
+    },
+    {
+      name = "an enemy that isn't analysed",
+      is_game_indication_shown = false,
+      deals_damage = false,
+      is_analysed = false,
+      resistances = { 100 },
+    },
+    {
+      name = "a skill without status effects",
+      is_game_indication_shown = false,
+      deals_damage = false,
+      is_analysed = true,
+      resistances = {},
+    },
+    {
+      name = "no resistance to any status effect",
+      is_game_indication_shown = false,
+      deals_damage = false,
+      is_analysed = true,
+      resistances = { 0, 0 },
+    },
+    {
+      name = "a resistance while the game shows an indication",
+      is_game_indication_shown = true,
+      deals_damage = false,
+      is_analysed = true,
+      resistances = { 50 },
+    },
+    {
+      name = "immunity to every status effect while the game shows an indication",
+      is_game_indication_shown = true,
+      deals_damage = false,
+      is_analysed = true,
+      resistances = { 100 },
+    },
   }) do
     it("returns nothing for " .. case.name, function()
-      local resistance = resist_prediction.select_resistance(case.deals_damage, case.is_analysed, case.resistances)
+      local resistance = resist_prediction.select_resistance(
+        false,
+        case.is_game_indication_shown,
+        case.deals_damage,
+        case.is_analysed,
+        case.resistances
+      )
 
       assert.is_nil(resistance)
     end)
@@ -31,9 +101,52 @@ describe("select_resistance", function()
     { name = "immunity to one status effect and resistance to another", resistances = { 100, 20 }, expected = HALVED },
   }) do
     it("returns " .. case.expected .. " for " .. case.name, function()
-      local resistance = resist_prediction.select_resistance(false, true, case.resistances)
+      local resistance = resist_prediction.select_resistance(false, false, false, true, case.resistances)
 
       assert.are.equal(case.expected, resistance)
+    end)
+  end
+
+  for _, case in ipairs({
+    {
+      name = "a skill that deals damage",
+      is_game_indication_shown = false,
+      deals_damage = true,
+      is_analysed = true,
+      resistances = {},
+    },
+    {
+      name = "an enemy that isn't analysed",
+      is_game_indication_shown = false,
+      deals_damage = false,
+      is_analysed = false,
+      resistances = { 0 },
+    },
+    {
+      name = "immunity to every status effect",
+      is_game_indication_shown = false,
+      deals_damage = false,
+      is_analysed = true,
+      resistances = { 100 },
+    },
+    {
+      name = "the game showing an indication",
+      is_game_indication_shown = true,
+      deals_damage = true,
+      is_analysed = true,
+      resistances = {},
+    },
+  }) do
+    it("returns Reflect for a reflected skill and " .. case.name, function()
+      local resistance = resist_prediction.select_resistance(
+        true,
+        case.is_game_indication_shown,
+        case.deals_damage,
+        case.is_analysed,
+        case.resistances
+      )
+
+      assert.are.equal(REFLECT, resistance)
     end)
   end
 end)

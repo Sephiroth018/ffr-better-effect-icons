@@ -1,14 +1,17 @@
 local game_objects = require("game_objects")
 local property_number = require("property_number")
+local resist_prediction = require("resist_prediction")
 local skill_status_effects = require("skill_status_effects")
 
 local skill_tables = {}
 
----A skill row, its id, whether it deals damage and the status effects it applies, in selection order.
+---A skill row, its id, whether it deals damage, whether Reflect bounces it and the status effects it applies, in
+---selection order.
 ---@class Skill
 ---@field row FSKILL_DATA
 ---@field id integer
 ---@field deals_damage boolean
+---@field is_reflectable boolean
 ---@field status_effects integer[]
 
 ---@param skill_effect_table GameDataTable<FSKILL_EFFECT_DATA>
@@ -22,7 +25,7 @@ local function map_status_effect_by_effect_id(skill_effect_table)
   return status_effect_by_effect_id
 end
 
----Lists every skill with the status effects it applies.
+---Lists every skill with what the mod reads about it.
 ---@param skill_table GameDataTable<FSKILL_DATA>
 ---@param skill_effect_table GameDataTable<FSKILL_EFFECT_DATA>
 ---@param skipped_status_effects table<integer, true>
@@ -42,6 +45,10 @@ function skill_tables.list(skill_table, skill_effect_table, skipped_status_effec
       id = property_number.read_integer(row.ID, row_name .. ".ID"),
       -- eSkillDamageCalcType 0 is a skill that deals no damage.
       deals_damage = property_number.read_integer(row.damageCalcType, row_name .. ".damageCalcType") ~= 0,
+      is_reflectable = resist_prediction.is_reflectable(
+        property_number.read_integer(row.skillAttrType, row_name .. ".skillAttrType"),
+        row.isReflectPenetration
+      ),
       status_effects = skill_status_effects.list_status_effects(
         own_status_effect,
         effect_ids,
@@ -53,7 +60,7 @@ function skill_tables.list(skill_table, skill_effect_table, skipped_status_effec
   return skills
 end
 
----Lists every skill with the status effects it applies, from the game's loaded tables.
+---Lists every skill with what the mod reads about it, from the game's loaded tables.
 ---@param skipped_status_effects table<integer, true>
 ---@return Skill[]? # nil when a table isn't loaded.
 function skill_tables.list_from_loaded_tables(skipped_status_effects)
