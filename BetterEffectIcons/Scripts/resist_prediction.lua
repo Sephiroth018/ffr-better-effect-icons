@@ -8,6 +8,8 @@ local REFLECT = 5
 local MAGIC = 4
 -- A resistance to a status effect is a percentage.
 local IMMUNE_RESISTANCE = 100
+-- eRelation's value for a party member.
+local FRIENDLIES = 1
 
 ---Tells whether Reflect bounces a skill: magic that doesn't penetrate Reflect.
 ---@param skill_attribute_type integer `eSkillAttributeType`.
@@ -49,6 +51,19 @@ function resist_prediction.select_resistance(
     return INVALID
   end
   return resists_any and HALVED or nil
+end
+
+---Selects how a unit resists the focused skill as a party member: Reflect for a party member with Reflect while a skill
+---it reflects is focused. Enemies show theirs through the game's own prediction (`select_resistance`).
+---@param relation integer `eRelation` of the unit.
+---@param has_reflect boolean
+---@param is_skill_reflectable boolean Whether Reflect bounces the focused skill; false while none is focused.
+---@return integer? # `eResistance`; nil when the unit shows nothing.
+function resist_prediction.select_party_member_resistance(relation, has_reflect, is_skill_reflectable)
+  if relation == FRIENDLIES and has_reflect and is_skill_reflectable then
+    return REFLECT
+  end
+  return nil
 end
 
 return resist_prediction
