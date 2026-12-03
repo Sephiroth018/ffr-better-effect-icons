@@ -89,10 +89,28 @@ function UCPP_BtlUnitParameter:GetResistanceToStatusCondition(statusCondition) e
 ---@field BtlUnitParam UCPP_BtlUnitParameter
 ---@field bIsAnalyzed boolean
 
+---The looks of one kind of resistance in an enemy's prediction; the mod only copies it.
+---@class FUISkillResistPredictProperty
+
+---The data asset with the looks of the enemies' predictions.
+---@class UCPP_DA_BtlSkillResistPredict : UObject
+---@field TypePropertyMap TMap<integer, FUISkillResistPredictProperty> Keyed by `eResistance`.
+
+---Names a field of a view model whose change the widgets bound to it are told about.
+---@class FFieldNotificationId
+---@field FieldName FName
+
 ---The view model of an enemy's prediction of how it resists the focused skill.
 ---@class UCPP_VM_BtlSkillResistPredict : UObject
 ---@field TargetUnitParamVM UCPP_VM_BtlUnitParam
 ---@field SkillId integer -1 while no skill is focused.
+---@field PredictProperty FUISkillResistPredictProperty
+---@field bDisplay boolean
+local UCPP_VM_BtlSkillResistPredict = {}
+
+---Tells the widgets bound to the field that it changed (`UMVVMViewModelBase::K2_BroadcastFieldValueChanged`).
+---@param FieldId FFieldNotificationId
+function UCPP_VM_BtlSkillResistPredict:K2_BroadcastFieldValueChanged(FieldId) end
 
 ---The widget that shows an enemy's prediction above it; its view model is a `VM_BtlSkillResistPredict_C`, a Blueprint
 ---subclass of `UCPP_VM_BtlSkillResistPredict` that adds nothing.

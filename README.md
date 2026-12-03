@@ -20,8 +20,12 @@ attack icon there too. A permanent enhancement shows no number; a timed one show
 several elements be active together and applies all of them; each shows its icon. An enhancement that applies to one
 skill only shows no icon.
 
-The mod changes the game's tables in memory while the game runs, at its start and after every map load. It changes no
-game file and saves nothing: without the mod, the game shows its own icons again at the next start.
+In battle, while an ability that applies status effects and deals no damage is focused, an enemy that is immune to all
+of them shows "Immune", and one that resists at least one of them shows "Resisted", with the looks the game uses for
+elements. The game shows these only for elements. Enemies that aren't analysed show nothing, as for elements.
+
+The mod changes the game's tables in memory while the game runs, at its start and after every map load, and draws the
+indications in battle. It changes no game file and saves nothing: without the mod, the game shows its own icons again at the next start.
 
 ## Installation
 

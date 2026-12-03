@@ -2,7 +2,6 @@ local copied_row_name = require("copied_row_name")
 local game_objects = require("game_objects")
 local mod_log = require("mod_log")
 local skill_icon_tag = require("skill_icon_tag")
-local skill_status_effect_tables = require("skill_status_effect_tables")
 
 local skill_icon_tables = {}
 
@@ -42,20 +41,17 @@ end
 
 ---Copies the status effect icons into the skill icon table and gives every skill with a generic icon its status
 ---effect's icon. Changes nothing when a table or the data asset isn't loaded; safe to run any number of times.
----@param skipped_status_effects table<integer, true> Status effects that give no skill an icon.
-function skill_icon_tables.apply_status_effect_icons(skipped_status_effects)
-  local skill_table = game_objects.find_skill_table()
-  local skill_effect_table = game_objects.find_skill_effect_table()
+---@param skills SkillStatusEffects[]? nil when the skill tables aren't loaded.
+function skill_icon_tables.apply_status_effect_icons(skills)
   local status_effect_icon_table = game_objects.find_status_effect_icon_table()
   local skill_icon_table = game_objects.find_skill_icon_table()
   local data_asset = game_objects.find_status_effect_data_asset()
-  if not (skill_table and skill_effect_table and status_effect_icon_table and skill_icon_table and data_asset) then
+  if not (skills and status_effect_icon_table and skill_icon_table and data_asset) then
     mod_log.write("nothing changed")
     return
   end
 
   local copied_count = copy_status_effect_icon_rows(status_effect_icon_table, skill_icon_table)
-  local skills = skill_status_effect_tables.list(skill_table, skill_effect_table, skipped_status_effects)
   local icon_tag_by_status_effect = skill_icon_tag.map_icon_tag_by_status_effect(skills, function(status_effect)
     return data_asset:GetStatusConditionProperty(status_effect).IconTag.TagName:ToString()
   end)
