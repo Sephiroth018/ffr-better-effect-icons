@@ -43,8 +43,12 @@ doesn't apply.
     that isn't loaded. It calls UE4SS.
   - `mod_log.lua` writes a line with the mod's name to UE4SS's log.
 - **Everything else is repository-only:** `CLAUDE.md`, the README and LICENSE, the tools' configuration,
-  `tools/` (development scripts), `spec/` (busted specs), `types/` (type definitions for `emmylua_check`) and
-  `.github/`.
+  `tools/` (development scripts and the probe), `spec/` (busted specs), `types/` (type definitions for
+  `emmylua_check`) and `.github/`.
+- **`tools/resist-probe/` is a development probe**, a second UE4SS mod laid out like the mod (`enabled.txt`,
+  `Scripts/main.lua`) and loaded as `BetterEffectIconsResistProbe`. It reads the skills through the mod's
+  `skill_status_effect_tables`: it puts the `BetterEffectIcons/Scripts/` folder next to its own in `Mods` on its module
+  path. UE4SS runs each mod in a Lua state of its own, so the probe shares no state with the mod.
 - **`.claude/shared/` holds the copy of the shared files** this file imports (see "Hygiene"); the language files this
   project doesn't use and `repository-setup.md` come with it.
 
@@ -62,9 +66,15 @@ busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks' tree mus
   in `types/busted/` and `types/luassert/`, from LuaCATS. A spec binds `local assert = require("luassert")`: the checker
   keeps Lua's built-in type for the global `assert` that busted replaces with that module.
 - **Test in the game:** `tools/switch-game-mod.ps1 checkout` swaps an installed copy of the mod in the game's
-  `ue4ss\Mods` folder for a junction to the checkout the script lies in; `installed` swaps back (see the script's help).
-  A swap takes effect at the game's next start. Remove only a junction, never its target's contents
-  (`(Get-Item <junction>).Delete()`). UE4SS writes what the mod prints to `ue4ss\UE4SS.log`.
+  `ue4ss\Mods` folder for a junction to the checkout the script lies in, and links the probe next to it; `installed`
+  swaps back and unlinks the probe (see the script's help). A swap takes effect at the game's next start. Remove only a
+  junction, never its target's contents (`(Get-Item <junction>).Delete()`). UE4SS writes what the mod and the probe
+  print to `ue4ss\UE4SS.log`.
+- **Probe the enemies' resistances:** Ctrl+F5 in battle logs, for each enemy's prediction widget
+  (`WBP_BtlSkillResistPredict_C`), the enemy's name, whether it's analysed, the focused skill's id, whether the skill
+  deals damage, and the enemy's resistance to each of the skill's status effects. It leaves out the status effects
+  `eUnitStatusCondition` doesn't define. They include the ones the mod assigns to its status bar icons, which the probe
+  can't read from the mod's Lua state.
 
 ## Game and runtime constraints
 
@@ -75,12 +85,12 @@ busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks' tree mus
   is 5.4, which `.emmyrc.json` names.
 - **UE4SS's Lua API is typed by UE4SS's own `Types.lua`**, vendored in `types/ue4ss/` from `RE-UE4SS`'s `main` branch;
   `SOURCE.md` next to it names the commit and how to update it. What it lacks or gets wrong is declared in
-  `types/ue4ss_additions.lua`: `RegisterLoadMapPostHook`, and `FName:ToString`, which `Types.lua` loses by redefining
-  the global `FName` as a function.
+  `types/ue4ss_additions.lua`: `RegisterLoadMapPostHook`, and `FName:ToString` and `FText:ToString`, which `Types.lua`
+  loses to the global functions `FName` and `FText`.
 - **The game's types are hand-written in `types/game.lua`**, only the members the mod uses, each named after the
   game's type. `GameDataTable<T>` types a DataTable's rows, which UE4SS types as an undeclared `UScriptStruct`. The
-  known casts: `StaticFindObject`'s `UObject` to the table, data asset or enum (`UEnum`) the path names, and a `TArray` element's or
-  `TMap` value's `get()` to its struct.
+  known casts: `StaticFindObject`'s `UObject` to the table, data asset or enum (`UEnum`) the path names, `FindAllOf`'s `UObject` to
+  the class it names, and a `TArray` element's or `TMap` value's `get()` to its struct.
 - **Game files are never copied into this repository**, and neither are other mods' files.
 
 ## How the mod changes an icon
@@ -160,9 +170,9 @@ In order of authority:
 CI runs the Definition of done's steps 2, 4 and 5 (`stylua --check`, `busted --coverage` and `emmylua_check`). Logic
 that doesn't call UE4SS's API is tested with busted. Modules that call UE4SS's API can't run outside the game: `.luacov`
 excludes them by name (`main.lua`, `game_objects.lua`, `skill_icon_tables.lua`, `skill_status_effect_tables.lua`
-and `status_bar_tables.lua`), and the coverage threshold in `ci.yml` covers the rest. Step 3 and everything the player
-sees are checks in the game by the user, on the junction (see "Commands"), listed in the PR's description; Claude
-then reads `UE4SS.log` for errors from the mod.
+and `status_bar_tables.lua`), and the coverage threshold in `ci.yml` covers the rest. The probe lies outside
+`.luacov`'s `include`. Step 3 and everything the player sees are checks in the game by the user, on the junction (see
+"Commands"), listed in the PR's description; Claude then reads `UE4SS.log` for errors from the mod.
 
 A PR that touches only `CLAUDE.md`, the README, dotfiles and dot folders has no checklist: the game loads none of them.
 
