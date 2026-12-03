@@ -1,10 +1,10 @@
+local copied_row_name = require("copied_row_name")
 local game_objects = require("game_objects")
 local mod_log = require("mod_log")
 local skill_icon_tag = require("skill_icon_tag")
 
 local skill_icon_tables = {}
 
-local COPIED_ROW_NAME_PREFIX = "BetterEffectIcons_"
 -- The share of a status effect texture cropped off each edge, so that its badge, which spans about half of the
 -- texture, shows at about the size of the game's skill icons.
 local STATUS_EFFECT_ICON_CROP = 0.10
@@ -31,7 +31,7 @@ end
 local function copy_status_effect_icon_rows(status_effect_icon_table, skill_icon_table)
   local copied_count = 0
   status_effect_icon_table:ForEachRow(function(_, row)
-    local row_name = COPIED_ROW_NAME_PREFIX .. row.Tag.TagName:ToString()
+    local row_name = copied_row_name.build(row.Tag.TagName:ToString())
     if not skill_icon_table:FindRow(row_name) then
       skill_icon_table:AddRow(row_name, row)
       local copied_row = skill_icon_table:FindRow(row_name)

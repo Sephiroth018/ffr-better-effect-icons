@@ -30,6 +30,8 @@ doesn't apply.
     bar"). It calls UE4SS.
   - `skill_icon_tag.lua` holds the pure rules: which status effects a skill applies, in order, which of them have an
     icon tag, and which icon tag a skill gets.
+  - `copied_row_name.lua` builds the names of the rows the mod copies into the game's tables (`BetterEffectIcons_<tag>`)
+    and tells whether a row name is one of them.
   - `game_objects.lua` finds the game's tables and data asset by their paths, each cast to its type, and logs one
     that isn't loaded. It calls UE4SS.
   - `mod_log.lua` writes a line with the mod's name to UE4SS's log.
