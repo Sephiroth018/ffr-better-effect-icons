@@ -191,27 +191,26 @@ local function assign_status_effects(objects)
   return new_assignments
 end
 
+---Finds the objects the added icons need besides the two Defend needs.
+---@param data_asset UCPP_DA_UI_StatusCondition
+---@param status_effect_icon_table GameDataTable<FGameplayTagBrush>
 ---@return StatusBarObjects?
-local function find_objects()
-  local objects = {
-    data_asset = game_objects.find_status_effect_data_asset(),
-    status_effect_icon_table = game_objects.find_status_effect_icon_table(),
-    skill_icon_table = game_objects.find_skill_icon_table(),
-    skill_effect_table = game_objects.find_skill_effect_table(),
-    skill_table = game_objects.find_skill_table(),
-    status_effect_enum = game_objects.find_status_effect_enum(),
-  }
-  if
-    objects.data_asset
-    and objects.status_effect_icon_table
-    and objects.skill_icon_table
-    and objects.skill_effect_table
-    and objects.skill_table
-    and objects.status_effect_enum
-  then
-    return objects --[[@as StatusBarObjects]]
+local function find_objects(data_asset, status_effect_icon_table)
+  local skill_icon_table = game_objects.find_skill_icon_table()
+  local skill_effect_table = game_objects.find_skill_effect_table()
+  local skill_table = game_objects.find_skill_table()
+  local status_effect_enum = game_objects.find_status_effect_enum()
+  if not (skill_icon_table and skill_effect_table and skill_table and status_effect_enum) then
+    return nil
   end
-  return nil
+  return {
+    data_asset = data_asset,
+    status_effect_icon_table = status_effect_icon_table,
+    skill_icon_table = skill_icon_table,
+    skill_effect_table = skill_effect_table,
+    skill_table = skill_table,
+    status_effect_enum = status_effect_enum,
+  }
 end
 
 ---Returns the status effects assigned to the icons the mod adds, as a set; empty before the first assignment.
@@ -226,26 +225,30 @@ function status_bar_tables.get_assigned_status_effects()
 end
 
 ---Shows the icons of status effects the game hides and of the effects in status_bar_icons.ICONS on a unit's status
----bar, at about the size of the game's status icons. Changes nothing when an object isn't loaded; safe to run any
----number of times.
+---bar, at about the size of the game's status icons. Changes nothing when the data asset or the table isn't loaded,
+---and adds no icon when another object isn't; safe to run any number of times.
 function status_bar_tables.show_status_effect_icons()
-  local objects = find_objects()
-  if not objects then
+  local data_asset = game_objects.find_status_effect_data_asset()
+  local status_effect_icon_table = game_objects.find_status_effect_icon_table()
+  if not (data_asset and status_effect_icon_table) then
     mod_log.write("nothing changed on the status bar")
     return
   end
 
   local shown_count = 0
-  if
-    show_status_effect_icon(objects.data_asset, objects.status_effect_icon_table, DEFEND_STATUS_EFFECT, DEFEND_ICON_TAG)
-  then
+  if show_status_effect_icon(data_asset, status_effect_icon_table, DEFEND_STATUS_EFFECT, DEFEND_ICON_TAG) then
     shown_count = shown_count + 1
   end
-  assignments = assignments or assign_status_effects(objects)
-  for _, assignment in ipairs(assignments) do
-    if show_added_status_effect_icon(objects, assignment.icon, assignment.status_effect) then
-      shown_count = shown_count + 1
+  local objects = find_objects(data_asset, status_effect_icon_table)
+  if objects then
+    assignments = assignments or assign_status_effects(objects)
+    for _, assignment in ipairs(assignments) do
+      if show_added_status_effect_icon(objects, assignment.icon, assignment.status_effect) then
+        shown_count = shown_count + 1
+      end
     end
+  else
+    mod_log.write("added no status effect icons")
   end
   mod_log.write(("showing %d status effect icons on the status bar"):format(shown_count))
 end

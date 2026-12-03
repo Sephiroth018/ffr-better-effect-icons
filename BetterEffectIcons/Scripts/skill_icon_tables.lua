@@ -32,8 +32,11 @@ end
 local function copy_status_effect_icon_rows(status_effect_icon_table, skill_icon_table)
   local copied_count = 0
   status_effect_icon_table:ForEachRow(function(status_effect_icon_row_name, row)
+    if copied_row_name.is_copied(status_effect_icon_row_name) then
+      return
+    end
     local row_name = copied_row_name.build(row.Tag.TagName:ToString())
-    if not copied_row_name.is_copied(status_effect_icon_row_name) and not skill_icon_table:FindRow(row_name) then
+    if not skill_icon_table:FindRow(row_name) then
       skill_icon_table:AddRow(row_name, row)
       local copied_row = skill_icon_table:FindRow(row_name)
       if not copied_row then

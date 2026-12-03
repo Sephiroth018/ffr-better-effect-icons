@@ -23,14 +23,15 @@ function skill_icon_tag.list_status_effects(
   skipped_status_effects
 )
   local status_effects = {}
-  if own_status_effect ~= NO_STATUS_EFFECT and not skipped_status_effects[own_status_effect] then
-    status_effects[#status_effects + 1] = own_status_effect
-  end
-  for _, effect_id in ipairs(effect_ids) do
-    local status_effect = status_effect_by_effect_id[effect_id]
+  ---@param status_effect integer?
+  local function add(status_effect)
     if status_effect and status_effect ~= NO_STATUS_EFFECT and not skipped_status_effects[status_effect] then
       status_effects[#status_effects + 1] = status_effect
     end
+  end
+  add(own_status_effect)
+  for _, effect_id in ipairs(effect_ids) do
+    add(status_effect_by_effect_id[effect_id])
   end
   return status_effects
 end
