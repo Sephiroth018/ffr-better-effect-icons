@@ -14,6 +14,15 @@ local VIEW_MODEL_CLASS_PATH = "/Script/mucha.CPP_VM_BtlSkillResistPredict"
 local TYPE_PROPERTY_MAP_KEY_DESCRIPTION = "a key of DA_BtlSkillResistPredict.TypePropertyMap"
 -- eUnitStatusCondition's value for Reflect.
 local REFLECT_STATUS_EFFECT = 32
+-- The class names of an enemy's prediction widget, its appearance widget (which the mod also creates over party
+-- members), and the break logo over a unit, whose place the mod's widget takes.
+local PREDICTION_WIDGET_CLASS_NAME = "WBP_BtlSkillResistPredict_C"
+local APPEARANCE_CLASS_NAME = "WBP_BtlSkillResistPredictAppearance_C"
+local BREAK_LOGO_CLASS_NAME = "WBP_Btl_Logo_Break_C"
+local UNIT_LAYOUT_CLASS_NAME = "WBP_Btl_UnitUILayout_C"
+-- ESlateVisibility's values: HitTestInvisible leaves clicks to the unit below.
+local COLLAPSED = 1
+local HIT_TEST_INVISIBLE = 3
 
 -- Whether the hook on SetProperty is registered; RegisterHook would add a second hook on a second call.
 local is_hook_registered = false
@@ -103,19 +112,133 @@ local function show_resist_prediction(widget)
   end
 end
 
+---@param object UObject
+---@return string
+local function get_class_name(object)
+  return object:GetClass():GetFName():ToString()
+end
+
+---@param canvas UCanvasPanel
+---@param child_class_name string
+---@return UCanvasPanelSlot? # The slot of the canvas's first child of the class.
+local function find_slot(canvas, child_class_name)
+  ---@type UCanvasPanelSlot?
+  local found_slot = nil
+  canvas.Slots:ForEach(function(_, element)
+    -- A canvas's slots are canvas slots.
+    local slot = element:get() --[[@as UCanvasPanelSlot]]
+    if slot:IsValid() and slot.Content:IsValid() and get_class_name(slot.Content) == child_class_name then
+      found_slot = slot
+      return true
+    end
+  end)
+  return found_slot
+end
+
+---Creates the widget that shows a party member's resistance, in the break logo's place of its layout's canvas.
+---@param layout UWBP_Btl_UnitUILayout_C
+---@param predict_property FUISkillResistPredictProperty
+---@return UWBP_BtlSkillResistPredictAppearance_C? # nil when the canvas has no break logo or a game object isn't loaded.
+local function create_appearance(layout, predict_property)
+  local canvas = layout.Canvas_Layout
+  local break_logo_slot = find_slot(canvas, BREAK_LOGO_CLASS_NAME)
+  if not break_logo_slot then
+    mod_log.write("a party member's layout has no break logo to place the resist indication at")
+    return nil
+  end
+  local widget_blueprint_library = game_objects.find_widget_blueprint_library()
+  local appearance_class = game_objects.find_resist_prediction_appearance_class()
+  if not (widget_blueprint_library and appearance_class) then
+    return nil
+  end
+  -- Create returns a widget of the class it's given.
+  local appearance = widget_blueprint_library:Create(layout, appearance_class, nil) --[[@as UWBP_BtlSkillResistPredictAppearance_C]]
+  if not appearance:IsValid() then
+    error("couldn't create the widget for a party member's resist indication")
+  end
+  local slot = canvas:AddChildToCanvas(appearance)
+  slot:SetLayout(break_logo_slot.LayoutData)
+  slot:SetAutoSize(break_logo_slot.bAutoSize)
+  slot:SetZOrder(break_logo_slot.ZOrder)
+  -- Once it's in the canvas, so that nothing the widget does on construction overwrites the looks.
+  appearance:SetProperty(predict_property)
+  return appearance
+end
+
+---Shows the party member's Reflect of the focused skill, or hides it.
+---@param layout UWBP_Btl_UnitUILayout_C
+local function update_party_member(layout)
+  if not layout:IsValid() then
+    return
+  end
+  -- Layouts of an earlier battle linger without a unit until they are collected.
+  local unit = layout.CPP_VM_BtlUnitParam
+  if not (unit and unit:IsValid() and unit.BtlUnitParam:IsValid()) then
+    return
+  end
+  local battle = layout.CPP_VM_Battle
+  ---@type Skill?
+  local skill = nil
+  if battle and battle:IsValid() then
+    -- Nothing focused (-1) and commands aren't in the skill table.
+    skill = skill_by_id[property_number.read_integer(battle.FocusSkillId, "VM_Battle.FocusSkillId")]
+  end
+  local resistance = resist_prediction.select_party_member_resistance(
+    property_number.read_integer(unit:GetRelation(), "VM_BtlUnitParam.GetRelation"),
+    unit.BtlUnitParam:HasStatusCondition(REFLECT_STATUS_EFFECT),
+    skill ~= nil and skill.is_reflectable
+  )
+  -- The mod's widget is the only appearance widget directly in a unit's canvas: an enemy's is nested in its EnemyUI.
+  local appearance_slot = find_slot(layout.Canvas_Layout, APPEARANCE_CLASS_NAME)
+  local appearance = appearance_slot and appearance_slot.Content --[[@as UWBP_BtlSkillResistPredictAppearance_C?]]
+  if not resistance then
+    if appearance then
+      appearance:SetVisibility(COLLAPSED)
+    end
+    return
+  end
+  if not appearance then
+    local data_asset = game_objects.find_resist_prediction_data_asset()
+    if not data_asset then
+      return
+    end
+    appearance = create_appearance(layout, find_predict_property(data_asset, resistance))
+    if not appearance then
+      return
+    end
+  end
+  appearance:SetVisibility(HIT_TEST_INVISIBLE)
+end
+
+local function update_party_members()
+  -- FindAllOf returns instances of the class it names.
+  local layouts = FindAllOf(UNIT_LAYOUT_CLASS_NAME) --[[@as UWBP_Btl_UnitUILayout_C[]?]]
+  if not layouts then
+    return
+  end
+  for _, layout in ipairs(layouts) do
+    update_party_member(layout)
+  end
+end
+
 ---@param context UObject
 local function on_set_property(context)
   -- UE4SS passes a hook's context wrapped as a RemoteUnrealParam (docs: RegisterHook), unlike its definitions say.
   local appearance = (context --[[@as RemoteUnrealParam<UObject>]]):get()
-  -- The appearance widget's outer is the prediction widget's widget tree, whose outer is the prediction widget.
+  -- The appearance widget's outer is the prediction widget's widget tree, whose outer is the prediction widget. The
+  -- mod's own widgets over party members aren't in a prediction widget and are skipped.
   local widget_tree = appearance:GetOuter()
   if not widget_tree:IsValid() then
     return
   end
-  local widget = widget_tree:GetOuter() --[[@as UWBP_BtlSkillResistPredict_C]]
+  local widget = widget_tree:GetOuter()
+  if not (widget:IsValid() and get_class_name(widget) == PREDICTION_WIDGET_CLASS_NAME) then
+    return
+  end
   -- On the next tick, once the game's own call has set the view model.
   ExecuteInGameThread(function()
-    show_resist_prediction(widget)
+    show_resist_prediction(widget --[[@as UWBP_BtlSkillResistPredict_C]])
+    update_party_members()
   end)
 end
 

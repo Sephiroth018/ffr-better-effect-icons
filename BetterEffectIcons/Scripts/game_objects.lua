@@ -12,9 +12,13 @@ local STATUS_EFFECT_DATA_ASSET_PATH = "/Game/UI/Common/Unit/Condition/Data/DA_UI
 local STATUS_EFFECT_ENUM_PATH = "/Script/mucha.eUnitStatusCondition"
 local RESIST_PREDICTION_DATA_ASSET_PATH =
   "/Game/UI/Battle/Skill/Resist/Predict/Data/DA_BtlSkillResistPredict.DA_BtlSkillResistPredict"
+-- Loads only with a battle.
+local RESIST_PREDICTION_APPEARANCE_CLASS_PATH =
+  "/Game/UI/Battle/Skill/Resist/Predict/Widget/WBP_BtlSkillResistPredictAppearance.WBP_BtlSkillResistPredictAppearance_C"
+local WIDGET_BLUEPRINT_LIBRARY_PATH = "/Script/UMG.Default__WidgetBlueprintLibrary"
 
--- The functions below cast the result: the paths name DataTables, data assets and the enum, and StaticFindObject is
--- typed as returning a plain UObject.
+-- The functions below cast the result: the paths name DataTables, data assets, the enum, a class and a default
+-- object, and StaticFindObject is typed as returning a plain UObject.
 
 ---@param path string
 ---@return UObject?
@@ -60,6 +64,16 @@ end
 ---@return UCPP_DA_BtlSkillResistPredict?
 function game_objects.find_resist_prediction_data_asset()
   return find_loaded_object(RESIST_PREDICTION_DATA_ASSET_PATH) --[[@as UCPP_DA_BtlSkillResistPredict?]]
+end
+
+---@return UClass? # The class of `UWBP_BtlSkillResistPredictAppearance_C`.
+function game_objects.find_resist_prediction_appearance_class()
+  return find_loaded_object(RESIST_PREDICTION_APPEARANCE_CLASS_PATH) --[[@as UClass?]]
+end
+
+---@return UWidgetBlueprintLibrary?
+function game_objects.find_widget_blueprint_library()
+  return find_loaded_object(WIDGET_BLUEPRINT_LIBRARY_PATH) --[[@as UWidgetBlueprintLibrary?]]
 end
 
 return game_objects
