@@ -15,6 +15,11 @@ Focus and Focus Magic get a status icon there as well, which the game has none f
 icon, Focus Magic the Passive command's. The number on the icon is how many more activations of the unit the buff lasts;
 actions in a bonus phase are boosted too and don't use it up. Enemies with these buffs show the icons too.
 
+A unit whose attacks are enhanced with an element, by an item, a passive ability or a timed buff, shows that element's
+attack icon there too. A permanent enhancement shows no number; a timed one shows its remaining turns. The game lets
+several elements be active together and applies all of them; each shows its icon. An enhancement that applies to one
+skill only shows no icon.
+
 The mod changes the game's tables in memory while the game runs, at its start and after every map load. It changes no
 game file and saves nothing: without the mod, the game shows its own icons again at the next start.
 
@@ -24,7 +29,8 @@ The mod needs UE4SS, installed as the game's other UE4SS mods need it. Copy the 
 `FFRS\Binaries\Win64\ue4ss\Mods` in the game's folder. Deleting the folder removes it.
 
 Load it after other mods that change skills or status effects (in UE4SS's `mods.txt`, list it below them): the icons
-for Focus and Focus Magic use status effect values that nothing else uses at the time the mod starts.
+for Focus, Focus Magic and element enhancements use status effect values that nothing else uses at the time the mod
+starts.
 
 ## Building and testing
 

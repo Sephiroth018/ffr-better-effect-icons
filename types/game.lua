@@ -52,6 +52,8 @@ function GameDataTable:ForEachRow(Callback) end
 ---@class FSKILL_EFFECT_DATA
 ---@field ID integer
 ---@field statusCondition integer `eUnitStatusCondition`.
+---@field EffectType integer `eSkillEffectType`.
+---@field ParamList TArray<integer> The meaning of each parameter depends on `EffectType`.
 
 ---@class FUIStatusConditionProperty
 ---@field IconTag FGameplayTag `None` for a status effect without an icon.
