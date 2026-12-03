@@ -1,6 +1,6 @@
 local skill_icon_tag = require("skill_icon_tag")
 
-local skill_status_effects = {}
+local skill_status_effect_tables = {}
 
 ---A skill row and the status effects it applies, in selection order.
 ---@class SkillStatusEffects
@@ -33,7 +33,7 @@ end
 ---@param skill_effect_table GameDataTable<FSKILL_EFFECT_DATA>
 ---@param skipped_status_effects table<integer, true>
 ---@return SkillStatusEffects[]
-function skill_status_effects.list(skill_table, skill_effect_table, skipped_status_effects)
+function skill_status_effect_tables.list(skill_table, skill_effect_table, skipped_status_effects)
   local status_effect_by_effect_id = map_status_effect_by_effect_id(skill_effect_table)
   local skills = {}
   skill_table:ForEachRow(function(row_name, row)
@@ -56,4 +56,4 @@ function skill_status_effects.list(skill_table, skill_effect_table, skipped_stat
   return skills
 end
 
-return skill_status_effects
+return skill_status_effect_tables
