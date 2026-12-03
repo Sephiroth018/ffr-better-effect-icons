@@ -12,6 +12,8 @@ local SET_PROPERTY_FUNCTION_PATH =
 local VIEW_MODEL_CLASS_PATH = "/Script/mucha.CPP_VM_BtlSkillResistPredict"
 -- Names a key of the data asset's map in the integer check's error.
 local TYPE_PROPERTY_MAP_KEY_DESCRIPTION = "a key of DA_BtlSkillResistPredict.TypePropertyMap"
+-- eUnitStatusCondition's value for Reflect.
+local REFLECT_STATUS_EFFECT = 32
 
 -- Whether the hook on SetProperty is registered; RegisterHook would add a second hook on a second call.
 local is_hook_registered = false
@@ -37,7 +39,18 @@ local function find_predict_property(data_asset, resistance)
   return predict_property
 end
 
----Shows the enemy's resistance to the focused skill's status effects, when the game shows nothing.
+---Tells whether the view model already shows the looks, by their texture: two UE4SS objects of the same texture
+---aren't equal.
+---@param view_model UCPP_VM_BtlSkillResistPredict
+---@param predict_property FUISkillResistPredictProperty
+---@return boolean
+local function shows_predict_property(view_model, predict_property)
+  local texture = view_model.PredictProperty.Texture
+  return texture:IsValid() and texture:GetAddress() == predict_property.Texture:GetAddress()
+end
+
+---Shows the enemy's Reflect of the focused skill, over the game's own indication, or its resistance to the skill's
+---status effects, when the game shows nothing.
 ---@param widget UWBP_BtlSkillResistPredict_C
 local function show_resist_prediction(widget)
   if not widget:IsValid() then
@@ -45,7 +58,7 @@ local function show_resist_prediction(widget)
   end
   -- The widget in the widget class's own tree has no view model.
   local view_model = widget.VM_BtlSkillResistPredict
-  if not (view_model and view_model:IsValid()) or view_model.bDisplay then
+  if not (view_model and view_model:IsValid()) then
     return
   end
   local unit = view_model.TargetUnitParamVM
@@ -61,16 +74,27 @@ local function show_resist_prediction(widget)
       ("the resistance to status effect %d"):format(status_effect)
     )
   end
-  local resistance = resist_prediction.select_resistance(skill.deals_damage, unit.bIsAnalyzed, resistances)
-  if not resistance then
+  local is_reflected = skill.is_reflectable and unit.BtlUnitParam:HasStatusCondition(REFLECT_STATUS_EFFECT)
+  local resistance =
+    resist_prediction.select_resistance(is_reflected, skill.deals_damage, unit.bIsAnalyzed, resistances)
+  if not resistance or (view_model.bDisplay and not resist_prediction.replaces_game_indication(resistance)) then
     return
   end
   local data_asset = game_objects.find_resist_prediction_data_asset()
   if not data_asset then
     return
   end
-  -- The game's bindings draw what the view model announces; this call of SetProperty then finds bDisplay set.
-  view_model.PredictProperty = find_predict_property(data_asset, resistance)
+  local predict_property = find_predict_property(data_asset, resistance)
+  -- The game's bindings draw what the view model announces and call SetProperty again, which finds the looks shown.
+  if view_model.bDisplay then
+    if shows_predict_property(view_model, predict_property) then
+      return
+    end
+    view_model.PredictProperty = predict_property
+    view_model:K2_BroadcastFieldValueChanged({ FieldName = FName("PredictProperty") })
+    return
+  end
+  view_model.PredictProperty = predict_property
   view_model.bDisplay = true
   view_model:K2_BroadcastFieldValueChanged({ FieldName = FName("PredictProperty") })
   view_model:K2_BroadcastFieldValueChanged({ FieldName = FName("bDisplay") })

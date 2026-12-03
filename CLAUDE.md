@@ -26,12 +26,14 @@ doesn't apply.
   - `main.lua`, the entry file UE4SS runs: applies the status bar, then lists the skills once and hands them to the
     skill icons and the resist indication, on the game thread at the mod's start and after every map load; and
     registers the resist indication.
-  - `resist_prediction_widgets.lua` registers the resist indication's hook, reads the enemy's resistances and draws the
-    indication (see "How the mod shows a resist indication"). It calls UE4SS.
-  - `resist_prediction.lua` holds the pure rule for which indication an enemy shows.
+  - `resist_prediction_widgets.lua` registers the resist indication's hook, reads the enemy's Reflect and resistances
+    and draws the indication (see "How the mod shows a resist indication"). It calls UE4SS.
+  - `resist_prediction.lua` holds the pure rules for which skills Reflect bounces, which indication an enemy shows and
+    which indication replaces the game's own.
   - `skill_icon_tables.lua` reads and writes the game's tables (see "How the mod changes an icon"). It calls UE4SS.
   - `skill_tables.lua` reads the skill and skill effect tables and lists every skill with its row, its id, whether it
-    deals damage and the status effects it applies, by `skill_status_effects`'s rule. It calls UE4SS.
+    deals damage, whether Reflect bounces it, by `resist_prediction`'s rule, and the status effects it applies, by
+    `skill_status_effects`'s rule. It calls UE4SS.
   - `skill_status_effects.lua` holds the pure rule for which status effects a skill applies, in order, and the status
     effect that means none.
   - `status_bar_tables.lua` reads and writes the status bar's data (see "How the mod shows a status icon on the status
@@ -172,8 +174,15 @@ Confirmed in the running game.
   `WBP_BtlSkillResistPredict` in each enemy's `WBP_Btl_EnemyUI`, with the view model `VM_BtlSkillResistPredict`
   (`UCPP_VM_BtlSkillResistPredict`). It follows the focused skill (`SkillId`, -1 while none is focused; commands have
   ids that aren't in `DT_SkillData`). Its looks are the entries of `DA_BtlSkillResistPredict`'s `TypePropertyMap`, by
-  `eResistance`: 2 `Halved` "Resisted", 3 `Invalid` "Immune".
-- **The mod's indication** is for skills that deal no damage (`damageCalcType` 0) on an analysed enemy
+  `eResistance`: 2 `Halved` "Resisted", 3 `Invalid` "Immune", 5 `Reflect` the REFLECT logo, which the game itself
+  never shows.
+- **The mod's Reflect** is for a reflectable skill on an enemy with Reflect (`BtlUnitParam:HasStatusCondition(32)`),
+  analysed or not: Reflect shows on its status bar. A skill is reflectable when its `skillAttrType` is `Magic` (4) and
+  its `isReflectPenetration` is false; abilities (3) and items (6) aren't reflected. Reflect replaces the game's own
+  indication ("Weak" and so on): a reflected spell never hits the enemy. A `ReflectPenetration` buff on the caster
+  (effect type 62) is ignored, a known gap: it couldn't be tested, and the mod shows Reflect for a spell that then goes
+  through.
+- **The mod's other indications** are for skills that deal no damage (`damageCalcType` 0) on an analysed enemy
   (`TargetUnitParamVM.bIsAnalyzed`): "Immune" when the enemy's resistance to every status effect of the skill is 100,
   "Resisted" when one is above 0. The resistance is `GetResistanceToStatusCondition` of the unit's `BtlUnitParam`, a
   percentage. A skill's status effects are the ones the skill icons use, the status bar's assigned ones left out.
@@ -183,10 +192,13 @@ Confirmed in the running game.
   the game thread, when `NotifyOnNewObject` reports the first view model (`/Script/mucha.CPP_VM_BtlSkillResistPredict`).
   `appearance:GetOuter():GetOuter()` is the prediction widget.
 - **The draw** runs on the next tick (`ExecuteInGameThread`), after the game's own call has set the view model, and
-  only when the game shows nothing (`bDisplay` false): it writes the data asset's entry to `PredictProperty`, sets
-  `bDisplay` and announces both with `K2_BroadcastFieldValueChanged`. The game's bindings draw it and hide it at the
-  next focus change. Calling the widget's `SetDisplay` or `SetProperty` instead draws nothing and calls the hook again
-  on every tick.
+  only when the game shows nothing (`bDisplay` false), Reflect excepted: it writes the data asset's entry to
+  `PredictProperty`, sets `bDisplay` and announces both with `K2_BroadcastFieldValueChanged`. The game's bindings draw
+  it and hide it at the next focus change. Calling the widget's `SetDisplay` or `SetProperty` instead draws nothing and
+  calls the hook again on every tick.
+- **Over the game's indication** (`bDisplay` true) the mod writes and announces only `PredictProperty`, and only when
+  the view model doesn't show the entry yet, compared by the address of `PredictProperty.Texture`. The comparison ends
+  the redraw: the announcement makes the game call `SetProperty`, and so the hook, again.
 - **Two pieces of module-level state of `resist_prediction_widgets`,** exceptions to "No mutable module-level state":
   whether the hook is registered, since `RegisterHook` adds a second hook on a second call; and the skills by id from
   the last apply, since reading the skill table on every focus change would be too slow.

@@ -123,8 +123,9 @@ function UCPP_VM_BtlUnitParam:GetRelation() end
 ---@field EntryLayoutWidgetList TArray<UObject> `UWidget` objects.
 ---@field Canvas_Layout UCanvasPanel
 
----The looks of one kind of resistance in an enemy's prediction; the mod only copies it.
+---The looks of one kind of resistance in an enemy's prediction; the mod copies it and compares its texture.
 ---@class FUISkillResistPredictProperty
+---@field Texture UObject A `UTexture2D`.
 
 ---The data asset with the looks of the enemies' predictions.
 ---@class UCPP_DA_BtlSkillResistPredict : UObject
