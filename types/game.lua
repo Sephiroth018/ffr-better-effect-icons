@@ -93,7 +93,7 @@ function UCPP_BtlUnitParameter:GetResistanceToStatusCondition(statusCondition) e
 function UCPP_BtlUnitParameter:HasStatusCondition(statusCondition) end
 
 ---Inherited from `UCPP_UnitParameter`.
----@return TArray<UObject> # The unit's continuing effects, `UCPP_ContEffect` objects.
+---@return UObject[] # The unit's continuing effects, `UCPP_ContEffect` objects. UE4SS's array has no `ForEach`.
 function UCPP_BtlUnitParameter:GetContEffectList() end
 
 ---A unit's view model in battle; `ShortName` is inherited from `UCPP_VM_UnitParam`.
@@ -115,7 +115,7 @@ function UCPP_VM_BtlUnitParam:GetRelation() end
 ---@class UCanvasPanel : UObject
 local UCanvasPanel = {}
 
----@return TArray<UObject> # `UWidget` objects.
+---@return UObject[] # `UWidget` objects. UE4SS's array has no `ForEach`.
 function UCanvasPanel:GetAllChildren() end
 
 ---The layout of the widgets over one unit in battle.

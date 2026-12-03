@@ -106,15 +106,40 @@ local function describe_focused_skill(skill_id, skill_by_id)
 end
 
 ---@param objects TArray<UObject>
+---@return UObject[]
+local function list_objects(objects)
+  local list = {}
+  objects:ForEach(function(_, element)
+    -- The arrays the probe reads hold objects.
+    list[#list + 1] = element:get() --[[@as UObject]]
+  end)
+  return list
+end
+
+---@param objects UObject[]
 ---@return string
 local function describe_class_names(objects)
   local class_names = {}
-  objects:ForEach(function(_, element)
-    -- The arrays the probe reads hold objects.
-    local object = element:get() --[[@as UObject]]
+  for _, object in ipairs(objects) do
     class_names[#class_names + 1] = object:IsValid() and object:GetClass():GetFName():ToString() or "an invalid object"
-  end)
+  end
   return #class_names > 0 and table.concat(class_names, ", ") or "none"
+end
+
+---Describes the array a game function returns. In the game, UE4SS's return had no `ForEach`, so it isn't confirmed
+---what kind of value it is: a value that is neither a table nor a `TArray` is logged with its type.
+---@param returned_objects any Any, because the kind of value is what the probe checks.
+---@return string
+local function describe_returned_class_names(returned_objects)
+  local value_type = type(returned_objects)
+  if value_type == "table" then
+    return describe_class_names(returned_objects)
+  end
+  -- Every userdata the game's functions return is UE4SS's, which names its kind with type().
+  if value_type == "userdata" and returned_objects:type() == "TArray" then
+    return describe_class_names(list_objects(returned_objects --[[@as TArray<UObject>]]))
+  end
+  return ("a %s, not a list"):format(value_type)
 end
 
 ---@param layout UWBP_Btl_UnitUILayout_C
@@ -133,9 +158,9 @@ local function describe_unit_layout(layout)
     property_number.read_integer(unit:GetRelation(), "VM_BtlUnitParam.GetRelation"),
     tostring(unit_parameter:HasStatusCondition(REFLECT_STATUS_EFFECT)),
     property_number.read_integer(unit.TargetSelectState, "VM_BtlUnitParam.TargetSelectState"),
-    describe_class_names(layout.EntryLayoutWidgetList),
-    describe_class_names(layout.Canvas_Layout:GetAllChildren()),
-    describe_class_names(unit_parameter:GetContEffectList())
+    describe_class_names(list_objects(layout.EntryLayoutWidgetList)),
+    describe_returned_class_names(layout.Canvas_Layout:GetAllChildren()),
+    describe_returned_class_names(unit_parameter:GetContEffectList())
   )
 end
 
