@@ -26,8 +26,8 @@ doesn't apply.
   - `main.lua`, the entry file UE4SS runs: applies the status bar and then the skill icons on the game thread at the
     mod's start and after every map load.
   - `skill_icon_tables.lua` reads and writes the game's tables (see "How the mod changes an icon"). It calls UE4SS.
-  - `skill_status_effects.lua` lists every skill with the status effects it applies, read from the skill and skill
-    effect tables. It calls UE4SS.
+  - `skill_status_effects.lua` reads the skill and skill effect tables and lists every skill with the status effects
+    it applies, by `skill_icon_tag`'s rule. It calls UE4SS.
   - `status_bar_tables.lua` reads and writes the status bar's data (see "How the mod shows a status icon on the status
     bar"). It calls UE4SS.
   - `status_bar_icons.lua` holds the list of the icons the mod adds to the status bar, finds the icon an effect row
