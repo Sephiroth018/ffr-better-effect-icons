@@ -1,6 +1,6 @@
 -- A development census of who a skill's status effects target: the targets of the effect bundle entries that apply a
--- status effect, the skills whose entries apply status effects to different targets, and how many skills have a status
--- effect of their own.
+-- status effect, the skills whose entries apply status effects to different targets, and the skills with a status effect
+-- of their own, listing those that also have entries with one.
 
 local dev_log = require("dev_log")
 local game_objects = require("game_objects")
@@ -114,6 +114,31 @@ local function log_target_counts(census_skills)
   end
 end
 
+---@param skill Skill
+---@return string
+local function describe_skill(skill)
+  return ("skill %d %s, %s"):format(
+    skill.id,
+    skill.row.Name:ToString(),
+    skill.deals_damage and "deals damage" or "deals no damage"
+  )
+end
+
+---@param entries CensusEntry[]
+---@return string
+local function describe_entries(entries)
+  local entry_descriptions = {}
+  for _, entry in ipairs(entries) do
+    entry_descriptions[#entry_descriptions + 1] = ("effect %d, status effect %d, target type %d, relation %d"):format(
+      entry.effect_id,
+      entry.status_effect,
+      entry.target_type,
+      entry.target_relation
+    )
+  end
+  return table.concat(entry_descriptions, "; ")
+end
+
 ---@param census_skills CensusSkill[]
 local function log_skills_with_different_targets(census_skills)
   ---@type CensusSkill[]
@@ -125,47 +150,45 @@ local function log_skills_with_different_targets(census_skills)
   end
   dev_log.write(("skills whose status effects go to different targets: %d"):format(#mixed_skills))
   for _, census_skill in ipairs(mixed_skills) do
-    local entry_descriptions = {}
-    for _, entry in ipairs(census_skill.entries) do
-      entry_descriptions[#entry_descriptions + 1] = ("effect %d, status effect %d, target type %d, relation %d"):format(
-        entry.effect_id,
-        entry.status_effect,
-        entry.target_type,
-        entry.target_relation
-      )
-    end
     local skill = census_skill.skill
-    dev_log.write(
-      ("skill %d %s, %s: %s"):format(
-        skill.id,
-        skill.row.Name:ToString(),
-        skill.deals_damage and "deals damage" or "deals no damage",
-        table.concat(entry_descriptions, "; ")
-      )
-    )
+    dev_log.write(("%s: %s"):format(describe_skill(skill), describe_entries(census_skill.entries)))
   end
 end
 
 ---@param census_skills CensusSkill[]
 ---@param undefined table<integer, true>
-local function log_own_status_effect_counts(census_skills, undefined)
-  local own_count, own_and_entries_count = 0, 0
+local function log_skills_with_own_status_effect(census_skills, undefined)
+  local own_count = 0
+  ---@type CensusSkill[]
+  local own_and_entries_skills = {}
   for _, census_skill in ipairs(census_skills) do
     local own_status_effect =
       property_number.read_integer(census_skill.skill.row.statusCondition, "FSKILL_DATA.statusCondition")
     if is_defined_status_effect(own_status_effect, undefined) then
       own_count = own_count + 1
       if #census_skill.entries > 0 then
-        own_and_entries_count = own_and_entries_count + 1
+        own_and_entries_skills[#own_and_entries_skills + 1] = census_skill
       end
     end
   end
   dev_log.write(
     ("skills with a status effect of their own: %d, of which with entries with a status effect: %d"):format(
       own_count,
-      own_and_entries_count
+      #own_and_entries_skills
     )
   )
+  for _, census_skill in ipairs(own_and_entries_skills) do
+    local row = census_skill.skill.row
+    dev_log.write(
+      ("%s, own status effect %d, target type %d, default relation %d: %s"):format(
+        describe_skill(census_skill.skill),
+        property_number.read_integer(row.statusCondition, "FSKILL_DATA.statusCondition"),
+        property_number.read_integer(row.TargetType, "FSKILL_DATA.TargetType"),
+        property_number.read_integer(row.defaultTargetRelation, "FSKILL_DATA.defaultTargetRelation"),
+        describe_entries(census_skill.entries)
+      )
+    )
+  end
 end
 
 ---Logs the census; it reads the game's tables, so it runs on the game thread.
@@ -190,7 +213,7 @@ function skill_effect_census.run()
   end)
   log_target_counts(census_skills)
   log_skills_with_different_targets(census_skills)
-  log_own_status_effect_counts(census_skills, undefined)
+  log_skills_with_own_status_effect(census_skills, undefined)
 end
 
 return skill_effect_census

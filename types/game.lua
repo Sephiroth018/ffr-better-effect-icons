@@ -57,6 +57,7 @@ function GameDataTable:ForEachRow(Callback) end
 ---@field skillAttrType integer `eSkillAttributeType`.
 ---@field isReflectPenetration boolean
 ---@field TargetType integer `eSkillTargetType`.
+---@field defaultTargetRelation integer `eRelation`.
 
 ---The row struct of `DT_SkillEffectData`.
 ---@class FSKILL_EFFECT_DATA
