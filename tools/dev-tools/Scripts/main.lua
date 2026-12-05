@@ -1,4 +1,5 @@
--- The development tools: a second UE4SS mod that reads the mod's modules. Ctrl+F5 in battle runs the resist probe.
+-- The development tools: a second UE4SS mod that reads the mod's modules. Ctrl+F5 in battle runs the resist probe,
+-- Ctrl+F6 the self-check.
 
 -- The source of this file is its path, as UE4SS loaded it from the development tools' folder in Mods.
 local script_info = debug.getinfo(1, "S")
@@ -13,9 +14,13 @@ package.path = mod_scripts_folder .. "?.lua;" .. package.path
 
 local dev_log = require("dev_log")
 local resist_probe = require("resist_probe")
+local self_check = require("self_check")
 
 dev_log.write("reads the mod's modules from " .. mod_scripts_folder)
 RegisterKeyBind(Key.F5, { ModifierKey.CONTROL }, function()
   -- Key binds run outside the game thread, and the probe calls the game's functions.
   ExecuteInGameThread(resist_probe.log_battle)
+end)
+RegisterKeyBind(Key.F6, { ModifierKey.CONTROL }, function()
+  ExecuteInGameThread(self_check.run)
 end)
