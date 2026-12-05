@@ -1,5 +1,5 @@
 local copied_row_name = require("copied_row_name")
-local game_objects = require("game_objects")
+local game_objects = require("game.game_objects")
 local mod_log = require("mod_log")
 local property_number = require("property_number")
 local status_bar_icons = require("status_bar_icons")

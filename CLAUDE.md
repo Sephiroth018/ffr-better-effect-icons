@@ -23,8 +23,11 @@ doesn't apply.
 
 - **Only `BetterEffectIcons/` ships:** the mod folder as UE4SS loads it from its `Mods` folder, with
   `Scripts/main.lua` as the entry file. Everything else is repository-only.
-- **Logic that needs no UE4SS call lives in a module of its own,** which busted tests. A module that calls UE4SS's API
-  can't run outside the game: `.luacov`'s `exclude` lists them, and a new one is added there.
+- **Modules that call UE4SS's API are in `Scripts/game/`,** required as `game.<module>`. They run only in the game, and
+  `.luacov` excludes the folder; the other modules need no UE4SS call and are tested by busted.
+- **A game module is a thin adapter:** it reads the game's objects into plain data and writes back what a pure module
+  decided. It isn't a general layer over UE4SS's API: faking that in busted would encode assumptions only the game
+  confirms.
 - **Every apply is repeatable:** it runs at the mod's start and after every map load, since the game may reload its
   tables.
 - **`tools/dev-tools/` holds the development tools**, a second UE4SS mod, loaded as `BetterEffectIconsDevTools`. UE4SS
@@ -88,7 +91,8 @@ Confirmed in the running game.
 - An entry's `targetRelation` (`eRelation`) reads `Friendlies` on the entries that debuff the skill's target too; only
   `Group` entries use both values. Assumed from the rows: the relation qualifies a `Group` only.
 - Some skills apply status effects both to the caster or its group and to the skill's target, Whiteout (300300) among
-  them; the caster's are mostly buffs, but can be debuffs (Slow, Confusion). No skill with a `statusCondition` of its own has entries with a status effect.
+  them; the caster's are mostly buffs, but can be debuffs (Slow, Confusion). No skill with a `statusCondition` of its
+  own has entries with a status effect.
 
 ## Status bar
 

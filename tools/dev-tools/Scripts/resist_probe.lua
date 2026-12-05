@@ -2,9 +2,9 @@
 -- reflect-related fields, and each unit's layout and whether it has Reflect.
 
 local dev_log = require("dev_log")
-local game_objects = require("game_objects")
+local game_objects = require("game.game_objects")
 local property_number = require("property_number")
-local skill_tables = require("skill_tables")
+local skill_tables = require("game.skill_tables")
 local undefined_status_effects = require("undefined_status_effects")
 
 local resist_probe = {}

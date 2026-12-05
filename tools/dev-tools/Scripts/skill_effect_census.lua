@@ -3,10 +3,10 @@
 -- of their own, listing those that also have entries with one.
 
 local dev_log = require("dev_log")
-local game_objects = require("game_objects")
+local game_objects = require("game.game_objects")
 local property_number = require("property_number")
 local skill_status_effects = require("skill_status_effects")
-local skill_tables = require("skill_tables")
+local skill_tables = require("game.skill_tables")
 local undefined_status_effects = require("undefined_status_effects")
 
 local skill_effect_census = {}

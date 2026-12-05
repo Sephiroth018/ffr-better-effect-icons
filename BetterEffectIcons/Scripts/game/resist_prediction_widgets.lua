@@ -1,4 +1,4 @@
-local game_objects = require("game_objects")
+local game_objects = require("game.game_objects")
 local mod_log = require("mod_log")
 local property_number = require("property_number")
 local resist_prediction = require("resist_prediction")
