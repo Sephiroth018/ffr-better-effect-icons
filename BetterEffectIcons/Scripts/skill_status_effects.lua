@@ -3,32 +3,58 @@ local skill_status_effects = {}
 ---The status effect (`eUnitStatusCondition`) that means none.
 skill_status_effects.NO_STATUS_EFFECT = 0
 
----Lists a skill's status effects in the order the selection rule tries them: its own, then its effects'.
+-- `eSkillTargetType` `Self` and `Group`, and `eRelation` `Friendlies`.
+local TARGET_TYPE_SELF = 0
+local TARGET_TYPE_GROUP = 2
+local RELATION_FRIENDLIES = 1
+
+---An entry of a skill's `effectBundleList`.
+---@class SkillEffectBundleEntry
+---@field effect_id integer An unused slot is -1.
+---@field target_type integer `eSkillTargetType`.
+---@field target_relation integer `eRelation`.
+
+---A skill's status effects by who gets them, each list in the order the selection rule tries them.
+---@class SkillStatusEffects
+---@field on_skill_target integer[] Whoever the skill is aimed at gets them; the skill's own status effect is first.
+---@field on_caster_side integer[] The caster or its group gets them, wherever the skill is aimed.
+
+---@param entry SkillEffectBundleEntry
+---@return boolean
+local function is_on_caster_side(entry)
+  return entry.target_type == TARGET_TYPE_SELF
+    or (entry.target_type == TARGET_TYPE_GROUP and entry.target_relation == RELATION_FRIENDLIES)
+end
+
+---Lists a skill's status effects by who gets them: its own, then its effects'.
 ---@param own_status_effect integer The skill's own status effect (`eUnitStatusCondition`).
----@param effect_ids integer[] The skill's effect ids in slot order; an unused slot is -1.
+---@param entries SkillEffectBundleEntry[] The skill's bundle entries in slot order.
 ---@param status_effect_by_effect_id table<integer, integer?> An effect id that names no effect is absent.
----@param skipped_status_effects table<integer, true?> Status effects left out of the list.
----@return integer[]
+---@param skipped_status_effects table<integer, true?> Status effects left out of the lists.
+---@return SkillStatusEffects
 function skill_status_effects.list_status_effects(
   own_status_effect,
-  effect_ids,
+  entries,
   status_effect_by_effect_id,
   skipped_status_effects
 )
-  local status_effects = {}
+  ---@type SkillStatusEffects
+  local status_effects = { on_skill_target = {}, on_caster_side = {} }
+  ---@param list integer[]
   ---@param status_effect integer?
-  local function add(status_effect)
+  local function add(list, status_effect)
     if
       status_effect
       and status_effect ~= skill_status_effects.NO_STATUS_EFFECT
       and not skipped_status_effects[status_effect]
     then
-      status_effects[#status_effects + 1] = status_effect
+      list[#list + 1] = status_effect
     end
   end
-  add(own_status_effect)
-  for _, effect_id in ipairs(effect_ids) do
-    add(status_effect_by_effect_id[effect_id])
+  add(status_effects.on_skill_target, own_status_effect)
+  for _, entry in ipairs(entries) do
+    local list = is_on_caster_side(entry) and status_effects.on_caster_side or status_effects.on_skill_target
+    add(list, status_effect_by_effect_id[entry.effect_id])
   end
   return status_effects
 end
