@@ -52,8 +52,9 @@ end
 
 ---@param skill_id integer
 ---@param skill_by_id table<integer, Skill>
+---@param skill_table GameDataTable<FSKILL_DATA>
 ---@return string
-local function describe_focused_skill(skill_id, skill_by_id)
+local function describe_focused_skill(skill_id, skill_by_id, skill_table)
   if skill_id == NO_SKILL_ID then
     return "no skill focused"
   end
@@ -61,11 +62,12 @@ local function describe_focused_skill(skill_id, skill_by_id)
   if not skill then
     return ("focused skill %d isn't in the skill table"):format(skill_id)
   end
+  local row = skill_tables.find_row(skill_table, skill)
   return ("focused skill %d: attribute %d, reflect penetration %s, target type %d, deals %s"):format(
     skill_id,
-    property_number.read_integer(skill.row.skillAttrType, "FSKILL_DATA.skillAttrType"),
-    tostring(skill.row.isReflectPenetration),
-    property_number.read_integer(skill.row.TargetType, "FSKILL_DATA.TargetType"),
+    property_number.read_integer(row.skillAttrType, "FSKILL_DATA.skillAttrType"),
+    tostring(row.isReflectPenetration),
+    property_number.read_integer(row.TargetType, "FSKILL_DATA.TargetType"),
     skill.deals_damage and "damage" or "no damage"
   )
 end
@@ -138,14 +140,19 @@ end
 
 ---@param layouts UWBP_Btl_UnitUILayout_C[]
 ---@param skill_by_id table<integer, Skill>
-local function log_focused_skill(layouts, skill_by_id)
+---@param skill_table GameDataTable<FSKILL_DATA>
+local function log_focused_skill(layouts, skill_by_id, skill_table)
   local battle = find_battle(layouts)
   if not battle then
     dev_log.write("no unit layout with a battle view model")
     return
   end
   dev_log.write(
-    describe_focused_skill(property_number.read_integer(battle.FocusSkillId, "VM_Battle.FocusSkillId"), skill_by_id)
+    describe_focused_skill(
+      property_number.read_integer(battle.FocusSkillId, "VM_Battle.FocusSkillId"),
+      skill_by_id,
+      skill_table
+    )
   )
 end
 
@@ -181,7 +188,7 @@ function resist_probe.log_battle()
     dev_log.write("no unit layouts")
     return
   end
-  log_focused_skill(layouts, skill_by_id)
+  log_focused_skill(layouts, skill_by_id, skill_table)
   for _, layout in ipairs(layouts) do
     dev_log.write(describe_unit_layout(layout))
   end

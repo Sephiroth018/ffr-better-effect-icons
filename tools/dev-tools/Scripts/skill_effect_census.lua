@@ -24,6 +24,7 @@ local TARGET_KEY_FACTOR = 10
 ---A skill with its entries that apply a status effect the enum defines.
 ---@class CensusSkill
 ---@field skill Skill
+---@field row FSKILL_DATA
 ---@field entries CensusEntry[]
 
 ---@param status_effect integer
@@ -47,12 +48,12 @@ local function map_defined_status_effect_by_effect_id(skill_effect_table, undefi
   return status_effect_by_effect_id
 end
 
----@param skill Skill
+---@param row FSKILL_DATA
 ---@param status_effect_by_effect_id table<integer, integer?>
 ---@return CensusEntry[]
-local function list_entries(skill, status_effect_by_effect_id)
+local function list_entries(row, status_effect_by_effect_id)
   local entries = {}
-  skill.row.effectBundleList:ForEach(function(_, element)
+  row.effectBundleList:ForEach(function(_, element)
     local bundle = element:get() --[[@as FSKILL_EFFECT_BUNDLE]]
     local effect_id = property_number.read_integer(bundle.effectId, "FSKILL_EFFECT_BUNDLE.effectId")
     -- An unused slot's id, -1, names no effect.
@@ -114,12 +115,13 @@ local function log_target_counts(census_skills)
   end
 end
 
----@param skill Skill
+---@param census_skill CensusSkill
 ---@return string
-local function describe_skill(skill)
+local function describe_skill(census_skill)
+  local skill = census_skill.skill
   return ("skill %d %s, %s"):format(
     skill.id,
-    skill.row.Name:ToString(),
+    census_skill.row.Name:ToString(),
     skill.deals_damage and "deals damage" or "deals no damage"
   )
 end
@@ -150,8 +152,7 @@ local function log_skills_with_different_targets(census_skills)
   end
   dev_log.write(("skills whose status effects go to different targets: %d"):format(#mixed_skills))
   for _, census_skill in ipairs(mixed_skills) do
-    local skill = census_skill.skill
-    dev_log.write(("%s: %s"):format(describe_skill(skill), describe_entries(census_skill.entries)))
+    dev_log.write(("%s: %s"):format(describe_skill(census_skill), describe_entries(census_skill.entries)))
   end
 end
 
@@ -163,7 +164,7 @@ local function log_skills_with_own_status_effect(census_skills, undefined)
   local own_and_entries_skills = {}
   for _, census_skill in ipairs(census_skills) do
     local own_status_effect =
-      property_number.read_integer(census_skill.skill.row.statusCondition, "FSKILL_DATA.statusCondition")
+      property_number.read_integer(census_skill.row.statusCondition, "FSKILL_DATA.statusCondition")
     if is_defined_status_effect(own_status_effect, undefined) then
       own_count = own_count + 1
       if #census_skill.entries > 0 then
@@ -178,10 +179,10 @@ local function log_skills_with_own_status_effect(census_skills, undefined)
     )
   )
   for _, census_skill in ipairs(own_and_entries_skills) do
-    local row = census_skill.skill.row
+    local row = census_skill.row
     dev_log.write(
       ("%s, own status effect %d, target type %d, default relation %d: %s"):format(
-        describe_skill(census_skill.skill),
+        describe_skill(census_skill),
         property_number.read_integer(row.statusCondition, "FSKILL_DATA.statusCondition"),
         property_number.read_integer(row.TargetType, "FSKILL_DATA.TargetType"),
         property_number.read_integer(row.defaultTargetRelation, "FSKILL_DATA.defaultTargetRelation"),
@@ -206,7 +207,9 @@ function skill_effect_census.run()
   ---@type CensusSkill[]
   local census_skills = {}
   for _, skill in ipairs(skill_tables.list(skill_table, skill_effect_table, undefined)) do
-    census_skills[#census_skills + 1] = { skill = skill, entries = list_entries(skill, status_effect_by_effect_id) }
+    local row = skill_tables.find_row(skill_table, skill)
+    census_skills[#census_skills + 1] =
+      { skill = skill, row = row, entries = list_entries(row, status_effect_by_effect_id) }
   end
   table.sort(census_skills, function(a, b)
     return a.skill.id < b.skill.id

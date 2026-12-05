@@ -2,6 +2,7 @@ local copied_row_name = require("copied_row_name")
 local game_objects = require("game_objects")
 local mod_log = require("mod_log")
 local skill_icon_tag = require("skill_icon_tag")
+local skill_tables = require("skill_tables")
 
 local skill_icon_tables = {}
 
@@ -43,10 +44,11 @@ end
 ---effect's icon. Changes nothing when a table or the data asset isn't loaded; safe to run any number of times.
 ---@param skills Skill[]? nil when the skill tables aren't loaded.
 function skill_icon_tables.apply_status_effect_icons(skills)
+  local skill_table = game_objects.find_skill_table()
   local status_effect_icon_table = game_objects.find_status_effect_icon_table()
   local skill_icon_table = game_objects.find_skill_icon_table()
   local data_asset = game_objects.find_status_effect_data_asset()
-  if not (skills and status_effect_icon_table and skill_icon_table and data_asset) then
+  if not (skills and skill_table and status_effect_icon_table and skill_icon_table and data_asset) then
     mod_log.write("nothing changed")
     return
   end
@@ -57,13 +59,14 @@ function skill_icon_tables.apply_status_effect_icons(skills)
   end)
   local changed_count = 0
   for _, skill in ipairs(skills) do
+    local row = skill_tables.find_row(skill_table, skill)
     local icon_tag = skill_icon_tag.select_status_effect_icon_tag(
-      skill.row.SkillIcon.TagName:ToString(),
+      row.SkillIcon.TagName:ToString(),
       skill.status_effects,
       icon_tag_by_status_effect
     )
     if icon_tag then
-      skill.row.SkillIcon.TagName = FName(icon_tag)
+      row.SkillIcon.TagName = FName(icon_tag)
       changed_count = changed_count + 1
     end
   end
