@@ -4,6 +4,7 @@ local resist_prediction = {}
 local HALVED = 2
 local INVALID = 3
 local REFLECT = 5
+resist_prediction.REFLECT = REFLECT
 -- eSkillAttributeType's value for magic, the only skills Reflect bounces.
 local MAGIC = 4
 -- A resistance to a status effect is a percentage.
@@ -53,17 +54,14 @@ function resist_prediction.select_resistance(
   return resists_any and HALVED or nil
 end
 
----Selects how a unit resists the focused skill as a party member: Reflect for a party member with Reflect while a skill
----it reflects is focused. Enemies show theirs through the game's own prediction (`select_resistance`).
+---Tells whether a unit shows Reflect as a party member: a party member with Reflect, while a skill it reflects is
+---focused. Enemies show theirs through the game's own prediction (`select_resistance`).
 ---@param relation integer `eRelation` of the unit.
 ---@param has_reflect boolean
 ---@param is_skill_reflectable boolean Whether Reflect bounces the focused skill; false while none is focused.
----@return integer? # `eResistance`; nil when the unit shows nothing.
-function resist_prediction.select_party_member_resistance(relation, has_reflect, is_skill_reflectable)
-  if relation == FRIENDLIES and has_reflect and is_skill_reflectable then
-    return REFLECT
-  end
-  return nil
+---@return boolean
+function resist_prediction.shows_party_member_reflect(relation, has_reflect, is_skill_reflectable)
+  return relation == FRIENDLIES and has_reflect and is_skill_reflectable
 end
 
 return resist_prediction

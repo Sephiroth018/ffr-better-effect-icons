@@ -108,9 +108,15 @@ function UCPP_VM_BtlUnitParam:GetRelation() end
 ---@class UCPP_VM_Battle : UObject
 ---@field FocusSkillId integer -1 while no skill is focused.
 
+---@class UWidget : UObject
+local UWidget = {}
+
+---@param InVisibility integer `ESlateVisibility`.
+function UWidget:SetVisibility(InVisibility) end
+
 ---A panel's slot for one child.
 ---@class UPanelSlot : UObject
----@field Content UObject The child, a `UWidget`.
+---@field Content UWidget
 
 ---@class FAnchorData
 
@@ -135,7 +141,7 @@ function UCanvasPanelSlot:SetZOrder(InZOrder) end
 ---@field Slots TArray<UPanelSlot> `UCanvasPanelSlot` objects.
 local UCanvasPanel = {}
 
----@param Content UObject A `UWidget`.
+---@param Content UWidget
 ---@return UCanvasPanelSlot
 function UCanvasPanel:AddChildToCanvas(Content) end
 
@@ -147,14 +153,14 @@ local UWidgetBlueprintLibrary = {}
 ---@param WorldContextObject UObject
 ---@param WidgetType UClass A `UUserWidget` class.
 ---@param OwningPlayer UObject? An `APlayerController`.
----@return UObject # A `UUserWidget` of the class.
+---@return UWidget # A `UUserWidget` of the class.
 function UWidgetBlueprintLibrary:Create(WorldContextObject, WidgetType, OwningPlayer) end
 
 ---The layout of the widgets over one unit in battle.
 ---@class UWBP_Btl_UnitUILayout_C : UObject
 ---@field CPP_VM_BtlUnitParam UCPP_VM_BtlUnitParam
 ---@field CPP_VM_Battle UCPP_VM_Battle
----@field EntryLayoutWidgetList TArray<UObject> `UWidget` objects.
+---@field EntryLayoutWidgetList TArray<UWidget>
 ---@field Canvas_Layout UCanvasPanel
 
 ---The looks of one kind of resistance in an enemy's prediction; the mod copies it and compares its texture.
@@ -187,12 +193,8 @@ function UCPP_VM_BtlSkillResistPredict:K2_BroadcastFieldValueChanged(FieldId) en
 ---@field VM_BtlSkillResistPredict UCPP_VM_BtlSkillResistPredict
 
 ---The widget that draws a prediction's looks; the mod also creates one over each party member that shows Reflect.
----@class UWBP_BtlSkillResistPredictAppearance_C : UObject
+---@class UWBP_BtlSkillResistPredictAppearance_C : UWidget
 local UWBP_BtlSkillResistPredictAppearance_C = {}
 
 ---@param InProperty FUISkillResistPredictProperty
 function UWBP_BtlSkillResistPredictAppearance_C:SetProperty(InProperty) end
-
----Inherited from `UWidget`.
----@param InVisibility integer `ESlateVisibility`.
-function UWBP_BtlSkillResistPredictAppearance_C:SetVisibility(InVisibility) end

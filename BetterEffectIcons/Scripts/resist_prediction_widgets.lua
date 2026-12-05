@@ -58,6 +58,13 @@ local function shows_predict_property(view_model, predict_property)
   return texture:IsValid() and texture:GetAddress() == predict_property.Texture:GetAddress()
 end
 
+---@param skill_id any A focused skill's id, read from a game property.
+---@param skill_id_description string Names the property in the integer check's error.
+---@return Skill? # nil while nothing is focused (-1) and for commands, which aren't in the skill table.
+local function find_skill(skill_id, skill_id_description)
+  return skill_by_id[property_number.read_integer(skill_id, skill_id_description)]
+end
+
 ---Shows the enemy's Reflect of the focused skill, over the game's own indication, or its resistance to the skill's
 ---status effects, when the game shows nothing.
 ---@param widget UWBP_BtlSkillResistPredict_C
@@ -71,8 +78,7 @@ local function show_resist_prediction(widget)
     return
   end
   local unit = view_model.TargetUnitParamVM
-  -- Nothing focused (-1) and commands aren't in the skill table.
-  local skill = skill_by_id[property_number.read_integer(view_model.SkillId, "VM_BtlSkillResistPredict.SkillId")]
+  local skill = find_skill(view_model.SkillId, "VM_BtlSkillResistPredict.SkillId")
   if not (skill and unit and unit:IsValid() and unit.BtlUnitParam:IsValid()) then
     return
   end
@@ -135,33 +141,33 @@ local function find_slot(canvas, child_class_name)
   return found_slot
 end
 
----Creates the widget that shows a party member's resistance, in the break logo's place of its layout's canvas.
+---Creates the widget that shows a party member's Reflect, in the break logo's place of its layout's canvas.
 ---@param layout UWBP_Btl_UnitUILayout_C
----@param predict_property FUISkillResistPredictProperty
 ---@return UWBP_BtlSkillResistPredictAppearance_C? # nil when the canvas has no break logo or a game object isn't loaded.
-local function create_appearance(layout, predict_property)
+local function create_reflect_appearance(layout)
   local canvas = layout.Canvas_Layout
   local break_logo_slot = find_slot(canvas, BREAK_LOGO_CLASS_NAME)
   if not break_logo_slot then
-    mod_log.write("a party member's layout has no break logo to place the resist indication at")
+    mod_log.write("a party member's layout has no break logo to place Reflect at")
     return nil
   end
   local widget_blueprint_library = game_objects.find_widget_blueprint_library()
   local appearance_class = game_objects.find_resist_prediction_appearance_class()
-  if not (widget_blueprint_library and appearance_class) then
+  local data_asset = game_objects.find_resist_prediction_data_asset()
+  if not (widget_blueprint_library and appearance_class and data_asset) then
     return nil
   end
   -- Create returns a widget of the class it's given.
   local appearance = widget_blueprint_library:Create(layout, appearance_class, nil) --[[@as UWBP_BtlSkillResistPredictAppearance_C]]
   if not appearance:IsValid() then
-    error("couldn't create the widget for a party member's resist indication")
+    error("couldn't create the widget for a party member's Reflect")
   end
   local slot = canvas:AddChildToCanvas(appearance)
   slot:SetLayout(break_logo_slot.LayoutData)
   slot:SetAutoSize(break_logo_slot.bAutoSize)
   slot:SetZOrder(break_logo_slot.ZOrder)
   -- Once it's in the canvas, so that nothing the widget does on construction overwrites the looks.
-  appearance:SetProperty(predict_property)
+  appearance:SetProperty(find_predict_property(data_asset, resist_prediction.REFLECT))
   return appearance
 end
 
@@ -177,37 +183,29 @@ local function update_party_member(layout)
     return
   end
   local battle = layout.CPP_VM_Battle
-  ---@type Skill?
-  local skill = nil
+  local is_skill_reflectable = false
   if battle and battle:IsValid() then
-    -- Nothing focused (-1) and commands aren't in the skill table.
-    skill = skill_by_id[property_number.read_integer(battle.FocusSkillId, "VM_Battle.FocusSkillId")]
+    local skill = find_skill(battle.FocusSkillId, "VM_Battle.FocusSkillId")
+    is_skill_reflectable = skill ~= nil and skill.is_reflectable
   end
-  local resistance = resist_prediction.select_party_member_resistance(
+  local shows_reflect = resist_prediction.shows_party_member_reflect(
     property_number.read_integer(unit:GetRelation(), "VM_BtlUnitParam.GetRelation"),
     unit.BtlUnitParam:HasStatusCondition(REFLECT_STATUS_EFFECT),
-    skill ~= nil and skill.is_reflectable
+    is_skill_reflectable
   )
   -- The mod's widget is the only appearance widget directly in a unit's canvas: an enemy's is nested in its EnemyUI.
   local appearance_slot = find_slot(layout.Canvas_Layout, APPEARANCE_CLASS_NAME)
   local appearance = appearance_slot and appearance_slot.Content --[[@as UWBP_BtlSkillResistPredictAppearance_C?]]
-  if not resistance then
+  if not shows_reflect then
     if appearance then
       appearance:SetVisibility(COLLAPSED)
     end
     return
   end
-  if not appearance then
-    local data_asset = game_objects.find_resist_prediction_data_asset()
-    if not data_asset then
-      return
-    end
-    appearance = create_appearance(layout, find_predict_property(data_asset, resistance))
-    if not appearance then
-      return
-    end
+  appearance = appearance or create_reflect_appearance(layout)
+  if appearance then
+    appearance:SetVisibility(HIT_TEST_INVISIBLE)
   end
-  appearance:SetVisibility(HIT_TEST_INVISIBLE)
 end
 
 local function update_party_members()

@@ -155,11 +155,11 @@ describe("select_resistance", function()
   end
 end)
 
-describe("select_party_member_resistance", function()
-  it("returns Reflect for a party member with Reflect while a reflectable skill is focused", function()
-    local resistance = resist_prediction.select_party_member_resistance(FRIENDLIES, true, true)
+describe("shows_party_member_reflect", function()
+  it("returns true for a party member with Reflect while a reflectable skill is focused", function()
+    local shows_reflect = resist_prediction.shows_party_member_reflect(FRIENDLIES, true, true)
 
-    assert.are.equal(REFLECT, resistance)
+    assert.is_true(shows_reflect)
   end)
 
   for _, case in ipairs({
@@ -177,11 +177,11 @@ describe("select_party_member_resistance", function()
       is_skill_reflectable = false,
     },
   }) do
-    it("returns nothing for " .. case.name, function()
-      local resistance =
-        resist_prediction.select_party_member_resistance(case.relation, case.has_reflect, case.is_skill_reflectable)
+    it("returns false for " .. case.name, function()
+      local shows_reflect =
+        resist_prediction.shows_party_member_reflect(case.relation, case.has_reflect, case.is_skill_reflectable)
 
-      assert.is_nil(resistance)
+      assert.is_false(shows_reflect)
     end)
   end
 end)
