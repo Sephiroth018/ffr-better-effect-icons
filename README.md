@@ -22,18 +22,18 @@ skill only shows no icon.
 
 In battle, while an ability that applies status effects and deals no damage is focused, an enemy that is immune to all
 of them shows "Immune", and one that resists at least one of them shows "Resisted", with the looks the game uses for
-elements. The game shows these only for elements. Enemies that aren't analysed show nothing, as for elements.
+elements, where it shows them only for elements. Enemies that aren't analysed show nothing, as for elements.
 
 While a spell that Reflect bounces is focused, every enemy with Reflect shows the game's REFLECT logo in place of
 "Weak", "Resisted" and the like, analysed or not. Abilities, items and spells that go through Reflect show none. Every
 party member with Reflect shows the REFLECT logo too, where the game shows a broken unit's BREAK logo.
 
-The mod changes the game's tables in memory while the game runs, at its start and after every map load, and draws the
-indications in battle. It changes no game file and saves nothing: without the mod, the game shows its own icons again at the next start.
+The mod changes the game only in memory: it changes no game file and saves nothing, so without it the game shows its own
+icons again at the next start.
 
 ## Installation
 
-The mod needs UE4SS, installed as the game's other UE4SS mods need it. Copy the `BetterEffectIcons` folder into
+The mod needs UE4SS; it's tested with UE4SS's experimental 3.0.1 build. Copy the `BetterEffectIcons` folder into
 `FFRS\Binaries\Win64\ue4ss\Mods` in the game's folder. Deleting the folder removes it.
 
 Load it after other mods that change skills or status effects (in UE4SS's `mods.txt`, list it below them): the icons
