@@ -5,37 +5,14 @@ local dev_log = require("dev_log")
 local game_objects = require("game_objects")
 local property_number = require("property_number")
 local skill_tables = require("skill_tables")
+local undefined_status_effects = require("undefined_status_effects")
 
 local resist_probe = {}
 
 -- The focused skill's id while no skill is focused.
 local NO_SKILL_ID = -1
--- eUnitStatusCondition's values fit in a byte.
-local MAX_STATUS_EFFECT = 255
 -- eUnitStatusCondition's Reflect.
 local REFLECT_STATUS_EFFECT = 32
-
----Collects the status effects the enum doesn't define. They include those the mod assigns to its status bar icons,
----which it leaves out of a skill's status effects, but which the probe can't read from the mod's Lua state.
----@param status_effect_enum UEnum
----@return table<integer, true>
-local function collect_undefined_status_effects(status_effect_enum)
-  ---@type table<integer, true>
-  local defined_status_effects = {}
-  ---@param _ FName
-  ---@param value integer
-  status_effect_enum:ForEachName(function(_, value)
-    defined_status_effects[value] = true
-  end)
-  ---@type table<integer, true>
-  local undefined_status_effects = {}
-  for status_effect = 0, MAX_STATUS_EFFECT do
-    if not defined_status_effects[status_effect] then
-      undefined_status_effects[status_effect] = true
-    end
-  end
-  return undefined_status_effects
-end
 
 ---@param widget UWBP_BtlSkillResistPredict_C
 ---@param skill_by_id table<integer, Skill>
@@ -188,8 +165,9 @@ function resist_probe.log_battle()
   end
   ---@type table<integer, Skill>
   local skill_by_id = {}
+  -- The mod leaves the status effects it assigns out of a skill's status effects; they are among the undefined ones.
   local skills =
-    skill_tables.list(skill_table, skill_effect_table, collect_undefined_status_effects(status_effect_enum))
+    skill_tables.list(skill_table, skill_effect_table, undefined_status_effects.collect(status_effect_enum))
   for _, skill in ipairs(skills) do
     skill_by_id[skill.id] = skill
   end

@@ -47,6 +47,8 @@ busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks' tree mus
   writes what the mod and the development tools print to `ue4ss\UE4SS.log`.
 - **Probe a battle:** Ctrl+F5 in battle logs the focused skill, each enemy's resistances to its status effects and
   every unit's layout (`resist_probe` of the development tools).
+- **Self-check the mod's changes:** Ctrl+F6 after a map load logs PASS or FAIL for each check of the data the mod
+  writes (`self_check` of the development tools).
 
 ## Game and runtime constraints
 
@@ -149,6 +151,10 @@ CI runs the Definition of done's steps 2, 4 and 5 (`stylua --check`, `busted --c
 coverage threshold in `ci.yml` covers the modules `.luacov` doesn't exclude; the excluded ones and the development
 tools run only in the game. Step 3 and everything the player sees are checks in the game by the user, on the junction
 (see "Commands"), listed in the PR's description; Claude then reads `UE4SS.log` for errors from the mod.
+
+The checklist of a PR that touches the mod asks for Ctrl+F6 after a map load (see "Commands"); Claude reads the result
+from `UE4SS.log`. It replaces the checks that the skill and status bar icons are as before, also after a map change. How
+an icon looks on screen, turn counts and the resist indication stay checks by the user.
 
 A PR that touches only `CLAUDE.md`, the README, dotfiles and dot folders has no checklist: the game loads none of them.
 
