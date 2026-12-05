@@ -60,6 +60,8 @@ doesn't apply.
     path, before it requires the other modules, which read the mod's; and binds the keys.
   - `resist_probe.lua`, the probe: what Ctrl+F5 logs (see "Commands"). It reads the skills through the mod's
     `skill_tables`.
+  - `self_check.lua`, the self-check: what Ctrl+F6 checks and logs (see "Commands").
+  - `undefined_status_effects.lua` collects the status effects `eUnitStatusCondition` doesn't define, for both tools.
   - `dev_log.lua` writes a line with the development tools' name to UE4SS's log.
 
   The mod's folder comes first on the module path, so a module name of the development tools must differ from every
@@ -94,6 +96,13 @@ busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks' tree mus
   (`WBP_Btl_UnitUILayout_C`), party members included, the unit's name, its relation, whether it has Reflect (status
   effect 32), its `TargetSelectState`, and the class names of the layout's entries, of its canvas's children and of the
   unit's continuing effects. Enum values are logged as numbers.
+- **Self-check the mod's changes:** Ctrl+F6, after a map load, logs `PASS <check>` or
+  `FAIL <check>: <count> — <up to 5 examples>` for each check, then `self-check: N passed, M failed`. The checks: every
+  skill's `SkillIcon` has a `CDT_SkillIcon` row; no skill would still get a status effect's icon; every game row of
+  `DT_UnitStatusConditionBrush` has its cropped copy in `CDT_SkillIcon`; Defend's display entry has `bIsDisplay` set
+  and its icon's image size is 43; and each added status bar icon has effect rows, a status effect of its own that
+  shows its tag, and its resized row in `DT_UnitStatusConditionBrush`. The assigned status effects are recovered from
+  the effect rows, among the ones the enum doesn't define. A game object that isn't loaded fails the checks that read it.
 
 ## Game and runtime constraints
 
@@ -249,6 +258,11 @@ excludes them by name (`main.lua`, `game_objects.lua`, `resist_prediction_widget
 `skill_tables.lua` and `status_bar_tables.lua`), and the coverage threshold in `ci.yml` covers the rest. The development
 tools lie outside `.luacov`'s `include`. Step 3 and everything the player sees are checks in the game by the user, on
 the junction (see "Commands"), listed in the PR's description; Claude then reads `UE4SS.log` for errors from the mod.
+
+The checklist of a PR that touches the mod asks the user for Ctrl+F6 after a map load (see "Commands"), and Claude reads
+the result from `UE4SS.log`. It replaces the checks of the data the mod writes: that the skill icons and the status bar
+icons are as before, and that they are still right after a map change. What the self-check can't see stays a check by
+the user: how an icon looks and its size on screen, turn counts, and the resist indication in battle.
 
 A PR that touches only `CLAUDE.md`, the README, dotfiles and dot folders has no checklist: the game loads none of them.
 
