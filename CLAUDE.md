@@ -102,7 +102,7 @@ busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks' tree mus
   `DT_UnitStatusConditionBrush` has its cropped copy in `CDT_SkillIcon`; Defend's display entry has `bIsDisplay` set
   and its icon's image size is 43; and each added status bar icon has effect rows, a status effect of its own that
   shows its tag, and its resized row in `DT_UnitStatusConditionBrush`. The assigned status effects are recovered from
-  the effect rows, among the ones the enum doesn't define. A game object that isn't loaded fails the checks that need it.
+  the effect rows, among the ones the enum doesn't define. A game object that isn't loaded fails the checks needing it.
 
 ## Game and runtime constraints
 
