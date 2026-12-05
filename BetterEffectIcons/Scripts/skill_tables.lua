@@ -5,10 +5,10 @@ local skill_status_effects = require("skill_status_effects")
 
 local skill_tables = {}
 
----A skill row, its id, whether it deals damage, whether Reflect bounces it and the status effects it applies, in
----selection order.
+---A skill: its row's name in the skill table, its id, whether it deals damage, whether Reflect bounces it and the
+---status effects it applies, in selection order. Plain values only, so it holds no row handle past an apply.
 ---@class Skill
----@field row FSKILL_DATA
+---@field row_name string
 ---@field id integer
 ---@field deals_damage boolean
 ---@field is_reflectable boolean
@@ -41,7 +41,7 @@ function skill_tables.list(skill_table, skill_effect_table, skipped_status_effec
     end)
     local own_status_effect = property_number.read_integer(row.statusCondition, row_name .. ".statusCondition")
     skills[#skills + 1] = {
-      row = row,
+      row_name = row_name,
       id = property_number.read_integer(row.ID, row_name .. ".ID"),
       -- eSkillDamageCalcType 0 is a skill that deals no damage.
       deals_damage = property_number.read_integer(row.damageCalcType, row_name .. ".damageCalcType") ~= 0,
@@ -58,6 +58,18 @@ function skill_tables.list(skill_table, skill_effect_table, skipped_status_effec
     }
   end)
   return skills
+end
+
+---Finds a skill's row; a skill comes from the table, so a missing row is an error.
+---@param skill_table GameDataTable<FSKILL_DATA>
+---@param skill Skill
+---@return FSKILL_DATA
+function skill_tables.find_row(skill_table, skill)
+  local row = skill_table:FindRow(skill.row_name)
+  if not row then
+    error(("skill %d's row %s is missing from the skill table"):format(skill.id, skill.row_name))
+  end
+  return row
 end
 
 ---Lists every skill with what the mod reads about it, from the game's loaded tables.

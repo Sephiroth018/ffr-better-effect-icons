@@ -99,7 +99,7 @@ local function check_skill_icons_applied(objects)
   local failures = {}
   for _, skill in ipairs(skills) do
     local icon_tag = skill_icon_tag.select_status_effect_icon_tag(
-      skill.row.SkillIcon.TagName:ToString(),
+      skill_tables.find_row(skill_table, skill).SkillIcon.TagName:ToString(),
       skill.status_effects,
       icon_tag_by_status_effect
     )
