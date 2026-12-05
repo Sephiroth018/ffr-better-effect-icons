@@ -34,7 +34,8 @@ local NOT_LOADED = "a game object it reads isn't loaded"
 ---@field skill_icon_table GameDataTable<FGameplayTagBrush>?
 ---@field status_effect_icon_table GameDataTable<FGameplayTagBrush>?
 ---@field data_asset UCPP_DA_UI_StatusCondition?
----@field status_effect_enum UEnum?
+---@field undefined_status_effects table<integer, true>? Read from `eUnitStatusCondition`; they include the status
+---effects the mod assigns.
 
 ---@class SelfCheck
 ---@field name string
@@ -86,13 +87,12 @@ end
 ---@return string[]
 local function check_skill_icons_applied(objects)
   local skill_table, skill_effect_table = objects.skill_table, objects.skill_effect_table
-  local data_asset, status_effect_enum = objects.data_asset, objects.status_effect_enum
-  if not (skill_table and skill_effect_table and data_asset and status_effect_enum) then
+  local data_asset, undefined = objects.data_asset, objects.undefined_status_effects
+  if not (skill_table and skill_effect_table and data_asset and undefined) then
     return { NOT_LOADED }
   end
-  -- The mod leaves the status effects it assigns out of a skill's status effects; they are among the undefined ones.
-  local skills =
-    skill_tables.list(skill_table, skill_effect_table, undefined_status_effects.collect(status_effect_enum))
+  -- The mod leaves the status effects it assigns out of a skill's status effects.
+  local skills = skill_tables.list(skill_table, skill_effect_table, undefined)
   local icon_tag_by_status_effect = skill_icon_tag.map_icon_tag_by_status_effect(skills, function(status_effect)
     return read_icon_tag(data_asset, status_effect)
   end)
@@ -233,38 +233,39 @@ end
 ---@return string[]
 local function check_added_status_bar_icons(objects)
   local skill_effect_table, data_asset = objects.skill_effect_table, objects.data_asset
-  local status_effect_icon_table, status_effect_enum = objects.status_effect_icon_table, objects.status_effect_enum
-  if not (skill_effect_table and data_asset and status_effect_icon_table and status_effect_enum) then
+  local status_effect_icon_table, undefined = objects.status_effect_icon_table, objects.undefined_status_effects
+  if not (skill_effect_table and data_asset and status_effect_icon_table and undefined) then
     return { NOT_LOADED }
   end
   local failures = {}
-  local status_effects_by_icon =
-    collect_status_effects_by_icon(skill_effect_table, undefined_status_effects.collect(status_effect_enum), failures)
+  local status_effects_by_icon = collect_status_effects_by_icon(skill_effect_table, undefined, failures)
   ---@type table<integer, StatusBarIcon?>
   local icon_by_status_effect = {}
   for _, icon in ipairs(status_bar_icons.ICONS) do
     local status_effects = status_effects_by_icon[icon]
     if not status_effects then
       failures[#failures + 1] = "no skill effect gets " .. icon.icon_tag
-    else
-      if next(status_effects) == nil then
-        failures[#failures + 1] = icon.icon_tag .. " has no status effect of its own"
+      goto next_icon
+    end
+    if next(status_effects) == nil then
+      failures[#failures + 1] = icon.icon_tag .. " has no status effect of its own"
+    end
+    for status_effect in pairs(status_effects) do
+      local icon_tag = read_icon_tag(data_asset, status_effect)
+      if icon_tag ~= icon.icon_tag then
+        failures[#failures + 1] = ("status effect %d shows %s, not %s"):format(status_effect, icon_tag, icon.icon_tag)
       end
-      for status_effect in pairs(status_effects) do
-        local icon_tag = read_icon_tag(data_asset, status_effect)
-        if icon_tag ~= icon.icon_tag then
-          failures[#failures + 1] = ("status effect %d shows %s, not %s"):format(status_effect, icon_tag, icon.icon_tag)
-        end
-        local other_icon = icon_by_status_effect[status_effect]
-        if other_icon then
-          failures[#failures + 1] = ("%s and %s share status effect %d"):format(
-            other_icon.icon_tag,
-            icon.icon_tag,
-            status_effect
-          )
-        end
-        icon_by_status_effect[status_effect] = icon
+      local other_icon = icon_by_status_effect[status_effect]
+      if other_icon then
+        failures[#failures + 1] = ("%s and %s share status effect %d"):format(
+          other_icon.icon_tag,
+          icon.icon_tag,
+          status_effect
+        )
       end
+      icon_by_status_effect[status_effect] = icon
+    end
+    do
       local copy_name = copied_row_name.build(icon.icon_tag)
       local copy = status_effect_icon_table:FindRow(copy_name)
       if not copy then
@@ -273,6 +274,7 @@ local function check_added_status_bar_icons(objects)
         failures[#failures + 1] = copy_name .. " isn't resized"
       end
     end
+    ::next_icon::
   end
   return failures
 end
@@ -301,6 +303,7 @@ end
 
 ---Runs every check and logs its result; it calls the game's functions, so it runs on the game thread.
 function self_check.run()
+  local status_effect_enum = game_objects.find_status_effect_enum()
   ---@type SelfCheckObjects
   local objects = {
     skill_table = game_objects.find_skill_table(),
@@ -308,7 +311,7 @@ function self_check.run()
     skill_icon_table = game_objects.find_skill_icon_table(),
     status_effect_icon_table = game_objects.find_status_effect_icon_table(),
     data_asset = game_objects.find_status_effect_data_asset(),
-    status_effect_enum = game_objects.find_status_effect_enum(),
+    undefined_status_effects = status_effect_enum and undefined_status_effects.collect(status_effect_enum),
   }
   local passed_count = 0
   for _, check in ipairs(CHECKS) do
