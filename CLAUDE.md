@@ -49,6 +49,8 @@ installs busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks'
   every unit's layout (`resist_probe` of the development tools).
 - **Self-check the mod's changes:** Ctrl+F6 after a map load logs PASS or FAIL for each check of the data the mod
   writes (`self_check` of the development tools).
+- **Census of skill effect targets:** Ctrl+F7 after a map load logs who the skills' status effects target
+  (`skill_effect_census` of the development tools).
 
 ## Game and runtime constraints
 
