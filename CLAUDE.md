@@ -83,6 +83,12 @@ Confirmed in the running game.
   `GetStatusConditionProperty`; a status effect without an icon reads `None`.
 - A skill's status effects are its own `statusCondition`, then those of the `DT_SkillEffectData` rows its
   `effectBundleList` names by `effectId` (-1 is an unused slot, status effect 0 is none).
+- A bundle entry names its effect's target with `TargetType` (`eSkillTargetType`): almost all status effect entries go
+  to the skill's target (`SkillTarget`), the rest to the caster (`Self`) or a group (`Group`).
+- An entry's `targetRelation` (`eRelation`) reads `Friendlies` on the entries that debuff the skill's target too; only
+  `Group` entries use both values. Assumed from the rows: the relation qualifies a `Group` only.
+- Some skills apply status effects both to the caster or its group and to the skill's target, Whiteout (300300) among
+  them; the caster's are mostly buffs, but can be debuffs (Slow, Confusion). No skill with a `statusCondition` of its own has entries with a status effect.
 
 ## Status bar
 
