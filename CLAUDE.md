@@ -106,8 +106,8 @@ busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks' tree mus
   `SOURCE.md` next to it names the commit and how to update it. What it lacks or gets wrong is declared in
   `types/ue4ss_additions.lua`: `RegisterLoadMapPostHook`, and `FName:ToString` and `FText:ToString`, which `Types.lua`
   loses to the global functions `FName` and `FText`.
-- **The game's types are hand-written in `types/game.lua`**, only the members the mod and the development tools use, each named after the
-  game's type. `GameDataTable<T>` types a DataTable's rows, which UE4SS types as an undeclared `UScriptStruct`. The
+- **The game's types are hand-written in `types/game.lua`**, only the members the mod and the development tools use,
+  each named after the game's type. `GameDataTable<T>` types a DataTable's rows, which UE4SS types as an undeclared `UScriptStruct`. The
   known casts: `StaticFindObject`'s `UObject` to the table, data asset, enum (`UEnum`), class (`UClass`) or default
   object the path names, `FindAllOf`'s `UObject` to the class it names, a `TArray` element's or `TMap` value's `get()`
   to its struct or object (a canvas's `Slots` element to `UCanvasPanelSlot`), a hook's context to the
@@ -247,8 +247,8 @@ CI runs the Definition of done's steps 2, 4 and 5 (`stylua --check`, `busted --c
 that doesn't call UE4SS's API is tested with busted. Modules that call UE4SS's API can't run outside the game: `.luacov`
 excludes them by name (`main.lua`, `game_objects.lua`, `resist_prediction_widgets.lua`, `skill_icon_tables.lua`,
 `skill_tables.lua` and `status_bar_tables.lua`), and the coverage threshold in `ci.yml` covers the rest. The development
-tools lie outside `.luacov`'s `include`. Step 3 and everything the player sees are checks in the game by the user, on the
-junction (see "Commands"), listed in the PR's description; Claude then reads `UE4SS.log` for errors from the mod.
+tools lie outside `.luacov`'s `include`. Step 3 and everything the player sees are checks in the game by the user, on
+the junction (see "Commands"), listed in the PR's description; Claude then reads `UE4SS.log` for errors from the mod.
 
 A PR that touches only `CLAUDE.md`, the README, dotfiles and dot folders has no checklist: the game loads none of them.
 
