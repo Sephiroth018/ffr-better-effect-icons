@@ -34,8 +34,8 @@ doesn't apply.
 ## Commands
 
 `ci.yml` pins the tool versions; `.emmyrc.json`'s `$schema` URL follows its EmmyLua version. StyLua and `emmylua_check`
-come from their GitHub releases, on `PATH`. Lua 5.4 and LuaRocks come from lua.org and luarocks.org, and LuaRocks installs
-busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks' tree must be on `PATH` too.
+come from their GitHub releases, on `PATH`. Lua 5.4 and LuaRocks come from lua.org and luarocks.org, and LuaRocks
+installs busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks' tree must be on `PATH` too.
 
 - **Format:** `stylua .`; CI runs `stylua --check .`.
 - **Static checks:** `emmylua_check --warnings-as-errors .`
