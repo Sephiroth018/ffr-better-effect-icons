@@ -3,10 +3,12 @@ local skill_status_effects = {}
 ---The status effect (`eUnitStatusCondition`) that means none.
 skill_status_effects.NO_STATUS_EFFECT = 0
 
--- `eSkillTargetType` `Self` and `Group`, and `eRelation` `Friendlies`.
+---`eRelation`'s value for the caster's side.
+skill_status_effects.RELATION_FRIENDLIES = 1
+
+-- `eSkillTargetType` `Self` and `Group`.
 local TARGET_TYPE_SELF = 0
 local TARGET_TYPE_GROUP = 2
-local RELATION_FRIENDLIES = 1
 
 ---An entry of a skill's `effectBundleList`.
 ---@class SkillEffectBundleEntry
@@ -23,7 +25,7 @@ local RELATION_FRIENDLIES = 1
 ---@return boolean
 local function is_on_caster_side(entry)
   return entry.target_type == TARGET_TYPE_SELF
-    or (entry.target_type == TARGET_TYPE_GROUP and entry.target_relation == RELATION_FRIENDLIES)
+    or (entry.target_type == TARGET_TYPE_GROUP and entry.target_relation == skill_status_effects.RELATION_FRIENDLIES)
 end
 
 ---Lists a skill's status effects by who gets them: its own, then its effects'.

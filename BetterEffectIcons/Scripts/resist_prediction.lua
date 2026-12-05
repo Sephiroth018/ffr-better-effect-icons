@@ -1,3 +1,5 @@
+local skill_status_effects = require("skill_status_effects")
+
 local resist_prediction = {}
 
 -- eResistance's values for "Resisted", "Immune" and Reflect.
@@ -9,8 +11,6 @@ resist_prediction.REFLECT = REFLECT
 local MAGIC = 4
 -- A resistance to a status effect is a percentage.
 local IMMUNE_RESISTANCE = 100
--- eRelation's value for a party member.
-local FRIENDLIES = 1
 
 ---Tells whether Reflect bounces a skill: magic that doesn't penetrate Reflect.
 ---@param skill_attribute_type integer `eSkillAttributeType`.
@@ -61,7 +61,8 @@ end
 ---@param is_skill_reflectable boolean Whether Reflect bounces the focused skill; false while none is focused.
 ---@return boolean
 function resist_prediction.shows_party_member_reflect(relation, has_reflect, is_skill_reflectable)
-  return relation == FRIENDLIES and has_reflect and is_skill_reflectable
+  -- A party member is on the caster's side.
+  return relation == skill_status_effects.RELATION_FRIENDLIES and has_reflect and is_skill_reflectable
 end
 
 return resist_prediction
