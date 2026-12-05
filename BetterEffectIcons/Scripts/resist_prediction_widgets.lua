@@ -179,7 +179,7 @@ local function update_party_member(layout)
   end
   -- Layouts of an earlier battle linger without a unit until they are collected.
   local unit = layout.CPP_VM_BtlUnitParam
-  if not (unit and unit:IsValid() and unit.BtlUnitParam:IsValid()) then
+  if not (unit and unit:IsValid() and unit.BtlUnitParam:IsValid() and layout.Canvas_Layout:IsValid()) then
     return
   end
   local battle = layout.CPP_VM_Battle
