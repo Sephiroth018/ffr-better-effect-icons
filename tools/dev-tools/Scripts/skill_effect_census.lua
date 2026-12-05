@@ -90,6 +90,9 @@ local function log_target_counts(census_skills)
   local count_by_target_key = {}
   for _, census_skill in ipairs(census_skills) do
     for _, entry in ipairs(census_skill.entries) do
+      if entry.target_relation >= TARGET_KEY_FACTOR then
+        error(("effect %d has relation %d, beyond eRelation"):format(entry.effect_id, entry.target_relation))
+      end
       local target_key = entry.target_type * TARGET_KEY_FACTOR + entry.target_relation
       count_by_target_key[target_key] = (count_by_target_key[target_key] or 0) + 1
     end
