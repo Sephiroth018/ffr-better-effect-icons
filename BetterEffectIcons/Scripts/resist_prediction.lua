@@ -61,7 +61,6 @@ end
 ---@param is_skill_reflectable boolean Whether Reflect bounces the focused skill; false while none is focused.
 ---@return boolean
 function resist_prediction.shows_party_member_reflect(relation, has_reflect, is_skill_reflectable)
-  -- A party member is on the caster's side.
   return relation == skill_status_effects.RELATION_FRIENDLIES and has_reflect and is_skill_reflectable
 end
 

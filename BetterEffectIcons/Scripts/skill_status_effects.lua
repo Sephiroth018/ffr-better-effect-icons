@@ -3,7 +3,7 @@ local skill_status_effects = {}
 ---The status effect (`eUnitStatusCondition`) that means none.
 skill_status_effects.NO_STATUS_EFFECT = 0
 
----`eRelation`'s value for the caster's side.
+---`eRelation`'s `Friendlies`.
 skill_status_effects.RELATION_FRIENDLIES = 1
 
 -- `eSkillTargetType` `Self` and `Group`.

@@ -21,6 +21,7 @@ local GROUP = 2
 local SKILL_TARGET = 6
 local FRIENDLIES = 1
 local ENEMIES = 2
+local ALL = 3
 
 ---@type table<integer, integer>
 local STATUS_EFFECT_BY_EFFECT_ID = {
@@ -71,6 +72,12 @@ describe("list_status_effects", function()
       name = "Group with Enemies",
       target_type = GROUP,
       target_relation = ENEMIES,
+      expected = { on_skill_target = { SLOW }, on_caster_side = {} },
+    },
+    {
+      name = "Group with All",
+      target_type = GROUP,
+      target_relation = ALL,
       expected = { on_skill_target = { SLOW }, on_caster_side = {} },
     },
     {
