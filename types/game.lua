@@ -1,6 +1,6 @@
 ---@meta
 
--- The game's types the mod and its probe read and write, with only the members they use. Each class is named after the
+-- The game's types the mod and its development tools read and write, with only the members they use. Each class is named after the
 -- game's type.
 
 ---The members of `UDataTable` the mod uses, for a table whose rows are `T`; UE4SS's definitions type every row as
