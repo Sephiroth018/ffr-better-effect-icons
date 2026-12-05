@@ -218,10 +218,10 @@ local function collect_status_effects_by_icon(skill_effect_table, undefined, fai
     end
     local status_effect = property_number.read_integer(row.statusCondition, row_name .. ".statusCondition")
     status_effects_by_icon[icon] = status_effects_by_icon[icon] or {}
-    if undefined[status_effect] then
-      status_effects_by_icon[icon][status_effect] = true
-    elseif status_effect == skill_status_effects.NO_STATUS_EFFECT then
+    if status_effect == skill_status_effects.NO_STATUS_EFFECT then
       failures[#failures + 1] = ("skill effect %d has no status effect for %s"):format(effect_id, icon.icon_tag)
+    elseif undefined[status_effect] then
+      status_effects_by_icon[icon][status_effect] = true
     else
       dev_log.write(("skill effect %d keeps the game's status effect %d"):format(effect_id, status_effect))
     end
