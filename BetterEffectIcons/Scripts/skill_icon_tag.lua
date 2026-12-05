@@ -60,7 +60,7 @@ function skill_icon_tag.select_status_effect_icon_tag(current_tag, status_effect
   if not GENERIC_ICON_TAGS[current_tag] then
     return nil
   end
-  -- A skill that only buffs its caster has its status effects on the caster's side alone.
+  -- Without the caster's side, a skill that only buffs its caster would lose its icon.
   return find_first_icon_tag(status_effects.on_skill_target, icon_tag_by_status_effect)
     or find_first_icon_tag(status_effects.on_caster_side, icon_tag_by_status_effect)
 end
