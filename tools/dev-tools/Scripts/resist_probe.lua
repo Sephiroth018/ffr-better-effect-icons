@@ -1,19 +1,12 @@
--- A development probe: on Ctrl+F5 in battle, logs how each enemy resists the focused skill's status effects, the
--- focused skill's reflect-related fields, and each unit's layout and whether it has Reflect.
+-- A development probe: logs how each enemy resists the focused skill's status effects, the focused skill's
+-- reflect-related fields, and each unit's layout and whether it has Reflect.
 
--- The source of this file is its path, as UE4SS loaded it from the probe's folder in Mods.
-local script_info = debug.getinfo(1, "S")
-local mods_folder = script_info and script_info.source:match("^@(.*[/\\])[^/\\]+[/\\]Scripts[/\\]main%.lua$")
-if not mods_folder then
-  error("the probe isn't loaded from <Mods>/<probe>/Scripts/main.lua")
-end
--- UE4SS puts only the probe's own Scripts folder on the module path; the mod lies next to the probe in Mods.
-local mod_scripts_folder = mods_folder .. "BetterEffectIcons/Scripts/"
-package.path = mod_scripts_folder .. "?.lua;" .. package.path
-
+local dev_log = require("dev_log")
 local game_objects = require("game_objects")
 local property_number = require("property_number")
 local skill_tables = require("skill_tables")
+
+local resist_probe = {}
 
 -- The focused skill's id while no skill is focused.
 local NO_SKILL_ID = -1
@@ -21,11 +14,6 @@ local NO_SKILL_ID = -1
 local MAX_STATUS_EFFECT = 255
 -- eUnitStatusCondition's Reflect.
 local REFLECT_STATUS_EFFECT = 32
-
----@param message string
-local function write_log(message)
-  print("[BetterEffectIconsResistProbe] " .. message .. "\n")
-end
 
 ---Collects the status effects the enum doesn't define. They include those the mod assigns to its status bar icons,
 ---which it leaves out of a skill's status effects, but which the probe can't read from the mod's Lua state.
@@ -176,18 +164,20 @@ end
 local function log_focused_skill(layouts, skill_by_id)
   local battle = find_battle(layouts)
   if not battle then
-    write_log("no unit layout with a battle view model")
+    dev_log.write("no unit layout with a battle view model")
     return
   end
-  write_log(
+  dev_log.write(
     describe_focused_skill(property_number.read_integer(battle.FocusSkillId, "VM_Battle.FocusSkillId"), skill_by_id)
   )
 end
 
-local function log_battle()
+---Logs the battle's enemies, focused skill and unit layouts; it calls the game's functions, so it runs on the game
+---thread.
+function resist_probe.log_battle()
   local widgets = FindAllOf("WBP_BtlSkillResistPredict_C")
   if not widgets then
-    write_log("no prediction widgets: not in battle")
+    dev_log.write("no prediction widgets: not in battle")
     return
   end
   local skill_table = game_objects.find_skill_table()
@@ -205,22 +195,18 @@ local function log_battle()
   end
   for _, widget in ipairs(widgets) do
     -- FindAllOf returns instances of the class it names.
-    write_log(describe_prediction(widget --[[@as UWBP_BtlSkillResistPredict_C]], skill_by_id))
+    dev_log.write(describe_prediction(widget --[[@as UWBP_BtlSkillResistPredict_C]], skill_by_id))
   end
   -- FindAllOf returns instances of the class it names.
   local layouts = FindAllOf("WBP_Btl_UnitUILayout_C") --[[@as UWBP_Btl_UnitUILayout_C[]?]]
   if not layouts then
-    write_log("no unit layouts")
+    dev_log.write("no unit layouts")
     return
   end
   log_focused_skill(layouts, skill_by_id)
   for _, layout in ipairs(layouts) do
-    write_log(describe_unit_layout(layout))
+    dev_log.write(describe_unit_layout(layout))
   end
 end
 
-write_log("reads the mod's modules from " .. mod_scripts_folder)
-RegisterKeyBind(Key.F5, { ModifierKey.CONTROL }, function()
-  -- Key binds run outside the game thread, and the probe calls the game's functions.
-  ExecuteInGameThread(log_battle)
-end)
+return resist_probe

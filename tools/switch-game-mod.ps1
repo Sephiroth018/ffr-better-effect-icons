@@ -4,8 +4,8 @@ Swaps the installed copy of the mod and a junction to this checkout in the game'
 
 .DESCRIPTION
 "checkout" sets an installed Mods\BetterEffectIcons folder aside as ue4ss\BetterEffectIcons.installed, where UE4SS
-doesn't load it, and links this checkout in its place, together with the development probe in tools\resist-probe as
-Mods\BetterEffectIconsResistProbe. "installed" removes both junctions and moves the set-aside folder back. A swap takes
+doesn't load it, and links this checkout in its place, together with the development tools in tools\dev-tools as
+Mods\BetterEffectIconsDevTools. "installed" removes both junctions and moves the set-aside folder back. A swap takes
 effect at the game's next start.
 
 .PARAMETER GameFolder
@@ -23,8 +23,8 @@ $ErrorActionPreference = "Stop"
 Set-StrictMode -Version Latest
 
 $modName = "BetterEffectIcons"
-# The probe finds the mod's modules in the mod's folder next to its own in Mods.
-$probeName = "BetterEffectIconsResistProbe"
+# The development tools find the mod's modules in the mod's folder next to their own in Mods.
+$devToolsName = "BetterEffectIconsDevTools"
 
 function Remove-Junction([IO.FileSystemInfo] $Junction) {
   # Delete() on the junction's own item removes the link only, never its target's contents.
@@ -48,10 +48,10 @@ if (-not (Test-Path -LiteralPath $modsFolder -PathType Container)) {
 $modPath = Join-Path $modsFolder $modName
 $setAsidePath = Join-Path $ue4ssFolder "$modName.installed"
 $checkoutModFolder = Join-Path (Split-Path $PSScriptRoot -Parent) $modName
-$probePath = Join-Path $modsFolder $probeName
-$checkoutProbeFolder = Join-Path $PSScriptRoot "resist-probe"
+$devToolsPath = Join-Path $modsFolder $devToolsName
+$checkoutDevToolsFolder = Join-Path $PSScriptRoot "dev-tools"
 if ($Mode -eq "checkout") {
-  foreach ($folder in $checkoutModFolder, $checkoutProbeFolder) {
+  foreach ($folder in $checkoutModFolder, $checkoutDevToolsFolder) {
     if (-not (Test-Path -LiteralPath $folder -PathType Container)) {
       throw "No folder at '$folder' to link."
     }
@@ -62,20 +62,20 @@ $modItem = Get-Item -LiteralPath $modPath -Force -ErrorAction Ignore
 $hasJunction = $modItem -and (Test-Junction $modItem)
 $hasInstalledFolder = $modItem -and -not $hasJunction
 $hasSetAside = Test-Path -LiteralPath $setAsidePath
-$probeItem = Get-Item -LiteralPath $probePath -Force -ErrorAction Ignore
+$devToolsItem = Get-Item -LiteralPath $devToolsPath -Force -ErrorAction Ignore
 
 if ($hasInstalledFolder -and $hasSetAside) {
   throw "Both '$modPath' and '$setAsidePath' are real folders; move one of them away by hand."
 }
-if ($probeItem -and -not (Test-Junction $probeItem)) {
-  throw "'$probePath' is a real folder, but the probe is only ever linked; move it away by hand."
+if ($devToolsItem -and -not (Test-Junction $devToolsItem)) {
+  throw "'$devToolsPath' is a real folder, but the development tools are only ever linked; move it away by hand."
 }
 
 if ($hasJunction) {
   Remove-Junction $modItem
 }
-if ($probeItem) {
-  Remove-Junction $probeItem
+if ($devToolsItem) {
+  Remove-Junction $devToolsItem
 }
 
 if ($Mode -eq "checkout") {
@@ -85,8 +85,8 @@ if ($Mode -eq "checkout") {
   }
   New-Item -ItemType Junction -Path $modPath -Target $checkoutModFolder | Out-Null
   Write-Host "Linked $modPath -> $checkoutModFolder"
-  New-Item -ItemType Junction -Path $probePath -Target $checkoutProbeFolder | Out-Null
-  Write-Host "Linked $probePath -> $checkoutProbeFolder"
+  New-Item -ItemType Junction -Path $devToolsPath -Target $checkoutDevToolsFolder | Out-Null
+  Write-Host "Linked $devToolsPath -> $checkoutDevToolsFolder"
 } elseif ($hasSetAside) {
   Move-Item -LiteralPath $setAsidePath -Destination $modPath
   Write-Host "Moved the installed copy back to $modPath"
