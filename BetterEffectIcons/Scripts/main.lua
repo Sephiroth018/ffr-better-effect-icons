@@ -1,7 +1,7 @@
-local resist_prediction_widgets = require("resist_prediction_widgets")
-local skill_icon_tables = require("skill_icon_tables")
-local skill_tables = require("skill_tables")
-local status_bar_tables = require("status_bar_tables")
+local resist_prediction_widgets = require("game.resist_prediction_widgets")
+local skill_icon_tables = require("game.skill_icon_tables")
+local skill_tables = require("game.skill_tables")
+local status_bar_tables = require("game.status_bar_tables")
 
 local function apply_changes()
   -- The status bar first: it assigns the status effects the skill icons and the resist indication skip.
