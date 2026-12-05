@@ -12,6 +12,10 @@ local ABILITY = 3
 local MAGIC = 4
 local ITEM = 6
 
+-- eRelation's values.
+local FRIENDLIES = 1
+local ENEMIES = 2
+
 describe("is_reflectable", function()
   for _, case in ipairs({
     { name = "magic", skill_attribute_type = MAGIC, is_reflect_penetration = false, expected = true },
@@ -147,6 +151,37 @@ describe("select_resistance", function()
       )
 
       assert.are.equal(REFLECT, resistance)
+    end)
+  end
+end)
+
+describe("shows_party_member_reflect", function()
+  it("returns true for a party member with Reflect while a reflectable skill is focused", function()
+    local shows_reflect = resist_prediction.shows_party_member_reflect(FRIENDLIES, true, true)
+
+    assert.is_true(shows_reflect)
+  end)
+
+  for _, case in ipairs({
+    { name = "an enemy", relation = ENEMIES, has_reflect = true, is_skill_reflectable = true },
+    {
+      name = "a party member without Reflect",
+      relation = FRIENDLIES,
+      has_reflect = false,
+      is_skill_reflectable = true,
+    },
+    {
+      name = "a skill that isn't reflectable",
+      relation = FRIENDLIES,
+      has_reflect = true,
+      is_skill_reflectable = false,
+    },
+  }) do
+    it("returns false for " .. case.name, function()
+      local shows_reflect =
+        resist_prediction.shows_party_member_reflect(case.relation, case.has_reflect, case.is_skill_reflectable)
+
+      assert.is_false(shows_reflect)
     end)
   end
 end)

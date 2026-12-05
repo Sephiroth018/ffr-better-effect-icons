@@ -25,7 +25,8 @@ of them shows "Immune", and one that resists at least one of them shows "Resiste
 elements. The game shows these only for elements. Enemies that aren't analysed show nothing, as for elements.
 
 While a spell that Reflect bounces is focused, every enemy with Reflect shows the game's REFLECT logo in place of
-"Weak", "Resisted" and the like, analysed or not. Abilities, items and spells that go through Reflect show none.
+"Weak", "Resisted" and the like, analysed or not. Abilities, items and spells that go through Reflect show none. Every
+party member with Reflect shows the REFLECT logo too, where the game shows a broken unit's BREAK logo.
 
 The mod changes the game's tables in memory while the game runs, at its start and after every map load, and draws the
 indications in battle. It changes no game file and saves nothing: without the mod, the game shows its own icons again at the next start.
