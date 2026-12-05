@@ -47,10 +47,8 @@ busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks' tree mus
   writes what the mod and the development tools print to `ue4ss\UE4SS.log`.
 - **Probe a battle:** Ctrl+F5 in battle logs the focused skill, each enemy's resistances to its status effects and
   every unit's layout (`resist_probe` of the development tools).
-- **Self-check the mod's changes:** Ctrl+F6 after a map load logs `PASS <check>` or
-  `FAIL <check>: <count> — <up to 5 examples>` for each check of the data the mod writes, then
-  `self-check: N passed, M failed` (`self_check` of the development tools). It finds the status effects the mod assigns
-  among the ones `eUnitStatusCondition` doesn't define, since it can't read the mod's Lua state.
+- **Self-check the mod's changes:** Ctrl+F6 after a map load logs PASS or FAIL for each check of the data the mod
+  writes (`self_check` of the development tools).
 
 ## Game and runtime constraints
 
@@ -154,10 +152,9 @@ coverage threshold in `ci.yml` covers the modules `.luacov` doesn't exclude; the
 tools run only in the game. Step 3 and everything the player sees are checks in the game by the user, on the junction
 (see "Commands"), listed in the PR's description; Claude then reads `UE4SS.log` for errors from the mod.
 
-The checklist of a PR that touches the mod asks the user for Ctrl+F6 after a map load (see "Commands"), and Claude reads
-the result from `UE4SS.log`. It replaces the checks of the data the mod writes: that the skill icons and the status bar
-icons are as before, and that they are still right after a map change. What the self-check can't see stays a check by
-the user: how an icon looks and its size on screen, turn counts, and the resist indication in battle.
+The checklist of a PR that touches the mod asks for Ctrl+F6 after a map load (see "Commands"); Claude reads the result
+from `UE4SS.log`. It replaces the checks that the skill and status bar icons are as before, also after a map change. How
+an icon looks on screen, turn counts and the resist indication stay checks by the user.
 
 A PR that touches only `CLAUDE.md`, the README, dotfiles and dot folders has no checklist: the game loads none of them.
 
