@@ -107,11 +107,11 @@ busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks' tree mus
   `types/ue4ss_additions.lua`: `RegisterLoadMapPostHook`, and `FName:ToString` and `FText:ToString`, which `Types.lua`
   loses to the global functions `FName` and `FText`.
 - **The game's types are hand-written in `types/game.lua`**, only the members the mod and the development tools use,
-  each named after the game's type. `GameDataTable<T>` types a DataTable's rows, which UE4SS types as an undeclared `UScriptStruct`. The
-  known casts: `StaticFindObject`'s `UObject` to the table, data asset, enum (`UEnum`), class (`UClass`) or default
-  object the path names, `FindAllOf`'s `UObject` to the class it names, a `TArray` element's or `TMap` value's `get()`
-  to its struct or object (a canvas's `Slots` element to `UCanvasPanelSlot`), a hook's context to the
-  `RemoteUnrealParam` UE4SS passes, the prediction appearance's outer's outer to the prediction widget, a canvas
+  each named after the game's type. `GameDataTable<T>` types a DataTable's rows, which UE4SS types as an undeclared
+  `UScriptStruct`. The known casts: `StaticFindObject`'s `UObject` to the table, data asset, enum (`UEnum`), class
+  (`UClass`) or default object the path names, `FindAllOf`'s `UObject` to the class it names, a `TArray` element's or
+  `TMap` value's `get()` to its struct or object (a canvas's `Slots` element to `UCanvasPanelSlot`), a hook's context
+  to the `RemoteUnrealParam` UE4SS passes, the prediction appearance's outer's outer to the prediction widget, a canvas
   child to the class its name was checked against, and the widget library's `Create` to the class it's given.
 - **Game files are never copied into this repository**, and neither are other mods' files.
 
