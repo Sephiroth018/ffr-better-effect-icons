@@ -42,10 +42,14 @@ function GameDataTable:ForEachRow(Callback) end
 
 ---@class FSKILL_EFFECT_BUNDLE
 ---@field effectId integer -1 for an unused slot.
+---@field TargetType integer `eSkillTargetType`: `Self` 0, `Single` 1, `Group` 2, `Spread` 3, `All` 4, `Random` 5,
+---`SkillTarget` 6, `SingleAndGroup` 7.
+---@field targetRelation integer `eRelation`: `None` 0, `Friendlies` 1, `Enemies` 2, `All` 3.
 
----The row struct of `DT_SkillData`; `ID` and `SkillIcon` are inherited from `FSKILL_BASE_DATA`.
+---The row struct of `DT_SkillData`; `ID`, `Name` and `SkillIcon` are inherited from `FSKILL_BASE_DATA`.
 ---@class FSKILL_DATA
 ---@field ID integer
+---@field Name FText
 ---@field SkillIcon FGameplayTag
 ---@field damageCalcType integer `eSkillDamageCalcType`.
 ---@field statusCondition integer `eUnitStatusCondition`.
@@ -53,6 +57,7 @@ function GameDataTable:ForEachRow(Callback) end
 ---@field skillAttrType integer `eSkillAttributeType`.
 ---@field isReflectPenetration boolean
 ---@field TargetType integer `eSkillTargetType`.
+---@field defaultTargetRelation integer `eRelation`.
 
 ---The row struct of `DT_SkillEffectData`.
 ---@class FSKILL_EFFECT_DATA
