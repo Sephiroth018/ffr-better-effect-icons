@@ -4,8 +4,8 @@ Swaps the installed copy of the mod and a junction to this checkout in the game'
 
 .DESCRIPTION
 "checkout" sets an installed Mods\BetterEffectIcons folder aside as ue4ss\BetterEffectIcons.installed, where UE4SS
-doesn't load it, and links this checkout in its place, together with the development probe in tools\resist-probe as
-Mods\BetterEffectIconsResistProbe. "installed" removes both junctions and moves the set-aside folder back. A swap takes
+doesn't load it, and links this checkout in its place, together with the development probe in tools\dev-tools as
+Mods\BetterEffectIconsDevTools. "installed" removes both junctions and moves the set-aside folder back. A swap takes
 effect at the game's next start.
 
 .PARAMETER GameFolder
@@ -24,7 +24,7 @@ Set-StrictMode -Version Latest
 
 $modName = "BetterEffectIcons"
 # The probe finds the mod's modules in the mod's folder next to its own in Mods.
-$probeName = "BetterEffectIconsResistProbe"
+$probeName = "BetterEffectIconsDevTools"
 
 function Remove-Junction([IO.FileSystemInfo] $Junction) {
   # Delete() on the junction's own item removes the link only, never its target's contents.
@@ -49,7 +49,7 @@ $modPath = Join-Path $modsFolder $modName
 $setAsidePath = Join-Path $ue4ssFolder "$modName.installed"
 $checkoutModFolder = Join-Path (Split-Path $PSScriptRoot -Parent) $modName
 $probePath = Join-Path $modsFolder $probeName
-$checkoutProbeFolder = Join-Path $PSScriptRoot "resist-probe"
+$checkoutProbeFolder = Join-Path $PSScriptRoot "dev-tools"
 if ($Mode -eq "checkout") {
   foreach ($folder in $checkoutModFolder, $checkoutProbeFolder) {
     if (-not (Test-Path -LiteralPath $folder -PathType Container)) {
