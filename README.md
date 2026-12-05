@@ -22,7 +22,7 @@ skill only shows no icon.
 
 In battle, while an ability that applies status effects and deals no damage is focused, an enemy that is immune to all
 of them shows "Immune", and one that resists at least one of them shows "Resisted", with the looks the game uses for
-elements, where it shows them only for elements. Enemies that aren't analysed show nothing, as for elements.
+elements, the only resistances it shows itself. Enemies that aren't analysed show nothing, as for elements.
 
 While a spell that Reflect bounces is focused, every enemy with Reflect shows the game's REFLECT logo in place of
 "Weak", "Resisted" and the like, analysed or not. Abilities, items and spells that go through Reflect show none. Every
