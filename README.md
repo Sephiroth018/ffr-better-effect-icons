@@ -5,7 +5,8 @@ icon for every ability that gives a buff or a debuff. This mod shows the icon of
 instead, the same icon the game shows on a unit that has the effect: in the skill lists and in the battle command list.
 
 - Only abilities with the generic buff or debuff icon change; attacks, element spells and heals keep their icon.
-- An ability with several status effects shows the first one that has an icon.
+- An ability with several status effects shows the first one that has an icon, preferring those its target gets over
+  those its user or the user's party gets.
 - Enemy abilities change too, since the game keeps them in the same table. Passive abilities don't change.
 
 It also shows a status icon on a defending unit, the Defend command's shield with its remaining turns, among the other
@@ -21,8 +22,8 @@ several elements be active together and applies all of them; each shows its icon
 skill only shows no icon.
 
 In battle, while an ability that applies status effects and deals no damage is focused, an enemy that is immune to all
-of them shows "Immune", and one that resists at least one of them shows "Resisted", with the looks the game uses for
-elements, the only resistances it shows itself. Enemies that aren't analysed show nothing, as for elements.
+of those it would get shows "Immune", and one that resists at least one of them shows "Resisted", with the looks the
+game uses for elements, the only resistances it shows itself. Enemies that aren't analysed show nothing, as for elements.
 
 While a spell that Reflect bounces is focused, every enemy with Reflect shows the game's REFLECT logo in place of
 "Weak", "Resisted" and the like, analysed or not. Abilities, items and spells that go through Reflect show none. Every

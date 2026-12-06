@@ -6,13 +6,13 @@ local skill_status_effects = require("skill_status_effects")
 local skill_tables = {}
 
 ---A skill: its row's name in the skill table, its id, whether it deals damage, whether Reflect bounces it and the
----status effects it applies, in selection order. Plain values only, so it holds no row handle past an apply.
+---status effects it applies by who gets them. Plain values only, so it holds no row handle past an apply.
 ---@class Skill
 ---@field row_name string
 ---@field id integer
 ---@field deals_damage boolean
 ---@field is_reflectable boolean
----@field status_effects integer[]
+---@field status_effects SkillStatusEffects
 
 ---@param skill_effect_table GameDataTable<FSKILL_EFFECT_DATA>
 ---@return table<integer, integer>
@@ -34,10 +34,15 @@ function skill_tables.list(skill_table, skill_effect_table, skipped_status_effec
   local status_effect_by_effect_id = map_status_effect_by_effect_id(skill_effect_table)
   local skills = {}
   skill_table:ForEachRow(function(row_name, row)
-    local effect_ids = {}
+    ---@type SkillEffectBundleEntry[]
+    local entries = {}
     row.effectBundleList:ForEach(function(_, element)
       local bundle = element:get() --[[@as FSKILL_EFFECT_BUNDLE]]
-      effect_ids[#effect_ids + 1] = property_number.read_integer(bundle.effectId, row_name .. ".effectId")
+      entries[#entries + 1] = {
+        effect_id = property_number.read_integer(bundle.effectId, row_name .. ".effectId"),
+        target_type = property_number.read_integer(bundle.TargetType, row_name .. ".TargetType"),
+        target_relation = property_number.read_integer(bundle.targetRelation, row_name .. ".targetRelation"),
+      }
     end)
     local own_status_effect = property_number.read_integer(row.statusCondition, row_name .. ".statusCondition")
     skills[#skills + 1] = {
@@ -51,7 +56,7 @@ function skill_tables.list(skill_table, skill_effect_table, skipped_status_effec
       ),
       status_effects = skill_status_effects.list_status_effects(
         own_status_effect,
-        effect_ids,
+        entries,
         status_effect_by_effect_id,
         skipped_status_effects
       ),

@@ -35,14 +35,14 @@ local function describe_prediction(widget, skill_by_id)
     return ("%s: skill %d isn't in the skill table"):format(enemy, skill_id)
   end
   local resistances = {}
-  for _, status_effect in ipairs(skill.status_effects) do
+  for _, status_effect in ipairs(skill.status_effects.on_skill_target) do
     local resistance = property_number.read_integer(
       unit.BtlUnitParam:GetResistanceToStatusCondition(status_effect),
       ("the resistance to status effect %d"):format(status_effect)
     )
     resistances[#resistances + 1] = ("%d: %d"):format(status_effect, resistance)
   end
-  return ("%s: skill %d deals %s, resistance by status effect: %s"):format(
+  return ("%s: skill %d deals %s, resistance by status effect on the skill's target: %s"):format(
     enemy,
     skill_id,
     skill.deals_damage and "damage" or "no damage",

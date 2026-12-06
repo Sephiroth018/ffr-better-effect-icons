@@ -83,7 +83,8 @@ local function show_resist_prediction(widget)
     return
   end
   local resistances = {}
-  for _, status_effect in ipairs(skill.status_effects) do
+  -- The caster's side's status effects can't land on the enemy.
+  for _, status_effect in ipairs(skill.status_effects.on_skill_target) do
     resistances[#resistances + 1] = property_number.read_integer(
       unit.BtlUnitParam:GetResistanceToStatusCondition(status_effect),
       ("the resistance to status effect %d"):format(status_effect)
