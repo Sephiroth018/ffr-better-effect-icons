@@ -6,7 +6,8 @@ Makes UE4SS load only this checkout and the development tools, or the game's reg
 "checkout" backs up ue4ss\UE4SS-settings.ini as UE4SS-settings.ini.installed, builds ue4ss\DevMods with junctions to
 this checkout's mod, to the development tools in tools\dev-tools and to the regular mods folder's Keybinds and shared,
 and points the ini's ModsFolderPath at DevMods, with hot reload on and every +ModsFolderPaths line commented out. A
-backup that exists already is kept: it holds the settings from before the first "checkout".
+backup that exists already is kept: it holds the settings from before the first "checkout". The ini is read and written
+as UTF-8, as UE4SS ships it, keeping its byte order mark or lack of one and its line endings.
 
 "installed" moves the backup back over the ini and deletes DevMods, its junctions as links only.
 
@@ -61,7 +62,8 @@ function New-Junction([string] $Path, [string] $Target) {
 if (-not $GameFolder) {
   throw "Give the game's install folder as -GameFolder or in the environment variable FFR_GAME_FOLDER."
 }
-$ue4ssFolder = Join-Path $GameFolder "FFRS\Binaries\Win64\ue4ss"
+# Absolute, since .NET resolves a relative path against the process's folder, and the ini gets DevMods' path.
+$ue4ssFolder = Join-Path (Resolve-Path -LiteralPath $GameFolder).ProviderPath "FFRS\Binaries\Win64\ue4ss"
 if (-not (Test-Path -LiteralPath $ue4ssFolder -PathType Container)) {
   throw "No UE4SS folder at '$ue4ssFolder'."
 }
@@ -111,7 +113,8 @@ if (Test-Path -LiteralPath $backupPath) {
 $originalModsFolderPath = [regex]::Match([IO.File]::ReadAllText($backupPath), $modsFolderPathPattern).Groups[2].Value.Trim()
 $regularModsFolder = if ($originalModsFolderPath) {
   # A relative value is relative to UE4SS's folder, as the ini's default <dll_directory>/Mods says.
-  [IO.Path]::GetFullPath((Join-Path $ue4ssFolder $originalModsFolderPath))
+  # Combine, unlike Join-Path, takes an absolute value as it is.
+  [IO.Path]::GetFullPath([IO.Path]::Combine($ue4ssFolder, $originalModsFolderPath))
 } else {
   Join-Path $ue4ssFolder "Mods"
 }
