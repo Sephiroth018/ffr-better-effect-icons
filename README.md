@@ -4,19 +4,15 @@
 [![Latest release](https://img.shields.io/github/v/release/Sephiroth018/ffr-better-effect-icons)](https://github.com/Sephiroth018/ffr-better-effect-icons/releases/latest)
 [![License](https://img.shields.io/github/license/Sephiroth018/ffr-better-effect-icons)](LICENSE)
 
-A [UE4SS](https://github.com/UE4SS-RE/RE-UE4SS) Lua mod for Final Fantasy Resonance (Steam). The game shows one generic
-icon for every ability that gives a buff or a debuff. This mod shows the icon of the status effect the ability applies
-instead, the same icon the game shows on a unit that has the effect: in the skill lists and in the battle command list.
-
-The mod changes the game only in memory: it changes no game file and saves nothing, so without it the game shows its own
-icons again at the next start.
-
 ## Contents
 
-- [Features](#features)
+- [Description](#description)
   - [Skill icons](#skill-icons)
-  - [Status icons](#status-icons)
-  - [Resist indication](#resist-indication)
+  - [Defend icon](#defend-icon)
+  - [Focus and Focus Magic icons](#focus-and-focus-magic-icons)
+  - [Element enhancement icons](#element-enhancement-icons)
+  - [Status effect resistance](#status-effect-resistance)
+  - [Reflect](#reflect)
 - [Installation instructions](#installation-instructions)
   - [Requirements](#requirements)
   - [Installation](#installation)
@@ -27,38 +23,64 @@ icons again at the next start.
 - [AI disclaimer](#ai-disclaimer)
 - [License](#license)
 
-## Features
+## Description
+
+A [UE4SS](https://github.com/UE4SS-RE/RE-UE4SS) Lua mod for Final Fantasy Resonance (Steam). The game shows one generic
+icon for every ability that gives a buff or a debuff. This mod shows the icon of the status effect the ability applies
+instead, the same icon the game shows on a unit that has the effect: in the skill lists and in the battle command list.
+
+The mod changes the game only in memory: it changes no game file and saves nothing, so without it the game shows its own
+icons again at the next start.
 
 ### Skill icons
 
-- Only abilities with the generic buff or debuff icon change; attacks, element spells and heals keep their icon.
-- An ability with several status effects shows the first one that has an icon, preferring those its target gets over
-  those its user or the user's party gets.
-- Enemy abilities change too, since the game keeps them in the same table. Passive abilities don't change.
+A buff or debuff ability shows the icon of the status effect it applies, in the skill lists and the battle command list.
 
-### Status icons
+- With several status effects: the first that has an icon, the target's before the user's or the party's.
+- Enemy abilities change too.
+- Unchanged: attacks, element spells, heals and passive abilities.
 
-The mod shows a status icon on a defending unit, the Defend command's shield with its remaining turns, among the other
-status icons above the unit's HP; the game hides it. Defending enemies show it too.
+### Defend icon
 
-Focus and Focus Magic get a status icon there as well, which the game has none for: Focus shows the Skill command's
-icon, Focus Magic the Passive command's. The number on the icon is how many more activations of the unit the buff lasts;
-actions in a bonus phase are boosted too and don't use it up. Enemies with these buffs show the icons too.
+A defending unit shows the Defend command's shield among the status icons above its HP; the game hides it.
 
-A unit whose attacks are enhanced with an element, by an item, a passive ability or a timed buff, shows that element's
-attack icon there too. A permanent enhancement shows no number; a timed one shows its remaining turns. The game lets
-several elements be active together and applies all of them; each shows its icon. An enhancement that applies to one
-skill only shows no icon.
+- The number is the remaining turns.
+- Defending enemies show it too.
 
-### Resist indication
+### Focus and Focus Magic icons
 
-In battle, while an ability that applies status effects and deals no damage is focused, an enemy that is immune to all
-of those it would get shows "Immune", and one that resists at least one of them shows "Resisted", with the looks the
-game uses for elements, the only resistances it shows itself. Enemies that aren't analysed show nothing, as for elements.
+A unit with Focus shows the Skill command's icon among its status icons, one with Focus Magic the Passive command's;
+the game has no icon for either.
 
-While a spell that Reflect bounces is focused, every enemy with Reflect shows the game's REFLECT logo in place of
-"Weak", "Resisted" and the like, analysed or not. Abilities, items and spells that go through Reflect show none. Every
-party member with Reflect shows the REFLECT logo too, where the game shows a broken unit's BREAK logo.
+- The number is how many more activations of the unit the buff lasts.
+- Actions in a bonus phase are boosted too and don't use it up.
+- Enemies with these buffs show the icons too.
+
+### Element enhancement icons
+
+A unit whose attacks are enhanced with an element shows that element's attack icon among its status icons, whether the
+enhancement comes from an item, a passive ability or a timed buff.
+
+- A timed enhancement shows its remaining turns, a permanent one no number.
+- Several elements active together each show their icon.
+- Not shown: an enhancement that applies to one skill only.
+
+### Status effect resistance
+
+While an ability that applies status effects and deals no damage is focused in battle, enemies show how they resist
+them, with the looks the game uses for elements.
+
+- "Immune": the enemy is immune to all the status effects it would get.
+- "Resisted": it resists at least one of them.
+- Not shown: on enemies that aren't analysed, as for elements.
+
+### Reflect
+
+While a spell that Reflect bounces is focused, every unit with Reflect shows the game's REFLECT logo.
+
+- Enemies show it in place of "Weak", "Resisted" and the like, analysed or not.
+- Party members show it where the game shows a broken unit's BREAK logo.
+- Not shown: for abilities, items and spells that go through Reflect.
 
 ## Installation instructions
 
