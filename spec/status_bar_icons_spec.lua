@@ -129,6 +129,32 @@ describe("assign_status_effects", function()
   end)
 end)
 
+describe("find_earlier_status_effects", function()
+  it("returns the status effect of an entry with an icon's tag", function()
+    local entries = { { status_effect = 254, icon_tag = FOCUS_MAGIC_ICON_TAG } }
+
+    local status_effect_by_icon_tag = status_bar_icons.find_earlier_status_effects(entries, {})
+
+    assert.are.same({ [FOCUS_MAGIC_ICON_TAG] = 254 }, status_effect_by_icon_tag)
+  end)
+
+  it("skips an entry with another tag", function()
+    local entries = { { status_effect = 254, icon_tag = "UI.Unit.Condition.Guard" } }
+
+    local status_effect_by_icon_tag = status_bar_icons.find_earlier_status_effects(entries, {})
+
+    assert.are.same({}, status_effect_by_icon_tag)
+  end)
+
+  it("skips an entry for a status effect the game defines", function()
+    local entries = { { status_effect = 30, icon_tag = FOCUS_MAGIC_ICON_TAG } }
+
+    local status_effect_by_icon_tag = status_bar_icons.find_earlier_status_effects(entries, { [30] = true })
+
+    assert.are.same({}, status_effect_by_icon_tag)
+  end)
+end)
+
 describe("assign_icons", function()
   it("pairs the icons with free status effects, highest first", function()
     local assignments = status_bar_icons.assign_icons({}, {})

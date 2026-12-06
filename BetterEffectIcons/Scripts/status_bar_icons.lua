@@ -105,6 +105,32 @@ end
 ---@field icon AnyStatusBarIcon
 ---@field status_effect integer `eUnitStatusCondition`.
 
+---An entry of `DA_UI_StatusCondition`'s `OverrideConditionPropertyMap`.
+---@class StatusEffectDisplayEntry
+---@field status_effect integer The entry's key, `eUnitStatusCondition`.
+---@field icon_tag string The entry's `IconTag`.
+
+---Finds the status effects an earlier Lua state of the mod assigned to the icons of `ICONS`, before a hot reload: those
+---of the entries with an icon's tag, except a status effect the game defines, which the mod never assigns.
+---@param entries StatusEffectDisplayEntry[]
+---@param defined_status_effects table<integer, true> The values of `eUnitStatusCondition`.
+---@return table<string, integer?> # By icon tag.
+function status_bar_icons.find_earlier_status_effects(entries, defined_status_effects)
+  ---@type table<string, true?>
+  local is_icon_tag = {}
+  for _, icon in ipairs(status_bar_icons.ICONS) do
+    is_icon_tag[icon.icon_tag] = true
+  end
+  ---@type table<string, integer?>
+  local status_effect_by_icon_tag = {}
+  for _, entry in ipairs(entries) do
+    if is_icon_tag[entry.icon_tag] and not defined_status_effects[entry.status_effect] then
+      status_effect_by_icon_tag[entry.icon_tag] = entry.status_effect
+    end
+  end
+  return status_effect_by_icon_tag
+end
+
 ---Pairs each icon of `ICONS` with the status effect it already has, or else with one that isn't in use
 ---(assign_status_effects).
 ---@param used_status_effects table<integer, true>

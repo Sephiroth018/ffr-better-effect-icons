@@ -124,7 +124,8 @@ Confirmed in the running game, except the assumption about 255.
   image size.
 - The assignment is module-level state of `status_bar_tables`, kept for the game session; an exception to "No mutable
   module-level state". The first assignment of a Lua state takes the status effects of the data asset's entries with an
-  icon's tag, which a hot reload leaves behind. Reading them on every apply would break the icons if the game reloaded
+  icon's tag, which a hot reload leaves behind, except the enum's values: another entry with such a tag would make the
+  mod write a real status effect to the effect rows. Reading them on every apply would break the icons if the game reloaded
   the data asset but not the effect rows; recovering from the effect rows can't tell the mod's values from another's.
 - An icon removed from the mod's list leaves its entry in the data asset until the game restarts.
 
