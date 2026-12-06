@@ -66,7 +66,7 @@ jobs:
           }
           # A dry run before the release PR has no section of the version yet.
           heading="${VERSION}"
-          if [[ "${GITHUB_EVENT_NAME}" != "push" &&-z "$(changelog_section "${heading}")" ]]; then
+          if [[ "${GITHUB_EVENT_NAME}" != "push" && -z "$(changelog_section "${heading}")" ]]; then
             heading="Unreleased"
           fi
           notes="$(changelog_section "${heading}")"
