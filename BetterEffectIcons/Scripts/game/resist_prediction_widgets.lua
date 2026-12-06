@@ -29,6 +29,8 @@ local is_hook_registered = false
 -- The skills by id, from the last apply: reading the skill table on every focus change would be too slow.
 ---@type table<integer, Skill>
 local skill_by_id = {}
+-- Whether the pass over the party's layouts is scheduled: every enemy's SetProperty would schedule one of its own.
+local is_party_update_scheduled = false
 
 ---@param data_asset UCPP_DA_BtlSkillResistPredict
 ---@param resistance integer `eResistance`.
@@ -238,6 +240,14 @@ local function on_set_property(context)
   -- On the next tick, once the game's own call has set the view model.
   ExecuteInGameThread(function()
     show_resist_prediction(widget --[[@as UWBP_BtlSkillResistPredict_C]])
+  end)
+  if is_party_update_scheduled then
+    return
+  end
+  is_party_update_scheduled = true
+  ExecuteInGameThread(function()
+    -- Before the update, so that an error in it doesn't leave the flag set.
+    is_party_update_scheduled = false
     update_party_members()
   end)
 end
