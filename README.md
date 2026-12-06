@@ -93,8 +93,8 @@ The [UE4SS](https://github.com/UE4SS-RE/RE-UE4SS) team, whose injector and Lua A
 ## Building and testing
 
 The `BetterEffectIcons` folder is the mod. `.github/workflows/release.yml` builds the release zip and publishes a
-release on a tag `v<version>`; `gh workflow run release.yml --ref <branch>` is a dry run that builds the zip and the
-release notes from a branch, as the run's artifact `release`, and publishes nothing.
+release on a tag `v<version>`. `gh workflow run release.yml --ref <branch>` is its dry run: it leaves the zip and the
+release notes as the run's artifact `release` and publishes nothing.
 
 `.github/workflows/ci.yml` has the tools, their versions and the commands CI runs:
 
