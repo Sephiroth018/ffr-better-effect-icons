@@ -4,6 +4,7 @@
 local dev_log = require("dev_log")
 local game_objects = require("game.game_objects")
 local property_number = require("property_number")
+local resist_prediction = require("resist_prediction")
 local skill_tables = require("game.skill_tables")
 local undefined_status_effects = require("undefined_status_effects")
 
@@ -11,8 +12,6 @@ local resist_probe = {}
 
 -- The focused skill's id while no skill is focused.
 local NO_SKILL_ID = -1
--- eUnitStatusCondition's Reflect.
-local REFLECT_STATUS_EFFECT = 32
 
 ---@param widget UWBP_BtlSkillResistPredict_C
 ---@param skill_by_id table<integer, Skill>
@@ -118,7 +117,7 @@ local function describe_unit_layout(layout)
   ):format(
     unit.ShortName:ToString(),
     property_number.read_integer(unit:GetRelation(), "VM_BtlUnitParam.GetRelation"),
-    tostring(unit_parameter:HasStatusCondition(REFLECT_STATUS_EFFECT)),
+    tostring(unit_parameter:HasStatusCondition(resist_prediction.REFLECT_STATUS_EFFECT)),
     property_number.read_integer(unit.TargetSelectState, "VM_BtlUnitParam.TargetSelectState"),
     describe_class_names(list_objects(layout.EntryLayoutWidgetList)),
     describe_class_names(list_children(layout.Canvas_Layout)),

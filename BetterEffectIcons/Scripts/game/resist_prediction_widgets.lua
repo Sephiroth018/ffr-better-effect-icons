@@ -12,8 +12,6 @@ local SET_PROPERTY_FUNCTION_PATH =
 local VIEW_MODEL_CLASS_PATH = "/Script/mucha.CPP_VM_BtlSkillResistPredict"
 -- Names a key of the data asset's map in the integer check's error.
 local TYPE_PROPERTY_MAP_KEY_DESCRIPTION = "a key of DA_BtlSkillResistPredict.TypePropertyMap"
--- eUnitStatusCondition's value for Reflect.
-local REFLECT_STATUS_EFFECT = 32
 -- The class names of an enemy's prediction widget, its appearance widget (which the mod also creates over party
 -- members), and the break logo over a unit, whose place the mod's widget takes.
 local PREDICTION_WIDGET_CLASS_NAME = "WBP_BtlSkillResistPredict_C"
@@ -100,7 +98,8 @@ local function show_resist_prediction(widget)
   if not (skill and unit and unit:IsValid() and unit.BtlUnitParam:IsValid()) then
     return
   end
-  local is_reflected = skill.is_reflectable and unit.BtlUnitParam:HasStatusCondition(REFLECT_STATUS_EFFECT)
+  local is_reflected = skill.is_reflectable
+    and unit.BtlUnitParam:HasStatusCondition(resist_prediction.REFLECT_STATUS_EFFECT)
   local resistance = resist_prediction.select_resistance(
     is_reflected,
     view_model.bDisplay,
@@ -209,7 +208,7 @@ local function update_party_member(layout)
   end
   local shows_reflect = resist_prediction.shows_party_member_reflect(
     property_number.read_integer(unit:GetRelation(), "VM_BtlUnitParam.GetRelation"),
-    unit.BtlUnitParam:HasStatusCondition(REFLECT_STATUS_EFFECT),
+    unit.BtlUnitParam:HasStatusCondition(resist_prediction.REFLECT_STATUS_EFFECT),
     is_skill_reflectable
   )
   -- The mod's widget is the only appearance widget directly in a unit's canvas: an enemy's is nested in its EnemyUI.
