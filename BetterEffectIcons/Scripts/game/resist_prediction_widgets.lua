@@ -29,6 +29,10 @@ local is_hook_registered = false
 -- The skills by id, from the last apply: reading the skill table on every focus change would be too slow.
 ---@type table<integer, Skill>
 local skill_by_id = {}
+-- Whether the pass over the party's layouts is scheduled: every enemy's SetProperty would schedule one of its own.
+local is_party_update_scheduled = false
+-- Whether a layout without a break logo was logged: the hook would log it on every focus change.
+local is_missing_break_logo_logged = false
 
 ---@param data_asset UCPP_DA_BtlSkillResistPredict
 ---@param resistance integer `eResistance`.
@@ -65,6 +69,20 @@ local function find_skill(skill_id, skill_id_description)
   return skill_by_id[property_number.read_integer(skill_id, skill_id_description)]
 end
 
+---@param unit_parameter UCPP_BtlUnitParameter
+---@param status_effects integer[]
+---@return integer[] # The unit's resistance to each status effect.
+local function read_resistances(unit_parameter, status_effects)
+  local resistances = {}
+  for _, status_effect in ipairs(status_effects) do
+    resistances[#resistances + 1] = property_number.read_integer(
+      unit_parameter:GetResistanceToStatusCondition(status_effect),
+      ("the resistance to status effect %d"):format(status_effect)
+    )
+  end
+  return resistances
+end
+
 ---Shows the enemy's Reflect of the focused skill, over the game's own indication, or its resistance to the skill's
 ---status effects, when the game shows nothing.
 ---@param widget UWBP_BtlSkillResistPredict_C
@@ -82,21 +100,16 @@ local function show_resist_prediction(widget)
   if not (skill and unit and unit:IsValid() and unit.BtlUnitParam:IsValid()) then
     return
   end
-  local resistances = {}
-  -- The caster's side's status effects can't land on the enemy.
-  for _, status_effect in ipairs(skill.status_effects.on_skill_target) do
-    resistances[#resistances + 1] = property_number.read_integer(
-      unit.BtlUnitParam:GetResistanceToStatusCondition(status_effect),
-      ("the resistance to status effect %d"):format(status_effect)
-    )
-  end
   local is_reflected = skill.is_reflectable and unit.BtlUnitParam:HasStatusCondition(REFLECT_STATUS_EFFECT)
   local resistance = resist_prediction.select_resistance(
     is_reflected,
     view_model.bDisplay,
     skill.deals_damage,
     unit.bIsAnalyzed,
-    resistances
+    function()
+      -- The caster's side's status effects can't land on the enemy.
+      return read_resistances(unit.BtlUnitParam, skill.status_effects.on_skill_target)
+    end
   )
   if not resistance then
     return
@@ -106,14 +119,16 @@ local function show_resist_prediction(widget)
     return
   end
   local predict_property = find_predict_property(data_asset, resistance)
-  -- The game's bindings draw what the view model announces and call SetProperty again, which finds bDisplay set and,
-  -- for Reflect, the looks shown.
-  if view_model.bDisplay and shows_predict_property(view_model, predict_property) then
-    return
+  -- Hidden, the looks it holds don't count.
+  local sets_looks, sets_display = resist_prediction.plan_draw(
+    view_model.bDisplay,
+    view_model.bDisplay and shows_predict_property(view_model, predict_property)
+  )
+  if sets_looks then
+    view_model.PredictProperty = predict_property
+    view_model:K2_BroadcastFieldValueChanged({ FieldName = FName("PredictProperty") })
   end
-  view_model.PredictProperty = predict_property
-  view_model:K2_BroadcastFieldValueChanged({ FieldName = FName("PredictProperty") })
-  if not view_model.bDisplay then
+  if sets_display then
     view_model.bDisplay = true
     view_model:K2_BroadcastFieldValueChanged({ FieldName = FName("bDisplay") })
   end
@@ -149,7 +164,10 @@ local function create_reflect_appearance(layout)
   local canvas = layout.Canvas_Layout
   local break_logo_slot = find_slot(canvas, BREAK_LOGO_CLASS_NAME)
   if not break_logo_slot then
-    mod_log.write("a party member's layout has no break logo to place Reflect at")
+    if not is_missing_break_logo_logged then
+      mod_log.write("a party member's layout has no break logo to place Reflect at")
+      is_missing_break_logo_logged = true
+    end
     return nil
   end
   local widget_blueprint_library = game_objects.find_widget_blueprint_library()
@@ -237,6 +255,14 @@ local function on_set_property(context)
   -- On the next tick, once the game's own call has set the view model.
   ExecuteInGameThread(function()
     show_resist_prediction(widget --[[@as UWBP_BtlSkillResistPredict_C]])
+  end)
+  if is_party_update_scheduled then
+    return
+  end
+  is_party_update_scheduled = true
+  ExecuteInGameThread(function()
+    -- Before the update, so that an error in it doesn't leave the flag set.
+    is_party_update_scheduled = false
     update_party_members()
   end)
 end

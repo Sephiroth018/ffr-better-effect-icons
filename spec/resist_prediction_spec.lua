@@ -16,6 +16,14 @@ local ITEM = 6
 local FRIENDLIES = 1
 local ENEMIES = 2
 
+---@param resistances integer[]
+---@return fun(): integer[]
+local function read(resistances)
+  return function()
+    return resistances
+  end
+end
+
 describe("is_reflectable", function()
   for _, case in ipairs({
     { name = "magic", skill_attribute_type = MAGIC, is_reflect_penetration = false, expected = true },
@@ -87,7 +95,7 @@ describe("select_resistance", function()
         case.is_game_indication_shown,
         case.deals_damage,
         case.is_analysed,
-        case.resistances
+        read(case.resistances)
       )
 
       assert.is_nil(resistance)
@@ -105,7 +113,7 @@ describe("select_resistance", function()
     { name = "immunity to one status effect and resistance to another", resistances = { 100, 20 }, expected = HALVED },
   }) do
     it("returns " .. case.expected .. " for " .. case.name, function()
-      local resistance = resist_prediction.select_resistance(false, false, false, true, case.resistances)
+      local resistance = resist_prediction.select_resistance(false, false, false, true, read(case.resistances))
 
       assert.are.equal(case.expected, resistance)
     end)
@@ -147,11 +155,102 @@ describe("select_resistance", function()
         case.is_game_indication_shown,
         case.deals_damage,
         case.is_analysed,
-        case.resistances
+        read(case.resistances)
       )
 
       assert.are.equal(REFLECT, resistance)
     end)
+  end
+
+  for _, case in ipairs({
+    {
+      name = "a reflected skill",
+      is_reflected = true,
+      is_game_indication_shown = false,
+      deals_damage = false,
+      is_analysed = true,
+    },
+    {
+      name = "the game showing an indication",
+      is_reflected = false,
+      is_game_indication_shown = true,
+      deals_damage = false,
+      is_analysed = true,
+    },
+    {
+      name = "a skill that deals damage",
+      is_reflected = false,
+      is_game_indication_shown = false,
+      deals_damage = true,
+      is_analysed = true,
+    },
+    {
+      name = "an enemy that isn't analysed",
+      is_reflected = false,
+      is_game_indication_shown = false,
+      deals_damage = false,
+      is_analysed = false,
+    },
+  }) do
+    it("doesn't read the resistances for " .. case.name, function()
+      local read_resistances = spy.new(read({ 100 }))
+
+      resist_prediction.select_resistance(
+        case.is_reflected,
+        case.is_game_indication_shown,
+        case.deals_damage,
+        case.is_analysed,
+        read_resistances
+      )
+
+      assert.spy(read_resistances).was.called(0)
+    end)
+  end
+end)
+
+describe("plan_draw", function()
+  for _, case in ipairs({
+    {
+      name = "a displayed prediction that shows the looks",
+      is_displayed = true,
+      shows_looks = true,
+      sets_looks = false,
+      sets_display = false,
+    },
+    {
+      name = "a displayed prediction that shows other looks",
+      is_displayed = true,
+      shows_looks = false,
+      sets_looks = true,
+      sets_display = false,
+    },
+    {
+      name = "a hidden prediction that holds the looks",
+      is_displayed = false,
+      shows_looks = true,
+      sets_looks = true,
+      sets_display = true,
+    },
+    {
+      name = "a hidden prediction that holds other looks",
+      is_displayed = false,
+      shows_looks = false,
+      sets_looks = true,
+      sets_display = true,
+    },
+  }) do
+    it(
+      ("sets the looks: %s, bDisplay: %s, for %s"):format(
+        tostring(case.sets_looks),
+        tostring(case.sets_display),
+        case.name
+      ),
+      function()
+        local sets_looks, sets_display = resist_prediction.plan_draw(case.is_displayed, case.shows_looks)
+
+        assert.are.same({ case.sets_looks, case.sets_display }, { sets_looks, sets_display })
+      end
+    )
   end
 end)
 
