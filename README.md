@@ -1,15 +1,44 @@
 # Better Effect Icons
 
+[![CI](https://github.com/Sephiroth018/ffr-better-effect-icons/actions/workflows/ci.yml/badge.svg)](https://github.com/Sephiroth018/ffr-better-effect-icons/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/Sephiroth018/ffr-better-effect-icons)](https://github.com/Sephiroth018/ffr-better-effect-icons/releases/latest)
+[![License](https://img.shields.io/github/license/Sephiroth018/ffr-better-effect-icons)](LICENSE)
+
 A [UE4SS](https://github.com/UE4SS-RE/RE-UE4SS) Lua mod for Final Fantasy Resonance (Steam). The game shows one generic
 icon for every ability that gives a buff or a debuff. This mod shows the icon of the status effect the ability applies
 instead, the same icon the game shows on a unit that has the effect: in the skill lists and in the battle command list.
+
+The mod changes the game only in memory: it changes no game file and saves nothing, so without it the game shows its own
+icons again at the next start.
+
+## Contents
+
+- [Features](#features)
+  - [Skill icons](#skill-icons)
+  - [Status icons](#status-icons)
+  - [Resist indication](#resist-indication)
+- [Installation instructions](#installation-instructions)
+  - [Requirements](#requirements)
+  - [Installation](#installation)
+  - [Updating](#updating)
+  - [Uninstalling](#uninstalling)
+- [Shout outs](#shout-outs)
+- [Building and testing](#building-and-testing)
+- [AI disclaimer](#ai-disclaimer)
+- [License](#license)
+
+## Features
+
+### Skill icons
 
 - Only abilities with the generic buff or debuff icon change; attacks, element spells and heals keep their icon.
 - An ability with several status effects shows the first one that has an icon, preferring those its target gets over
   those its user or the user's party gets.
 - Enemy abilities change too, since the game keeps them in the same table. Passive abilities don't change.
 
-It also shows a status icon on a defending unit, the Defend command's shield with its remaining turns, among the other
+### Status icons
+
+The mod shows a status icon on a defending unit, the Defend command's shield with its remaining turns, among the other
 status icons above the unit's HP; the game hides it. Defending enemies show it too.
 
 Focus and Focus Magic get a status icon there as well, which the game has none for: Focus shows the Skill command's
@@ -21,6 +50,8 @@ attack icon there too. A permanent enhancement shows no number; a timed one show
 several elements be active together and applies all of them; each shows its icon. An enhancement that applies to one
 skill only shows no icon.
 
+### Resist indication
+
 In battle, while an ability that applies status effects and deals no damage is focused, an enemy that is immune to all
 of those it would get shows "Immune", and one that resists at least one of them shows "Resisted", with the looks the
 game uses for elements, the only resistances it shows itself. Enemies that aren't analysed show nothing, as for elements.
@@ -29,22 +60,43 @@ While a spell that Reflect bounces is focused, every enemy with Reflect shows th
 "Weak", "Resisted" and the like, analysed or not. Abilities, items and spells that go through Reflect show none. Every
 party member with Reflect shows the REFLECT logo too, where the game shows a broken unit's BREAK logo.
 
-The mod changes the game only in memory: it changes no game file and saves nothing, so without it the game shows its own
-icons again at the next start.
+## Installation instructions
 
-## Installation
+### Requirements
 
-The mod needs UE4SS; it's tested with UE4SS's experimental 3.0.1 build. Copy the `BetterEffectIcons` folder into
-`FFRS\Binaries\Win64\ue4ss\Mods` in the game's folder. Deleting the folder removes it.
+[UE4SS](https://github.com/UE4SS-RE/RE-UE4SS); the mod is tested with UE4SS's experimental 3.0.1 build.
+
+### Installation
+
+Download `BetterEffectIcons-<version>.zip` from the
+[latest release](https://github.com/Sephiroth018/ffr-better-effect-icons/releases/latest) and extract it into the game's
+install folder, the one that holds the `FFRS` folder (in Steam: right-click the game, Manage, Browse local files). The
+zip holds the folders from there down, so the mod lands in `FFRS\Binaries\Win64\ue4ss\Mods\BetterEffectIcons`.
 
 Load it after other mods that change skills or status effects (in UE4SS's `mods.txt`, list it below them): the icons
 for Focus, Focus Magic and element enhancements use status effect values that nothing else uses at the time the mod
 starts.
 
+### Updating
+
+Delete the `BetterEffectIcons` folder, then extract the new version's zip as above, so that files the new version
+dropped don't linger. The [changelog](CHANGELOG.md) lists what changed.
+
+### Uninstalling
+
+Delete the `BetterEffectIcons` folder.
+
+## Shout outs
+
+The [UE4SS](https://github.com/UE4SS-RE/RE-UE4SS) team, whose injector and Lua API the mod is built on.
+
 ## Building and testing
 
-There's nothing to build: the `BetterEffectIcons` folder is the mod. `.github/workflows/ci.yml` has the tools, their
-versions and the commands CI runs:
+The `BetterEffectIcons` folder is the mod. `.github/workflows/release.yml` builds the release zip and publishes a
+release on a tag `v<version>`; `gh workflow run release.yml --ref <branch>` is a dry run that builds the zip and the
+release notes from a branch, as the run's artifact `release`, and publishes nothing.
+
+`.github/workflows/ci.yml` has the tools, their versions and the commands CI runs:
 
 - formatting with [StyLua](https://github.com/JohnnyMorganz/StyLua): `stylua --check .`
 - static checks with [EmmyLua](https://github.com/EmmyLuaLs/emmylua-analyzer-rust):
