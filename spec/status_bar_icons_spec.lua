@@ -161,31 +161,23 @@ describe("plan_status_effects", function()
     return { row_name = row_name, effect_id = 1, status_effect = status_effect, icon = icon }
   end
 
-  it("writes the assigned status effect on a row without a status effect", function()
-    local plan = status_bar_icons.plan_status_effects({ effect_row("Focus", 0, focus_icon) }, assignments)
+  for _, case in ipairs({
+    { name = "without a status effect", status_effect = 0 },
+    { name = "that already has the assigned status effect", status_effect = FOCUS_STATUS_EFFECT },
+  }) do
+    describe("for a row " .. case.name, function()
+      local plan =
+        status_bar_icons.plan_status_effects({ effect_row("Focus", case.status_effect, focus_icon) }, assignments)
 
-    assert.are.same({ { row_name = "Focus", status_effect = FOCUS_STATUS_EFFECT } }, plan.row_writes)
-  end)
+      it("writes the assigned status effect", function()
+        assert.are.same({ { row_name = "Focus", status_effect = FOCUS_STATUS_EFFECT } }, plan.row_writes)
+      end)
 
-  it("matches the icon of a row without a status effect", function()
-    local plan = status_bar_icons.plan_status_effects({ effect_row("Focus", 0, focus_icon) }, assignments)
-
-    assert.are.same({ focus_icon }, plan.matched_icons)
-  end)
-
-  it("writes the assigned status effect on a row that already has it", function()
-    local plan =
-      status_bar_icons.plan_status_effects({ effect_row("Focus", FOCUS_STATUS_EFFECT, focus_icon) }, assignments)
-
-    assert.are.same({ { row_name = "Focus", status_effect = FOCUS_STATUS_EFFECT } }, plan.row_writes)
-  end)
-
-  it("matches the icon of a row that already has the assigned status effect", function()
-    local plan =
-      status_bar_icons.plan_status_effects({ effect_row("Focus", FOCUS_STATUS_EFFECT, focus_icon) }, assignments)
-
-    assert.are.same({ focus_icon }, plan.matched_icons)
-  end)
+      it("matches the row's icon", function()
+        assert.are.same({ focus_icon }, plan.matched_icons)
+      end)
+    end)
+  end
 
   it("keeps a row with another status effect instead of writing it", function()
     local row = effect_row("Focus", OWN_STATUS_EFFECT, focus_icon)
@@ -220,25 +212,22 @@ describe("plan_status_effects", function()
     assert.are.same({ row_writes = {}, kept_rows = {}, matched_icons = {}, unmatched_icons = { focus_icon } }, plan)
   end)
 
-  it("writes every row of one element icon", function()
+  describe("for several rows of one element icon", function()
     local plan = status_bar_icons.plan_status_effects(
       { effect_row("Fire1", 0, fire_icon), effect_row("Fire2", 0, fire_icon) },
       assignments
     )
 
-    assert.are.same({
-      { row_name = "Fire1", status_effect = FIRE_STATUS_EFFECT },
-      { row_name = "Fire2", status_effect = FIRE_STATUS_EFFECT },
-    }, plan.row_writes)
-  end)
+    it("writes every row", function()
+      assert.are.same({
+        { row_name = "Fire1", status_effect = FIRE_STATUS_EFFECT },
+        { row_name = "Fire2", status_effect = FIRE_STATUS_EFFECT },
+      }, plan.row_writes)
+    end)
 
-  it("matches an icon of several rows once", function()
-    local plan = status_bar_icons.plan_status_effects(
-      { effect_row("Fire1", 0, fire_icon), effect_row("Fire2", 0, fire_icon) },
-      assignments
-    )
-
-    assert.are.same({ fire_icon }, plan.matched_icons)
+    it("matches the icon once", function()
+      assert.are.same({ fire_icon }, plan.matched_icons)
+    end)
   end)
 
   it("matches an icon that one row keeps and another takes", function()

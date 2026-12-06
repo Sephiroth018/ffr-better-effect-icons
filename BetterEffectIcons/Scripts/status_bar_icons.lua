@@ -151,11 +151,13 @@ function status_bar_icons.plan_status_effects(effect_rows, assignments)
   local is_matched = {}
   for _, row in ipairs(effect_rows) do
     local status_effect = status_effect_by_icon[row.icon]
-    if status_effect and status_bar_icons.can_set_status_effect(row.status_effect, status_effect) then
-      plan.row_writes[#plan.row_writes + 1] = { row_name = row.row_name, status_effect = status_effect }
-      is_matched[row.icon] = true
-    elseif status_effect then
-      plan.kept_rows[#plan.kept_rows + 1] = row
+    if status_effect then
+      if status_bar_icons.can_set_status_effect(row.status_effect, status_effect) then
+        plan.row_writes[#plan.row_writes + 1] = { row_name = row.row_name, status_effect = status_effect }
+        is_matched[row.icon] = true
+      else
+        plan.kept_rows[#plan.kept_rows + 1] = row
+      end
     end
   end
   for _, assignment in ipairs(assignments) do
