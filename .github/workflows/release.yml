@@ -19,8 +19,6 @@ jobs:
     # Draft PRs skip the dry run, as in ci.yml.
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
-    outputs:
-      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -59,7 +57,6 @@ jobs:
       - name: Extract the release notes
         env:
           VERSION: ${{ steps.version.outputs.version }}
-          IS_TAG: ${{ github.ref_type == 'tag' }}
         run: |
           # The lines under "## <heading>" up to the next "## ", without blank lines.
           changelog_section() {
@@ -67,12 +64,14 @@ jobs:
               /^## / { in_section = ($0 == heading); next }
               in_section && NF { print }' CHANGELOG.md
           }
-          notes="$(changelog_section "${VERSION}")"
-          if [[ -z "${notes}" && "${IS_TAG}" != "true" ]]; then
-            notes="$(changelog_section "Unreleased")"
+          # A dry run before the release PR has no section of the version yet.
+          heading="${VERSION}"
+          if [[ "${GITHUB_REF_TYPE}" != "tag" && -z "$(changelog_section "${heading}")" ]]; then
+            heading="Unreleased"
           fi
+          notes="$(changelog_section "${heading}")"
           if [[ -z "${notes}" ]]; then
-            echo "::error::CHANGELOG.md has no lines under '## ${VERSION}'$([[ "${IS_TAG}" == "true" ]] || echo " or '## Unreleased'")"
+            echo "::error::CHANGELOG.md has no lines under '## ${heading}'"
             exit 1
           fi
           mkdir -p release
@@ -111,11 +110,11 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      VERSION: ${{ needs.build.outputs.version }}
     steps:
       - name: Download the zip and the notes
         run: gh run download "${GITHUB_RUN_ID}" --name release --dir release
       - name: Create the release
+        # The build job checked that the tag is v<version>.
         run: |
-          gh release create "${GITHUB_REF_NAME}" "release/BetterEffectIcons-${VERSION}.zip" \
-            --verify-tag --title "${VERSION}" --notes-file release/notes.md
+          gh release create "${GITHUB_REF_NAME}" release/*.zip \
+            --verify-tag --title "${GITHUB_REF_NAME#v}" --notes-file release/notes.md
