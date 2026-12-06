@@ -8,11 +8,13 @@
 
 - [Description](#description)
   - [Skill icons](#skill-icons)
-  - [Defend icon](#defend-icon)
-  - [Focus and Focus Magic icons](#focus-and-focus-magic-icons)
-  - [Element enhancement icons](#element-enhancement-icons)
-  - [Status effect resistance](#status-effect-resistance)
-  - [Reflect](#reflect)
+  - [Status bar icons](#status-bar-icons)
+    - [Defend icon](#defend-icon)
+    - [Focus and Focus Magic icons](#focus-and-focus-magic-icons)
+    - [Element enhancement icons](#element-enhancement-icons)
+  - [Resist indications](#resist-indications)
+    - [Status effect resistance](#status-effect-resistance)
+    - [Reflect](#reflect)
 - [Installation instructions](#installation-instructions)
   - [Requirements](#requirements)
   - [Installation](#installation)
@@ -25,39 +27,32 @@
 
 ## Description
 
-A [UE4SS](https://github.com/UE4SS-RE/RE-UE4SS) Lua mod for Final Fantasy Resonance (Steam). The game shows one generic
-icon for every ability that gives a buff or a debuff. This mod shows the icon of the status effect the ability applies
-instead, the same icon the game shows on a unit that has the effect: in the skill lists and in the battle command list.
+A [UE4SS](https://github.com/UE4SS-RE/RE-UE4SS) Lua mod for Final Fantasy Resonance. Buff and debuff abilities show the
+icon of the status effect they apply instead of one generic icon. Adds status icons for Defend, Focus, Focus Magic and
+element enhancements, and shows Immune, Resisted and Reflect on targets while an ability is focused.
 
 The mod changes the game only in memory: it changes no game file and saves nothing, so without it the game shows its own
 icons again at the next start.
 
 ### Skill icons
 
-A buff or debuff ability with the game's generic icon shows the icon of the status effect it applies, in the skill lists
-and the battle command list.
+Changes the icon of an ability that has the game's generic buff or debuff icon to the icon of the status effect it
+applies, in the skill lists and the battle command list.
 
-- With several status effects: the first that has an icon, the target's before the user's or the party's.
-- Enemy abilities change too.
-- Unchanged: attacks, element spells, heals and passive abilities.
+- With several status effects, the first that has an icon is chosen, the target's before the user's or the party's.
 
-### Defend icon
+### Status bar icons
 
-A defending unit shows the Defend command's shield among the status icons above its HP; the game hides it.
+#### Defend icon
 
-- The number is the remaining turns.
-- Defending enemies show it too.
+A defending unit now shows the Defend command's shield among the status icons above its HP.
 
-### Focus and Focus Magic icons
+#### Focus and Focus Magic icons
 
-A unit with Focus shows the Skill command's icon among its status icons, one with Focus Magic the Passive command's;
+A unit with Focus shows the Skill command's icon among its status icons, one with Focus Magic the Passive command's, as
 the game has no icon for either.
 
-- The number is how many more activations of the unit the buff lasts.
-- Actions in a bonus phase are boosted too and don't use it up.
-- Enemies with these buffs show the icons too.
-
-### Element enhancement icons
+#### Element enhancement icons
 
 A unit whose attacks are enhanced with an element shows that element's attack icon among its status icons, whether the
 enhancement comes from an item, a passive ability or a timed buff.
@@ -66,7 +61,9 @@ enhancement comes from an item, a passive ability or a timed buff.
 - Several elements active together each show their icon.
 - Not shown: an enhancement that applies to one skill only.
 
-### Status effect resistance
+### Resist indications
+
+#### Status effect resistance
 
 While an ability that applies status effects and deals no damage is focused in battle, enemies show how they resist
 them, with the looks the game uses for elements, the only resistances it shows itself.
@@ -75,7 +72,7 @@ them, with the looks the game uses for elements, the only resistances it shows i
 - "Resisted": it resists at least one of them.
 - Not shown: on enemies that aren't analysed, as for elements.
 
-### Reflect
+#### Reflect
 
 While a spell that Reflect bounces is focused, every unit with Reflect shows the game's REFLECT logo.
 
