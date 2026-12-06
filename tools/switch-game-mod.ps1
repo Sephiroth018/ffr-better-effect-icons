@@ -35,7 +35,7 @@ $devToolsName = "BetterEffectIconsDevTools"
 $keybindsName = "Keybinds"
 $sharedName = "shared"
 
-$modsFolderPathPattern = "(?m)^([ \t]*ModsFolderPath[ \t]*=)[^\r\n]*"
+$modsFolderPathPattern = "(?m)^([ \t]*ModsFolderPath[ \t]*=)([^\r\n]*)"
 $hotReloadPattern = "(?m)^([ \t]*EnableHotReloadSystem[ \t]*=)[^\r\n]*"
 $extraModsFolderPattern = "(?m)^[ \t]*\+ModsFolderPaths"
 
@@ -51,18 +51,6 @@ function Remove-DevMods([string] $Folder) {
   }
   Remove-Item -LiteralPath $Folder -Recurse -Force
   Write-Host "Deleted $Folder"
-}
-
-function Read-Ini([string] $Path) {
-  $bytes = [IO.File]::ReadAllBytes($Path)
-  $hasBom = $bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF
-  return @{ Text = [IO.File]::ReadAllText($Path); HasBom = $hasBom }
-}
-
-function Assert-IniKey([string] $Text, [string] $Pattern, [string] $Key, [string] $Path) {
-  if (-not [regex]::IsMatch($Text, $Pattern)) {
-    throw "No $Key key in '$Path'."
-  }
 }
 
 function New-Junction([string] $Path, [string] $Target) {
@@ -102,9 +90,15 @@ foreach ($folder in $checkoutModFolder, $checkoutDevToolsFolder) {
     throw "No folder at '$folder' to link."
   }
 }
-$ini = Read-Ini $iniPath
-Assert-IniKey $ini.Text $modsFolderPathPattern "ModsFolderPath" $iniPath
-Assert-IniKey $ini.Text $hotReloadPattern "EnableHotReloadSystem" $iniPath
+$iniBytes = [IO.File]::ReadAllBytes($iniPath)
+$iniHasBom = $iniBytes.Length -ge 3 -and $iniBytes[0] -eq 0xEF -and $iniBytes[1] -eq 0xBB -and $iniBytes[2] -eq 0xBF
+$iniText = [IO.File]::ReadAllText($iniPath)
+if ($iniText -notmatch $modsFolderPathPattern) {
+  throw "No ModsFolderPath key in '$iniPath'."
+}
+if ($iniText -notmatch $hotReloadPattern) {
+  throw "No EnableHotReloadSystem key in '$iniPath'."
+}
 
 if (Test-Path -LiteralPath $backupPath) {
   Write-Host "Kept the existing backup $backupPath"
@@ -114,8 +108,7 @@ if (Test-Path -LiteralPath $backupPath) {
 }
 
 # The backup holds the original settings; the ini itself may already point at DevMods.
-$originalModsFolderPath = [regex]::Match((Read-Ini $backupPath).Text, $modsFolderPathPattern).Value -replace "^[^=]*=", ""
-$originalModsFolderPath = $originalModsFolderPath.Trim()
+$originalModsFolderPath = [regex]::Match([IO.File]::ReadAllText($backupPath), $modsFolderPathPattern).Groups[2].Value.Trim()
 $regularModsFolder = if ($originalModsFolderPath) {
   # A relative value is relative to UE4SS's folder, as the ini's default <dll_directory>/Mods says.
   [IO.Path]::GetFullPath((Join-Path $ue4ssFolder $originalModsFolderPath))
@@ -131,15 +124,16 @@ foreach ($name in $keybindsName, $sharedName) {
   $folder = Join-Path $regularModsFolder $name
   if (Test-Path -LiteralPath $folder -PathType Container) {
     New-Junction (Join-Path $devModsFolder $name) $folder
+    if ($name -eq $keybindsName) {
+      [IO.File]::WriteAllText((Join-Path $devModsFolder "mods.txt"), "$keybindsName : 1`n")
+    }
   } else {
     Write-Warning "No $name folder at '$folder'; UE4SS's dump keys won't work."
   }
 }
-$enabledMods = if (Test-Path -LiteralPath (Join-Path $devModsFolder $keybindsName)) { "$keybindsName : 1" } else { "" }
-[IO.File]::WriteAllText((Join-Path $devModsFolder "mods.txt"), "$enabledMods`n")
 
-$text = [regex]::Replace($ini.Text, $modsFolderPathPattern, { param($match) "$($match.Groups[1].Value) $devModsFolder" })
-$text = [regex]::Replace($text, $hotReloadPattern, { param($match) "$($match.Groups[1].Value) 1" })
-$text = [regex]::Replace($text, $extraModsFolderPattern, { param($match) ";$($match.Value)" })
-[IO.File]::WriteAllText($iniPath, $text, [Text.UTF8Encoding]::new($ini.HasBom))
+# A script block, since a "$" in the path would be read as a group reference in a replacement string.
+$text = [regex]::Replace($iniText, $modsFolderPathPattern, { param($match) "$($match.Groups[1].Value) $devModsFolder" })
+$text = $text -replace $hotReloadPattern, '${1} 1' -replace $extraModsFolderPattern, ';$0'
+[IO.File]::WriteAllText($iniPath, $text, [Text.UTF8Encoding]::new($iniHasBom))
 Write-Host "Pointed $iniPath at $devModsFolder, with hot reload on"
