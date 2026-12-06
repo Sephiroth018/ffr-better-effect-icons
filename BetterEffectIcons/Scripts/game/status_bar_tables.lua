@@ -29,37 +29,59 @@ local assignments = nil
 ---@field skill_table GameDataTable<FSKILL_DATA>
 ---@field status_effect_enum UEnum
 
+---Finds the status effect's entry in the data asset's `OverrideConditionPropertyMap`.
+---@param data_asset UCPP_DA_UI_StatusCondition
+---@param status_effect integer `eUnitStatusCondition`.
+---@return FUIStatusConditionOverrideProperty?
+function status_bar_tables.find_display_entry(data_asset, status_effect)
+  local entry = nil
+  data_asset.OverrideConditionPropertyMap:ForEach(function(key, value)
+    if property_number.read_integer(key:get(), OVERRIDE_MAP_KEY_DESCRIPTION) == status_effect then
+      entry = value:get() --[[@as FUIStatusConditionOverrideProperty]]
+      return true
+    end
+  end)
+  return entry
+end
+
+---@param status_effect_icon_table GameDataTable<FGameplayTagBrush>
+---@param icon_tag string
+---@return FGameplayTagBrush? # The first row with the icon tag.
+function status_bar_tables.find_status_effect_icon_row(status_effect_icon_table, icon_tag)
+  local found_row = nil
+  status_effect_icon_table:ForEachRow(function(_, row)
+    if row.Tag.TagName:ToString() == icon_tag then
+      found_row = row
+      return true
+    end
+  end)
+  return found_row
+end
+
 ---@param data_asset UCPP_DA_UI_StatusCondition
 ---@param status_effect integer `eUnitStatusCondition`.
 ---@return boolean # Whether the map has an entry for the status effect.
 local function switch_on_display(data_asset, status_effect)
-  local is_found = false
-  data_asset.OverrideConditionPropertyMap:ForEach(function(key, value)
-    if property_number.read_integer(key:get(), OVERRIDE_MAP_KEY_DESCRIPTION) == status_effect then
-      local entry = value:get() --[[@as FUIStatusConditionOverrideProperty]]
-      entry.bIsDisplay = true
-      is_found = true
-      return true
-    end
-  end)
-  return is_found
+  local entry = status_bar_tables.find_display_entry(data_asset, status_effect)
+  if not entry then
+    return false
+  end
+  entry.bIsDisplay = true
+  return true
 end
 
 ---@param status_effect_icon_table GameDataTable<FGameplayTagBrush>
 ---@param icon_tag string
 ---@return boolean # Whether the table has a row with the icon tag.
 local function resize_icon(status_effect_icon_table, icon_tag)
-  local is_found = false
-  status_effect_icon_table:ForEachRow(function(_, row)
-    if row.Tag.TagName:ToString() == icon_tag then
-      -- Written through the full path from the row, the form confirmed to change the row in place.
-      row.Brush.ImageSize.X = STATUS_BAR_ICON_SIZE
-      row.Brush.ImageSize.Y = STATUS_BAR_ICON_SIZE
-      is_found = true
-      return true
-    end
-  end)
-  return is_found
+  local row = status_bar_tables.find_status_effect_icon_row(status_effect_icon_table, icon_tag)
+  if not row then
+    return false
+  end
+  -- Written through the full path from the row, the form confirmed to change the row in place.
+  row.Brush.ImageSize.X = STATUS_BAR_ICON_SIZE
+  row.Brush.ImageSize.Y = STATUS_BAR_ICON_SIZE
+  return true
 end
 
 ---@param data_asset UCPP_DA_UI_StatusCondition
@@ -147,7 +169,7 @@ end
 ---read.
 ---@param skill_effect_table GameDataTable<FSKILL_EFFECT_DATA>
 ---@return StatusBarEffectRow[]
-local function read_icon_effect_rows(skill_effect_table)
+function status_bar_tables.read_icon_effect_rows(skill_effect_table)
   ---@type StatusBarEffectRow[]
   local effect_rows = {}
   skill_effect_table:ForEachRow(function(row_name, row)
@@ -207,7 +229,7 @@ local function show_added_status_effect_icons(objects, icon_assignments)
       copied_assignments[#copied_assignments + 1] = assignment
     end
   end
-  local effect_rows = read_icon_effect_rows(objects.skill_effect_table)
+  local effect_rows = status_bar_tables.read_icon_effect_rows(objects.skill_effect_table)
   return write_matches(objects, status_bar_icons.match_effect_rows(effect_rows, copied_assignments))
 end
 

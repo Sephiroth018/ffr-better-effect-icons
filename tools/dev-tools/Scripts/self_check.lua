@@ -4,11 +4,11 @@
 local copied_row_name = require("copied_row_name")
 local dev_log = require("dev_log")
 local game_objects = require("game.game_objects")
-local property_number = require("property_number")
 local skill_icon_tag = require("skill_icon_tag")
 local skill_status_effects = require("skill_status_effects")
 local skill_tables = require("game.skill_tables")
 local status_bar_icons = require("status_bar_icons")
+local status_bar_tables = require("game.status_bar_tables")
 local undefined_status_effects = require("undefined_status_effects")
 
 local self_check = {}
@@ -23,7 +23,6 @@ local DEFEND_ICON_TAG = "UI.Unit.Condition.Guard"
 -- Brushes hold single-precision floats: 0.1 reads back as 0.10000000149.
 local FLOAT_TOLERANCE = 1e-6
 local MAX_EXAMPLES = 5
-local OVERRIDE_MAP_KEY_DESCRIPTION = "a key of DA_UI_StatusCondition.OverrideConditionPropertyMap"
 -- game_objects logs which object isn't loaded.
 local NOT_LOADED = "a game object it reads isn't loaded"
 
@@ -141,34 +140,6 @@ local function check_status_effect_icon_rows_copied(objects)
   return failures
 end
 
----@param data_asset UCPP_DA_UI_StatusCondition
----@param status_effect integer `eUnitStatusCondition`.
----@return FUIStatusConditionOverrideProperty?
-local function find_display_entry(data_asset, status_effect)
-  local entry = nil
-  data_asset.OverrideConditionPropertyMap:ForEach(function(key, value)
-    if property_number.read_integer(key:get(), OVERRIDE_MAP_KEY_DESCRIPTION) == status_effect then
-      entry = value:get() --[[@as FUIStatusConditionOverrideProperty]]
-      return true
-    end
-  end)
-  return entry
-end
-
----@param status_effect_icon_table GameDataTable<FGameplayTagBrush>
----@param icon_tag string
----@return FGameplayTagBrush?
-local function find_row_by_tag(status_effect_icon_table, icon_tag)
-  local found_row = nil
-  status_effect_icon_table:ForEachRow(function(_, row)
-    if row.Tag.TagName:ToString() == icon_tag then
-      found_row = row
-      return true
-    end
-  end)
-  return found_row
-end
-
 ---@param objects SelfCheckObjects
 ---@return string[]
 local function check_defend_shows(objects)
@@ -177,13 +148,13 @@ local function check_defend_shows(objects)
     return { NOT_LOADED }
   end
   local failures = {}
-  local entry = find_display_entry(data_asset, DEFEND_STATUS_EFFECT)
+  local entry = status_bar_tables.find_display_entry(data_asset, DEFEND_STATUS_EFFECT)
   if not entry then
     failures[#failures + 1] = ("status effect %d has no display entry"):format(DEFEND_STATUS_EFFECT)
   elseif not entry.bIsDisplay then
     failures[#failures + 1] = ("status effect %d isn't displayed"):format(DEFEND_STATUS_EFFECT)
   end
-  local row = find_row_by_tag(status_effect_icon_table, DEFEND_ICON_TAG)
+  local row = status_bar_tables.find_status_effect_icon_row(status_effect_icon_table, DEFEND_ICON_TAG)
   if not row then
     failures[#failures + 1] = "no row is tagged " .. DEFEND_ICON_TAG
   elseif not has_status_bar_icon_size(row.Brush) then
@@ -201,31 +172,20 @@ end
 local function collect_status_effects_by_icon(skill_effect_table, undefined, failures)
   ---@type table<StatusBarIcon, table<integer, true>>
   local status_effects_by_icon = {}
-  skill_effect_table:ForEachRow(function(row_name, row)
-    local effect_id = property_number.read_integer(row.ID, row_name .. ".ID")
-    local effect_type = property_number.read_integer(row.EffectType, row_name .. ".EffectType")
-    local icon = status_bar_icons.find_icon(effect_id, effect_type, function()
-      ---@type integer[]
-      local parameters = {}
-      row.ParamList:ForEach(function(index, parameter)
-        parameters[#parameters + 1] =
-          property_number.read_integer(parameter:get(), ("%s.ParamList[%d]"):format(row_name, index))
-      end)
-      return parameters
-    end)
-    if not icon then
-      return
-    end
-    local status_effect = property_number.read_integer(row.statusCondition, row_name .. ".statusCondition")
+  for _, effect_row in ipairs(status_bar_tables.read_icon_effect_rows(skill_effect_table)) do
+    local icon, status_effect = effect_row.icon, effect_row.status_effect
     status_effects_by_icon[icon] = status_effects_by_icon[icon] or {}
     if status_effect == skill_status_effects.NO_STATUS_EFFECT then
-      failures[#failures + 1] = ("skill effect %d has no status effect for %s"):format(effect_id, icon.icon_tag)
+      failures[#failures + 1] = ("skill effect %d has no status effect for %s"):format(
+        effect_row.effect_id,
+        icon.icon_tag
+      )
     elseif undefined[status_effect] then
       status_effects_by_icon[icon][status_effect] = true
     else
-      dev_log.write(("skill effect %d keeps the game's status effect %d"):format(effect_id, status_effect))
+      dev_log.write(("skill effect %d keeps the game's status effect %d"):format(effect_row.effect_id, status_effect))
     end
-  end)
+  end
   return status_effects_by_icon
 end
 
