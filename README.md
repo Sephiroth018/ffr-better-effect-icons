@@ -1,50 +1,121 @@
 # Better Effect Icons
 
-A [UE4SS](https://github.com/UE4SS-RE/RE-UE4SS) Lua mod for Final Fantasy Resonance (Steam). The game shows one generic
-icon for every ability that gives a buff or a debuff. This mod shows the icon of the status effect the ability applies
-instead, the same icon the game shows on a unit that has the effect: in the skill lists and in the battle command list.
+[![CI](https://github.com/Sephiroth018/ffr-better-effect-icons/actions/workflows/ci.yml/badge.svg)](https://github.com/Sephiroth018/ffr-better-effect-icons/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/Sephiroth018/ffr-better-effect-icons)](https://github.com/Sephiroth018/ffr-better-effect-icons/releases/latest)
+[![License](https://img.shields.io/github/license/Sephiroth018/ffr-better-effect-icons)](LICENSE)
 
-- Only abilities with the generic buff or debuff icon change; attacks, element spells and heals keep their icon.
-- An ability with several status effects shows the first one that has an icon, preferring those its target gets over
-  those its user or the user's party gets.
-- Enemy abilities change too, since the game keeps them in the same table. Passive abilities don't change.
+## Contents
 
-It also shows a status icon on a defending unit, the Defend command's shield with its remaining turns, among the other
-status icons above the unit's HP; the game hides it. Defending enemies show it too.
+- [Description](#description)
+  - [Skill icons](#skill-icons)
+  - [Status bar icons](#status-bar-icons)
+    - [Defend icon](#defend-icon)
+    - [Focus and Focus Magic icons](#focus-and-focus-magic-icons)
+    - [Element enhancement icons](#element-enhancement-icons)
+  - [Resist indications](#resist-indications)
+    - [Status effect resistance](#status-effect-resistance)
+    - [Reflect](#reflect)
+- [Installation instructions](#installation-instructions)
+  - [Requirements](#requirements)
+  - [Installation](#installation)
+  - [Updating](#updating)
+  - [Uninstalling](#uninstalling)
+- [Shout outs](#shout-outs)
+- [Building and testing](#building-and-testing)
+- [AI disclaimer](#ai-disclaimer)
+- [License](#license)
 
-Focus and Focus Magic get a status icon there as well, which the game has none for: Focus shows the Skill command's
-icon, Focus Magic the Passive command's. The number on the icon is how many more activations of the unit the buff lasts;
-actions in a bonus phase are boosted too and don't use it up. Enemies with these buffs show the icons too.
+## Description
 
-A unit whose attacks are enhanced with an element, by an item, a passive ability or a timed buff, shows that element's
-attack icon there too. A permanent enhancement shows no number; a timed one shows its remaining turns. The game lets
-several elements be active together and applies all of them; each shows its icon. An enhancement that applies to one
-skill only shows no icon.
-
-In battle, while an ability that applies status effects and deals no damage is focused, an enemy that is immune to all
-of those it would get shows "Immune", and one that resists at least one of them shows "Resisted", with the looks the
-game uses for elements, the only resistances it shows itself. Enemies that aren't analysed show nothing, as for elements.
-
-While a spell that Reflect bounces is focused, every enemy with Reflect shows the game's REFLECT logo in place of
-"Weak", "Resisted" and the like, analysed or not. Abilities, items and spells that go through Reflect show none. Every
-party member with Reflect shows the REFLECT logo too, where the game shows a broken unit's BREAK logo.
+A [UE4SS](https://github.com/UE4SS-RE/RE-UE4SS) Lua mod for Final Fantasy Resonance. Buff and debuff abilities show the
+icon of the status effect they apply instead of one generic icon. It also adds status icons for Defend, Focus, Focus
+Magic and element enhancements, and shows Immune, Resisted and Reflect on targets while an ability is focused.
 
 The mod changes the game only in memory: it changes no game file and saves nothing, so without it the game shows its own
 icons again at the next start.
 
-## Installation
+### Skill icons
 
-The mod needs UE4SS; it's tested with UE4SS's experimental 3.0.1 build. Copy the `BetterEffectIcons` folder into
-`FFRS\Binaries\Win64\ue4ss\Mods` in the game's folder. Deleting the folder removes it.
+Changes the icon of an ability that has the game's generic buff or debuff icon to the icon of the status effect it
+applies, in the skill lists and the battle command list. With several status effects, the first that has an icon is
+chosen, the target's before the user's or the party's.
+
+### Status bar icons
+
+#### Defend icon
+
+A defending unit now shows the Defend command's shield among the status icons above its HP.
+
+#### Focus and Focus Magic icons
+
+A unit with Focus shows the Skill command's icon among its status icons, one with Focus Magic the Passive command's, as
+the game has no icon for either.
+
+#### Element enhancement icons
+
+A unit whose attacks are enhanced with an element shows that element's attack icon among its status icons, whether the
+enhancement comes from an item, a passive ability or a timed buff.
+
+- A timed enhancement shows its remaining turns, a permanent one no number.
+- Several elements active together each show their icon.
+- Not shown: an enhancement that applies to one skill only.
+
+### Resist indications
+
+#### Status effect resistance
+
+While an ability that applies status effects and deals no damage is focused in battle, enemies show how they resist
+them, with the looks the game uses for elements, the only resistances it shows itself.
+
+- "Immune": the enemy is immune to all the status effects it would get.
+- "Resisted": it resists at least one of them.
+- Not shown: on enemies that aren't analysed, as for elements.
+
+#### Reflect
+
+While a spell that Reflect bounces is focused, every unit with Reflect shows the game's REFLECT logo.
+
+- Enemies show it in place of "Weak", "Resisted" and the like, analysed or not.
+- Party members show it where the game shows a broken unit's BREAK logo.
+- Not shown: for abilities, items and spells that go through Reflect.
+
+## Installation instructions
+
+### Requirements
+
+[UE4SS](https://github.com/UE4SS-RE/RE-UE4SS); the mod is tested with UE4SS's experimental 3.0.1 build.
+
+### Installation
+
+Download `BetterEffectIcons-<version>.zip` from the
+[latest release](https://github.com/Sephiroth018/ffr-better-effect-icons/releases/latest) and extract it into the game's
+install folder, the one that holds the `FFRS` folder (in Steam: right-click the game, Manage, Browse local files). The
+zip holds the folders from there down, so the mod lands in `FFRS\Binaries\Win64\ue4ss\Mods\BetterEffectIcons`.
 
 Load it after other mods that change skills or status effects (in UE4SS's `mods.txt`, list it below them): the icons
 for Focus, Focus Magic and element enhancements use status effect values that nothing else uses at the time the mod
 starts.
 
+### Updating
+
+Delete the `BetterEffectIcons` folder in `FFRS\Binaries\Win64\ue4ss\Mods`, then extract the new version's zip as above,
+so that files the new version dropped don't linger. The [changelog](CHANGELOG.md) lists what changed.
+
+### Uninstalling
+
+Delete the `BetterEffectIcons` folder in `FFRS\Binaries\Win64\ue4ss\Mods`, and its line in `mods.txt` if you added one.
+
+## Shout outs
+
+The [UE4SS](https://github.com/UE4SS-RE/RE-UE4SS) team, whose injector and Lua API the mod is built on.
+
 ## Building and testing
 
-There's nothing to build: the `BetterEffectIcons` folder is the mod. `.github/workflows/ci.yml` has the tools, their
-versions and the commands CI runs:
+The `BetterEffectIcons` folder is the mod. `.github/workflows/release.yml` builds the release zip and publishes a
+release on a tag `v<version>`. `gh workflow run release.yml --ref <branch>` is its dry run: it leaves the zip and the
+release notes as the run's artifact `release` and publishes nothing.
+
+`.github/workflows/ci.yml` has the tools, their versions and the commands CI runs:
 
 - formatting with [StyLua](https://github.com/JohnnyMorganz/StyLua): `stylua --check .`
 - static checks with [EmmyLua](https://github.com/EmmyLuaLs/emmylua-analyzer-rust):
