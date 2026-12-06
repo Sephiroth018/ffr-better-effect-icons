@@ -5,9 +5,10 @@ Makes UE4SS load only this checkout and the development tools, or the game's reg
 .DESCRIPTION
 "checkout" backs up ue4ss\UE4SS-settings.ini as UE4SS-settings.ini.installed, builds ue4ss\DevMods with junctions to
 this checkout's mod, to the development tools in tools\dev-tools and to the regular mods folder's Keybinds and shared,
-and points the ini's ModsFolderPath at DevMods, with hot reload on and every +ModsFolderPaths line commented out. A
-backup that exists already is kept: it holds the settings from before the first "checkout". The ini is read and written
-as UTF-8, as UE4SS ships it, keeping its byte order mark or lack of one and its line endings.
+and points the ini's ModsFolderPath at DevMods, with hot reload on, ControllingModsTxt empty, so that UE4SS reads
+DevMods' mods.txt, and every +ModsFolderPaths line commented out. A backup that exists already is kept: it holds the
+settings from before the first "checkout". The ini is read and written as UTF-8, as UE4SS ships it, keeping its byte
+order mark or lack of one and its line endings.
 
 "installed" moves the backup back over the ini and deletes DevMods, its junctions as links only.
 
@@ -39,6 +40,8 @@ $sharedName = "shared"
 $modsFolderPathPattern = "(?m)^([ \t]*ModsFolderPath[ \t]*=)([^\r\n]*)"
 $hotReloadPattern = "(?m)^([ \t]*EnableHotReloadSystem[ \t]*=)[^\r\n]*"
 $extraModsFolderPattern = "(?m)^[ \t]*\+ModsFolderPaths"
+# Optional: an older UE4SS build's ini may lack it.
+$controllingModsTxtPattern = "(?m)^([ \t]*ControllingModsTxt[ \t]*=)[^\r\n]*"
 
 function Remove-DevMods([string] $Folder) {
   if (-not (Test-Path -LiteralPath $Folder)) {
@@ -137,6 +140,7 @@ foreach ($name in $keybindsName, $sharedName) {
 
 # A script block, since a "$" in the path would be read as a group reference in a replacement string.
 $text = [regex]::Replace($iniText, $modsFolderPathPattern, { param($match) "$($match.Groups[1].Value) $devModsFolder" })
-$text = $text -replace $hotReloadPattern, '${1} 1' -replace $extraModsFolderPattern, ';$0'
+$text = $text -replace $hotReloadPattern, '${1} 1' -replace $controllingModsTxtPattern, '$1'
+$text = $text -replace $extraModsFolderPattern, ';$0'
 [IO.File]::WriteAllText($iniPath, $text, [Text.UTF8Encoding]::new($iniHasBom))
-Write-Host "Pointed $iniPath at $devModsFolder, with hot reload on"
+Write-Host "Pointed $iniPath at $devModsFolder, with hot reload on and no controlling mods.txt"
