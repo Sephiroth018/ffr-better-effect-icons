@@ -191,7 +191,8 @@ The checklist of a PR that touches the mod asks for Ctrl+F6 after a map load (se
 from `UE4SS.log`. It replaces the checks that the skill and status bar icons are as before, also after a map change. How
 an icon looks on screen, turn counts and the resist indication stay checks by the user.
 
-A PR that touches only `CLAUDE.md`, the README, `CHANGELOG.md`, dotfiles and dot folders has no checklist: the game loads none of them.
+A PR that touches only `CLAUDE.md`, the README, `CHANGELOG.md`, dotfiles and dot folders has no checklist: the game loads
+none of them.
 
 ## Versioning
 
@@ -211,5 +212,5 @@ A PR that touches only `CLAUDE.md`, the README, `CHANGELOG.md`, dotfiles and dot
   PR. Repository-only changes get none.
 - **The first entry is only `- Initial release`**, the one line without a kind.
 
-No release yet. Before the first release or before the repository is made public, the assumption that the LuaCATS type definitions in `types/busted/` and
-`types/luassert/` are under the MIT license is checked again (see their `SOURCE.md`).
+Before the first release or before the repository is made public, the assumption that the LuaCATS type definitions in
+`types/busted/` and `types/luassert/` are under the MIT license is checked again (see their `SOURCE.md`).
