@@ -79,12 +79,12 @@ starts.
 
 ### Updating
 
-Delete the `BetterEffectIcons` folder, then extract the new version's zip as above, so that files the new version
-dropped don't linger. The [changelog](CHANGELOG.md) lists what changed.
+Delete the `BetterEffectIcons` folder in `FFRS\Binaries\Win64\ue4ss\Mods`, then extract the new version's zip as above,
+so that files the new version dropped don't linger. The [changelog](CHANGELOG.md) lists what changed.
 
 ### Uninstalling
 
-Delete the `BetterEffectIcons` folder.
+Delete the `BetterEffectIcons` folder in `FFRS\Binaries\Win64\ue4ss\Mods`, and its line in `mods.txt` if you added one.
 
 ## Shout outs
 
