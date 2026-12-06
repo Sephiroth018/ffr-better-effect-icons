@@ -155,6 +155,52 @@ describe("select_resistance", function()
   end
 end)
 
+describe("plan_draw", function()
+  for _, case in ipairs({
+    {
+      name = "a displayed prediction that shows the looks",
+      is_displayed = true,
+      shows_looks = true,
+      sets_looks = false,
+      sets_display = false,
+    },
+    {
+      name = "a displayed prediction that shows other looks",
+      is_displayed = true,
+      shows_looks = false,
+      sets_looks = true,
+      sets_display = false,
+    },
+    {
+      name = "a hidden prediction that holds the looks",
+      is_displayed = false,
+      shows_looks = true,
+      sets_looks = true,
+      sets_display = true,
+    },
+    {
+      name = "a hidden prediction that holds other looks",
+      is_displayed = false,
+      shows_looks = false,
+      sets_looks = true,
+      sets_display = true,
+    },
+  }) do
+    it(
+      ("sets the looks: %s, bDisplay: %s, for %s"):format(
+        tostring(case.sets_looks),
+        tostring(case.sets_display),
+        case.name
+      ),
+      function()
+        local sets_looks, sets_display = resist_prediction.plan_draw(case.is_displayed, case.shows_looks)
+
+        assert.are.same({ case.sets_looks, case.sets_display }, { sets_looks, sets_display })
+      end
+    )
+  end
+end)
+
 describe("shows_party_member_reflect", function()
   it("returns true for a party member with Reflect while a reflectable skill is focused", function()
     local shows_reflect = resist_prediction.shows_party_member_reflect(FRIENDLIES, true, true)

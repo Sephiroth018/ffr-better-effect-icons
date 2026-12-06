@@ -54,6 +54,19 @@ function resist_prediction.select_resistance(
   return resists_any and HALVED or nil
 end
 
+---Plans what to write to an enemy's prediction to draw the looks `select_resistance` chose. Writing nothing when the
+---prediction already shows them ends the loop of the game's redraws, each of which calls the hook again.
+---@param is_displayed boolean Whether the prediction is displayed (`bDisplay`).
+---@param shows_looks boolean Whether it already shows the chosen looks.
+---@return boolean sets_looks
+---@return boolean sets_display # Whether to set `bDisplay`.
+function resist_prediction.plan_draw(is_displayed, shows_looks)
+  if not is_displayed then
+    return true, true
+  end
+  return not shows_looks, false
+end
+
 ---Tells whether a unit shows Reflect as a party member: a party member with Reflect, while a skill it reflects is
 ---focused. Enemies show theirs through the game's own prediction (`select_resistance`).
 ---@param relation integer `eRelation` of the unit.
