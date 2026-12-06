@@ -188,3 +188,23 @@ describe("list_status_effects", function()
     assert.are.same({ on_skill_target = {}, on_caster_side = {} }, status_effects)
   end)
 end)
+
+describe("is_listed", function()
+  ---@type table<integer, true>
+  local SKIPPED_STATUS_EFFECTS = { [HASTE] = true }
+
+  ---@type { name: string, status_effect: integer, expected: boolean }[]
+  local CASES = {
+    { name = "lists a status effect that isn't skipped", status_effect = SLOW, expected = true },
+    { name = "doesn't list a skipped status effect", status_effect = HASTE, expected = false },
+    { name = "doesn't list the status effect that means none", status_effect = NO_STATUS_EFFECT, expected = false },
+  }
+
+  for _, case in ipairs(CASES) do
+    it(case.name, function()
+      local is_listed = skill_status_effects.is_listed(case.status_effect, SKIPPED_STATUS_EFFECTS)
+
+      assert.are.equal(case.expected, is_listed)
+    end)
+  end
+end)
