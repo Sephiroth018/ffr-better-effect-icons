@@ -143,7 +143,8 @@ local function copy_skill_icon_row(objects, icon_tag)
   return is_added
 end
 
----Reads the effect rows that get an icon (status_bar_icons.find_icon); only an element enhancement's parameters are read.
+---Reads the effect rows that get an icon (status_bar_icons.find_icon); only an element enhancement's parameters are
+---read.
 ---@param skill_effect_table GameDataTable<FSKILL_EFFECT_DATA>
 ---@return StatusBarEffectRow[]
 local function read_icon_effect_rows(skill_effect_table)
