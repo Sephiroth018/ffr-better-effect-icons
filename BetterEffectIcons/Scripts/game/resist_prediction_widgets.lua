@@ -31,6 +31,8 @@ local is_hook_registered = false
 local skill_by_id = {}
 -- Whether the pass over the party's layouts is scheduled: every enemy's SetProperty would schedule one of its own.
 local is_party_update_scheduled = false
+-- Whether a layout without a break logo was logged: the hook would log it on every focus change.
+local is_missing_break_logo_logged = false
 
 ---@param data_asset UCPP_DA_BtlSkillResistPredict
 ---@param resistance integer `eResistance`.
@@ -152,7 +154,10 @@ local function create_reflect_appearance(layout)
   local canvas = layout.Canvas_Layout
   local break_logo_slot = find_slot(canvas, BREAK_LOGO_CLASS_NAME)
   if not break_logo_slot then
-    mod_log.write("a party member's layout has no break logo to place Reflect at")
+    if not is_missing_break_logo_logged then
+      mod_log.write("a party member's layout has no break logo to place Reflect at")
+      is_missing_break_logo_logged = true
+    end
     return nil
   end
   local widget_blueprint_library = game_objects.find_widget_blueprint_library()
