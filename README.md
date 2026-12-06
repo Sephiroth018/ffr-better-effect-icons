@@ -28,8 +28,8 @@
 ## Description
 
 A [UE4SS](https://github.com/UE4SS-RE/RE-UE4SS) Lua mod for Final Fantasy Resonance. Buff and debuff abilities show the
-icon of the status effect they apply instead of one generic icon. Adds status icons for Defend, Focus, Focus Magic and
-element enhancements, and shows Immune, Resisted and Reflect on targets while an ability is focused.
+icon of the status effect they apply instead of one generic icon. It also adds status icons for Defend, Focus, Focus
+Magic and element enhancements, and shows Immune, Resisted and Reflect on targets while an ability is focused.
 
 The mod changes the game only in memory: it changes no game file and saves nothing, so without it the game shows its own
 icons again at the next start.
