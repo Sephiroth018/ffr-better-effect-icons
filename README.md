@@ -34,7 +34,8 @@ icons again at the next start.
 
 ### Skill icons
 
-A buff or debuff ability shows the icon of the status effect it applies, in the skill lists and the battle command list.
+A buff or debuff ability with the game's generic icon shows the icon of the status effect it applies, in the skill lists
+and the battle command list.
 
 - With several status effects: the first that has an icon, the target's before the user's or the party's.
 - Enemy abilities change too.
@@ -68,7 +69,7 @@ enhancement comes from an item, a passive ability or a timed buff.
 ### Status effect resistance
 
 While an ability that applies status effects and deals no damage is focused in battle, enemies show how they resist
-them, with the looks the game uses for elements.
+them, with the looks the game uses for elements, the only resistances it shows itself.
 
 - "Immune": the enemy is immune to all the status effects it would get.
 - "Resisted": it resists at least one of them.
