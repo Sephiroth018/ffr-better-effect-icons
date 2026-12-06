@@ -49,8 +49,8 @@ installs busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks'
   `UE4SS-settings.ini` there, after backing it up as `UE4SS-settings.ini.installed`. `installed` restores the ini and
   deletes `DevMods`. A swap takes effect at the game's next start. Remove only a junction, never its target's contents
   (`(Get-Item <junction>).Delete()`). UE4SS writes what the mod and the development tools print to `ue4ss\UE4SS.log`.
-- **Reload the mods in a running game:** Ctrl+R, where R does nothing in the game; it picks up changed Lua files of the
-  linked folders.
+- **Reload the mods in a running game:** Ctrl+R, UE4SS's default hot reload key, where R does nothing in the game; it
+  picks up changed Lua files of the linked folders.
 - **Test a conflict with another mod:** copy that mod into `ue4ss\DevMods` after `checkout`; it is deleted at the next
   swap.
 - **Probe a battle:** Ctrl+F5 in battle logs the focused skill, each enemy's resistances to its status effects and
