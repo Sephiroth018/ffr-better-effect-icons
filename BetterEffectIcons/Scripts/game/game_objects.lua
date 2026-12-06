@@ -20,6 +20,13 @@ local WIDGET_BLUEPRINT_LIBRARY_PATH = "/Script/UMG.Default__WidgetBlueprintLibra
 game_objects.PREDICTION_WIDGET_CLASS_NAME = "WBP_BtlSkillResistPredict_C"
 local UNIT_LAYOUT_CLASS_NAME = "WBP_Btl_UnitUILayout_C"
 
+---@param data_asset UCPP_DA_UI_StatusCondition
+---@param status_effect integer `eUnitStatusCondition`.
+---@return string # `None` for a status effect without an icon.
+function game_objects.read_status_effect_icon_tag(data_asset, status_effect)
+  return data_asset:GetStatusConditionProperty(status_effect).IconTag.TagName:ToString()
+end
+
 -- The functions below cast the result: the paths name DataTables, data assets, the enum, a class and a default
 -- object, and StaticFindObject is typed as returning a plain UObject.
 

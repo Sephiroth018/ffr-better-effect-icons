@@ -55,7 +55,7 @@ function skill_icon_tables.apply_status_effect_icons(skills)
 
   local copied_count = copy_status_effect_icon_rows(status_effect_icon_table, skill_icon_table)
   local icon_tag_by_status_effect = skill_icon_tag.map_icon_tag_by_status_effect(skills, function(status_effect)
-    return data_asset:GetStatusConditionProperty(status_effect).IconTag.TagName:ToString()
+    return game_objects.read_status_effect_icon_tag(data_asset, status_effect)
   end)
   local changed_count = 0
   for _, skill in ipairs(skills) do

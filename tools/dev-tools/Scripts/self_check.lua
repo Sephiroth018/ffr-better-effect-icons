@@ -53,13 +53,6 @@ local function has_status_bar_icon_size(brush)
   return is_near(brush.ImageSize.X, STATUS_BAR_ICON_SIZE) and is_near(brush.ImageSize.Y, STATUS_BAR_ICON_SIZE)
 end
 
----@param data_asset UCPP_DA_UI_StatusCondition
----@param status_effect integer `eUnitStatusCondition`.
----@return string
-local function read_icon_tag(data_asset, status_effect)
-  return data_asset:GetStatusConditionProperty(status_effect).IconTag.TagName:ToString()
-end
-
 ---@param objects SelfCheckObjects
 ---@return string[]
 local function check_skill_icons_have_rows(objects)
@@ -93,7 +86,7 @@ local function check_skill_icons_applied(objects)
   -- The mod leaves the status effects it assigns out of a skill's status effects.
   local skills = skill_tables.list(skill_table, skill_effect_table, undefined)
   local icon_tag_by_status_effect = skill_icon_tag.map_icon_tag_by_status_effect(skills, function(status_effect)
-    return read_icon_tag(data_asset, status_effect)
+    return game_objects.read_status_effect_icon_tag(data_asset, status_effect)
   end)
   local failures = {}
   for _, skill in ipairs(skills) do
@@ -213,7 +206,7 @@ local function check_added_status_bar_icons(objects)
       failures[#failures + 1] = icon.icon_tag .. " has no status effect of its own"
     end
     for status_effect in pairs(status_effects) do
-      local icon_tag = read_icon_tag(data_asset, status_effect)
+      local icon_tag = game_objects.read_status_effect_icon_tag(data_asset, status_effect)
       if icon_tag ~= icon.icon_tag then
         failures[#failures + 1] = ("status effect %d shows %s, not %s"):format(status_effect, icon_tag, icon.icon_tag)
       end
