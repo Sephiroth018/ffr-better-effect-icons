@@ -24,15 +24,15 @@ local TARGET_KEY_FACTOR = 10
 ---@field row FSKILL_DATA
 ---@field entries CensusEntry[]
 
----@param skill Skill
 ---@param row FSKILL_DATA
+---@param row_name string
 ---@param status_effect_by_effect_id table<integer, integer?>
 ---@param undefined table<integer, true>
 ---@return CensusEntry[]
-local function list_entries(skill, row, status_effect_by_effect_id, undefined)
+local function list_entries(row, row_name, status_effect_by_effect_id, undefined)
   ---@type CensusEntry[]
   local entries = {}
-  for _, entry in ipairs(skill_tables.read_bundle_entries(row, skill.row_name)) do
+  for _, entry in ipairs(skill_tables.read_bundle_entries(row, row_name)) do
     -- An unused slot's id, -1, names no effect.
     local status_effect = status_effect_by_effect_id[entry.effect_id]
     if status_effect and skill_status_effects.is_listed(status_effect, undefined) then
@@ -186,7 +186,7 @@ function skill_effect_census.run()
   for _, skill in ipairs(skill_tables.list(skill_table, skill_effect_table, undefined)) do
     local row = skill_tables.find_row(skill_table, skill)
     census_skills[#census_skills + 1] =
-      { skill = skill, row = row, entries = list_entries(skill, row, status_effect_by_effect_id, undefined) }
+      { skill = skill, row = row, entries = list_entries(row, skill.row_name, status_effect_by_effect_id, undefined) }
   end
   table.sort(census_skills, function(a, b)
     return a.skill.id < b.skill.id
