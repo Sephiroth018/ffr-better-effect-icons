@@ -15,11 +15,6 @@ local STATUS_BAR_ICON_SIZE = 43
 -- Names a key of the data asset's map in the integer check's error.
 local OVERRIDE_MAP_KEY_DESCRIPTION = "a key of DA_UI_StatusCondition.OverrideConditionPropertyMap"
 
----An icon the mod adds and the status effect assigned to it.
----@class StatusBarIconAssignment
----@field icon StatusBarIcon
----@field status_effect integer `eUnitStatusCondition`.
-
 -- The assignments for the game session; nil until the first apply that finds every object loaded. Kept so that later
 -- applies reuse them: by then the mod's own status effects read as in use.
 ---@type StatusBarIconAssignment[]?
@@ -148,14 +143,13 @@ local function copy_skill_icon_row(objects, icon_tag)
   return is_added
 end
 
----Sets the assigned status effect on every effect row whose icon (status_bar_icons.find_icon) has one, unless the row
----keeps its own (status_bar_icons.can_set_status_effect).
+---Reads the effect rows that get an icon (status_bar_icons.find_icon); only an element enhancement's parameters are
+---read.
 ---@param skill_effect_table GameDataTable<FSKILL_EFFECT_DATA>
----@param status_effect_by_icon table<StatusBarIcon, integer>
----@return table<StatusBarIcon, true> # The icons that matched a row.
-local function set_effect_status_effects(skill_effect_table, status_effect_by_icon)
-  ---@type table<StatusBarIcon, true>
-  local matched_icons = {}
+---@return StatusBarEffectRow[]
+local function read_icon_effect_rows(skill_effect_table)
+  ---@type StatusBarEffectRow[]
+  local effect_rows = {}
   skill_effect_table:ForEachRow(function(row_name, row)
     local effect_id = property_number.read_integer(row.ID, row_name .. ".ID")
     local effect_type = property_number.read_integer(row.EffectType, row_name .. ".EffectType")
@@ -168,45 +162,32 @@ local function set_effect_status_effects(skill_effect_table, status_effect_by_ic
       end)
       return parameters
     end)
-    local status_effect = icon and status_effect_by_icon[icon]
-    if not (icon and status_effect) then
-      return
-    end
-    local current_status_effect = property_number.read_integer(row.statusCondition, row_name .. ".statusCondition")
-    if status_bar_icons.can_set_status_effect(current_status_effect, status_effect) then
-      row.statusCondition = status_effect
-      matched_icons[icon] = true
-    else
-      mod_log.write(
-        ("skill effect %d keeps its status effect %d instead of the one of the status bar icon %s"):format(
-          effect_id,
-          current_status_effect,
-          icon.icon_tag
-        )
-      )
+    if icon then
+      effect_rows[#effect_rows + 1] = {
+        row_name = row_name,
+        effect_id = effect_id,
+        status_effect = property_number.read_integer(row.statusCondition, row_name .. ".statusCondition"),
+        icon = icon,
+      }
     end
   end)
-  return matched_icons
+  return effect_rows
 end
 
 ---@param objects StatusBarObjects
----@param icon_assignments StatusBarIconAssignment[]
----@return integer # How many of the icons now show.
-local function show_added_status_effect_icons(objects, icon_assignments)
-  ---@type table<StatusBarIcon, integer>
-  local status_effect_by_icon = {}
-  for _, assignment in ipairs(icon_assignments) do
-    add_display_entry(objects.data_asset, assignment.status_effect, assignment.icon.icon_tag)
-    if copy_skill_icon_row(objects, assignment.icon.icon_tag) then
-      status_effect_by_icon[assignment.icon] = assignment.status_effect
+---@param matches StatusBarEffectRowMatches
+---@return integer # How many of the matched icons now show.
+local function write_matches(objects, matches)
+  for _, row_write in ipairs(matches.row_writes) do
+    local row = objects.skill_effect_table:FindRow(row_write.row_name)
+    if not row then
+      error(("the effect row %s is missing from the skill effect table"):format(row_write.row_name))
     end
+    row.statusCondition = row_write.status_effect
   end
-  local matched_icons = set_effect_status_effects(objects.skill_effect_table, status_effect_by_icon)
   local shown_count = 0
-  for icon in pairs(status_effect_by_icon) do
-    if not matched_icons[icon] then
-      mod_log.write(("no skill effect gets the status bar icon %s"):format(icon.icon_tag))
-    elseif resize_icon(objects.status_effect_icon_table, icon.icon_tag) then
+  for _, icon in ipairs(matches.matched_icons) do
+    if resize_icon(objects.status_effect_icon_table, icon.icon_tag) then
       shown_count = shown_count + 1
     end
   end
@@ -214,15 +195,20 @@ local function show_added_status_effect_icons(objects, icon_assignments)
 end
 
 ---@param objects StatusBarObjects
----@return StatusBarIconAssignment[]
-local function assign_icons(objects)
-  local status_effects =
-    status_bar_icons.assign_status_effects(collect_used_status_effects(objects), #status_bar_icons.ICONS)
-  local new_assignments = {}
-  for index, status_effect in ipairs(status_effects) do
-    new_assignments[index] = { icon = status_bar_icons.ICONS[index], status_effect = status_effect }
+---@param icon_assignments StatusBarIconAssignment[]
+---@return integer # How many of the icons now show.
+local function show_added_status_effect_icons(objects, icon_assignments)
+  -- Only the icons whose row is in the status effect icon table are matched.
+  ---@type StatusBarIconAssignment[]
+  local copied_assignments = {}
+  for _, assignment in ipairs(icon_assignments) do
+    add_display_entry(objects.data_asset, assignment.status_effect, assignment.icon.icon_tag)
+    if copy_skill_icon_row(objects, assignment.icon.icon_tag) then
+      copied_assignments[#copied_assignments + 1] = assignment
+    end
   end
-  return new_assignments
+  local effect_rows = read_icon_effect_rows(objects.skill_effect_table)
+  return write_matches(objects, status_bar_icons.match_effect_rows(effect_rows, copied_assignments))
 end
 
 ---Finds the objects the added icons need besides the two Defend needs.
@@ -275,7 +261,7 @@ function status_bar_tables.show_status_effect_icons()
   end
   local objects = find_objects(data_asset, status_effect_icon_table)
   if objects then
-    assignments = assignments or assign_icons(objects)
+    assignments = assignments or status_bar_icons.assign_icons(collect_used_status_effects(objects))
     shown_count = shown_count + show_added_status_effect_icons(objects, assignments)
   else
     mod_log.write("added no status effect icons")

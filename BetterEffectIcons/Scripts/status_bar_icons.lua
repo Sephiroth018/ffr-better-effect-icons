@@ -1,3 +1,4 @@
+local mod_log = require("mod_log")
 local skill_status_effects = require("skill_status_effects")
 
 local status_bar_icons = {}
@@ -97,6 +98,82 @@ function status_bar_icons.assign_status_effects(used_status_effects, count)
     error(("only %d of the %d status effects needed are free"):format(#assigned, count))
   end
   return assigned
+end
+
+---An icon the mod adds and the status effect assigned to it.
+---@class StatusBarIconAssignment
+---@field icon AnyStatusBarIcon
+---@field status_effect integer `eUnitStatusCondition`.
+
+---Pairs each icon of `ICONS` with a status effect that isn't in use (assign_status_effects).
+---@param used_status_effects table<integer, true>
+---@return StatusBarIconAssignment[] # In the order of `ICONS`.
+function status_bar_icons.assign_icons(used_status_effects)
+  local status_effects = status_bar_icons.assign_status_effects(used_status_effects, #status_bar_icons.ICONS)
+  local assignments = {}
+  for index, status_effect in ipairs(status_effects) do
+    assignments[index] = { icon = status_bar_icons.ICONS[index], status_effect = status_effect }
+  end
+  return assignments
+end
+
+---A `DT_SkillEffectData` row that gets an icon (find_icon).
+---@class StatusBarEffectRow
+---@field row_name string
+---@field effect_id integer The row's `ID`.
+---@field status_effect integer The row's `statusCondition`, `eUnitStatusCondition`.
+---@field icon AnyStatusBarIcon
+
+---A status effect to set on a `DT_SkillEffectData` row.
+---@class StatusBarRowWrite
+---@field row_name string
+---@field status_effect integer `eUnitStatusCondition`.
+
+---The effect rows that take their icon's status effect, and the icons they match.
+---@class StatusBarEffectRowMatches
+---@field row_writes StatusBarRowWrite[]
+---@field matched_icons AnyStatusBarIcon[] The icons that a written row has, in the order of the assignments.
+
+---Matches the effect rows that get an icon with the icons' status effects, and logs a row that keeps a status effect of
+---its own (can_set_status_effect) and an icon that matches no row. A row whose icon has no assignment is left alone.
+---@param effect_rows StatusBarEffectRow[]
+---@param assignments StatusBarIconAssignment[]
+---@return StatusBarEffectRowMatches
+function status_bar_icons.match_effect_rows(effect_rows, assignments)
+  ---@type table<AnyStatusBarIcon, integer?>
+  local status_effect_by_icon = {}
+  for _, assignment in ipairs(assignments) do
+    status_effect_by_icon[assignment.icon] = assignment.status_effect
+  end
+  ---@type StatusBarEffectRowMatches
+  local matches = { row_writes = {}, matched_icons = {} }
+  ---@type table<AnyStatusBarIcon, true?>
+  local is_matched = {}
+  for _, row in ipairs(effect_rows) do
+    local status_effect = status_effect_by_icon[row.icon]
+    if status_effect then
+      if status_bar_icons.can_set_status_effect(row.status_effect, status_effect) then
+        matches.row_writes[#matches.row_writes + 1] = { row_name = row.row_name, status_effect = status_effect }
+        is_matched[row.icon] = true
+      else
+        mod_log.write(
+          ("skill effect %d keeps its status effect %d instead of the one of the status bar icon %s"):format(
+            row.effect_id,
+            row.status_effect,
+            row.icon.icon_tag
+          )
+        )
+      end
+    end
+  end
+  for _, assignment in ipairs(assignments) do
+    if is_matched[assignment.icon] then
+      matches.matched_icons[#matches.matched_icons + 1] = assignment.icon
+    else
+      mod_log.write(("no skill effect gets the status bar icon %s"):format(assignment.icon.icon_tag))
+    end
+  end
+  return matches
 end
 
 return status_bar_icons
