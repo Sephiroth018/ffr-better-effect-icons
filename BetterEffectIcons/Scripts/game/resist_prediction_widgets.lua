@@ -69,6 +69,20 @@ local function find_skill(skill_id, skill_id_description)
   return skill_by_id[property_number.read_integer(skill_id, skill_id_description)]
 end
 
+---@param unit_parameter UCPP_BtlUnitParameter
+---@param status_effects integer[]
+---@return integer[] # The unit's resistance to each status effect.
+local function read_resistances(unit_parameter, status_effects)
+  local resistances = {}
+  for _, status_effect in ipairs(status_effects) do
+    resistances[#resistances + 1] = property_number.read_integer(
+      unit_parameter:GetResistanceToStatusCondition(status_effect),
+      ("the resistance to status effect %d"):format(status_effect)
+    )
+  end
+  return resistances
+end
+
 ---Shows the enemy's Reflect of the focused skill, over the game's own indication, or its resistance to the skill's
 ---status effects, when the game shows nothing.
 ---@param widget UWBP_BtlSkillResistPredict_C
@@ -93,15 +107,8 @@ local function show_resist_prediction(widget)
     skill.deals_damage,
     unit.bIsAnalyzed,
     function()
-      local resistances = {}
       -- The caster's side's status effects can't land on the enemy.
-      for _, status_effect in ipairs(skill.status_effects.on_skill_target) do
-        resistances[#resistances + 1] = property_number.read_integer(
-          unit.BtlUnitParam:GetResistanceToStatusCondition(status_effect),
-          ("the resistance to status effect %d"):format(status_effect)
-        )
-      end
-      return resistances
+      return read_resistances(unit.BtlUnitParam, skill.status_effects.on_skill_target)
     end
   )
   if not resistance then
@@ -112,8 +119,11 @@ local function show_resist_prediction(widget)
     return
   end
   local predict_property = find_predict_property(data_asset, resistance)
-  local sets_looks, sets_display =
-    resist_prediction.plan_draw(view_model.bDisplay, shows_predict_property(view_model, predict_property))
+  -- Hidden, the looks it holds don't count.
+  local sets_looks, sets_display = resist_prediction.plan_draw(
+    view_model.bDisplay,
+    view_model.bDisplay and shows_predict_property(view_model, predict_property)
+  )
   if sets_looks then
     view_model.PredictProperty = predict_property
     view_model:K2_BroadcastFieldValueChanged({ FieldName = FName("PredictProperty") })
