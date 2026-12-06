@@ -28,8 +28,8 @@ doesn't apply.
 - **A game module is a thin adapter:** it reads the game's objects into plain data and writes back what a pure module
   decided. It isn't a general layer over UE4SS's API: faking that in busted would encode assumptions only the game
   confirms.
-- **Every apply is repeatable:** it runs at the mod's start and after every map load, since the game may reload its
-  tables.
+- **Every apply is repeatable:** it runs at the mod's start, after a hot reload too, and after every map load, since
+  the game may reload its tables.
 - **`tools/dev-tools/` holds the development tools**, a second UE4SS mod, loaded as `BetterEffectIconsDevTools`. UE4SS
   runs each mod in a Lua state of its own, so they share no state with the mod. They put the mod's `Scripts/` folder
   first on their module path, so a module name of theirs must differ from every module of the mod.
@@ -157,14 +157,15 @@ Confirmed in the running game.
   whether the hook is registered, since `RegisterHook` adds a second hook on a second call; the skills by id from the
   last apply, since reading the skill table on every focus change would be too slow; whether the pass over the party's
   layouts is scheduled, since every enemy's `SetProperty` calls the hook and one pass per tick is enough; and whether
-  a layout without a break logo was logged, since the log would repeat on every focus change.
+  a layout without a break logo was logged, since the log would repeat on every focus change. Apart from the hook, a
+  hot reload needs nothing for them: the apply at the mod's start fills the skills by id again.
 
 ## Hot reload
 
 Confirmed in the running game.
 
 - A hot reload (Ctrl+R, or "Restart All Mods" on UE4SS's console) throws away the mod's Lua state and runs `main.lua`
-  again, while the game keeps what the mod wrote. The mod behaves after it as after a game start.
+  again, while the game keeps what the mod wrote.
 - UE4SS removes a reloaded mod's `RegisterHook`, `RegisterLoadMapPostHook` and `NotifyOnNewObject` callbacks: nothing
   is registered twice, and no callback calls into the old Lua state. `ModRef.OnUnload` isn't needed.
 
