@@ -27,19 +27,24 @@ end
 ---@param is_game_indication_shown boolean Whether the game already shows an indication on the enemy.
 ---@param deals_damage boolean
 ---@param is_analysed boolean Whether the enemy is analysed.
----@param resistances integer[] The enemy's resistances to the skill's status effects.
+---@param read_resistances fun(): integer[] Reads the enemy's resistances to the skill's status effects; called only when
+---they decide.
 ---@return integer? # `eResistance`; nil when the enemy shows nothing.
 function resist_prediction.select_resistance(
   is_reflected,
   is_game_indication_shown,
   deals_damage,
   is_analysed,
-  resistances
+  read_resistances
 )
   if is_reflected then
     return REFLECT
   end
-  if is_game_indication_shown or deals_damage or not is_analysed or #resistances == 0 then
+  if is_game_indication_shown or deals_damage or not is_analysed then
+    return nil
+  end
+  local resistances = read_resistances()
+  if #resistances == 0 then
     return nil
   end
   local is_immune_to_all = true

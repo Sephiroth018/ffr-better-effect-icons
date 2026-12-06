@@ -82,21 +82,23 @@ local function show_resist_prediction(widget)
   if not (skill and unit and unit:IsValid() and unit.BtlUnitParam:IsValid()) then
     return
   end
-  local resistances = {}
-  -- The caster's side's status effects can't land on the enemy.
-  for _, status_effect in ipairs(skill.status_effects.on_skill_target) do
-    resistances[#resistances + 1] = property_number.read_integer(
-      unit.BtlUnitParam:GetResistanceToStatusCondition(status_effect),
-      ("the resistance to status effect %d"):format(status_effect)
-    )
-  end
   local is_reflected = skill.is_reflectable and unit.BtlUnitParam:HasStatusCondition(REFLECT_STATUS_EFFECT)
   local resistance = resist_prediction.select_resistance(
     is_reflected,
     view_model.bDisplay,
     skill.deals_damage,
     unit.bIsAnalyzed,
-    resistances
+    function()
+      local resistances = {}
+      -- The caster's side's status effects can't land on the enemy.
+      for _, status_effect in ipairs(skill.status_effects.on_skill_target) do
+        resistances[#resistances + 1] = property_number.read_integer(
+          unit.BtlUnitParam:GetResistanceToStatusCondition(status_effect),
+          ("the resistance to status effect %d"):format(status_effect)
+        )
+      end
+      return resistances
+    end
   )
   if not resistance then
     return
