@@ -12,12 +12,10 @@ local SET_PROPERTY_FUNCTION_PATH =
 local VIEW_MODEL_CLASS_PATH = "/Script/mucha.CPP_VM_BtlSkillResistPredict"
 -- Names a key of the data asset's map in the integer check's error.
 local TYPE_PROPERTY_MAP_KEY_DESCRIPTION = "a key of DA_BtlSkillResistPredict.TypePropertyMap"
--- The class names of an enemy's prediction widget, its appearance widget (which the mod also creates over party
--- members), and the break logo over a unit, whose place the mod's widget takes.
-local PREDICTION_WIDGET_CLASS_NAME = "WBP_BtlSkillResistPredict_C"
+-- The class names of the prediction widget's appearance widget, which the mod also creates over party members, and
+-- the break logo over a unit, whose place the mod's widget takes.
 local APPEARANCE_CLASS_NAME = "WBP_BtlSkillResistPredictAppearance_C"
 local BREAK_LOGO_CLASS_NAME = "WBP_Btl_Logo_Break_C"
-local UNIT_LAYOUT_CLASS_NAME = "WBP_Btl_UnitUILayout_C"
 -- ESlateVisibility's values: HitTestInvisible leaves clicks to the unit below.
 local COLLAPSED = 1
 local HIT_TEST_INVISIBLE = 3
@@ -227,8 +225,7 @@ local function update_party_member(layout)
 end
 
 local function update_party_members()
-  -- FindAllOf returns instances of the class it names.
-  local layouts = FindAllOf(UNIT_LAYOUT_CLASS_NAME) --[[@as UWBP_Btl_UnitUILayout_C[]?]]
+  local layouts = game_objects.find_unit_layouts()
   if not layouts then
     return
   end
@@ -248,7 +245,7 @@ local function on_set_property(context)
     return
   end
   local widget = widget_tree:GetOuter()
-  if not (widget:IsValid() and get_class_name(widget) == PREDICTION_WIDGET_CLASS_NAME) then
+  if not (widget:IsValid() and get_class_name(widget) == game_objects.PREDICTION_WIDGET_CLASS_NAME) then
     return
   end
   -- On the next tick, once the game's own call has set the view model.

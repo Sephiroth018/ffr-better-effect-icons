@@ -16,6 +16,9 @@ local RESIST_PREDICTION_DATA_ASSET_PATH =
 local RESIST_PREDICTION_APPEARANCE_CLASS_PATH =
   "/Game/UI/Battle/Skill/Resist/Predict/Widget/WBP_BtlSkillResistPredictAppearance.WBP_BtlSkillResistPredictAppearance_C"
 local WIDGET_BLUEPRINT_LIBRARY_PATH = "/Script/UMG.Default__WidgetBlueprintLibrary"
+-- The class names of an enemy's prediction widget and a unit's layout.
+game_objects.PREDICTION_WIDGET_CLASS_NAME = "WBP_BtlSkillResistPredict_C"
+local UNIT_LAYOUT_CLASS_NAME = "WBP_Btl_UnitUILayout_C"
 
 -- The functions below cast the result: the paths name DataTables, data assets, the enum, a class and a default
 -- object, and StaticFindObject is typed as returning a plain UObject.
@@ -74,6 +77,19 @@ end
 ---@return UWidgetBlueprintLibrary?
 function game_objects.find_widget_blueprint_library()
   return find_loaded_object(WIDGET_BLUEPRINT_LIBRARY_PATH) --[[@as UWidgetBlueprintLibrary?]]
+end
+
+-- The functions below cast the result: FindAllOf returns instances of the class it names. It returns nil outside a
+-- battle, which isn't logged.
+
+---@return UWBP_BtlSkillResistPredict_C[]?
+function game_objects.find_prediction_widgets()
+  return FindAllOf(game_objects.PREDICTION_WIDGET_CLASS_NAME) --[[@as UWBP_BtlSkillResistPredict_C[]?]]
+end
+
+---@return UWBP_Btl_UnitUILayout_C[]?
+function game_objects.find_unit_layouts()
+  return FindAllOf(UNIT_LAYOUT_CLASS_NAME) --[[@as UWBP_Btl_UnitUILayout_C[]?]]
 end
 
 return game_objects

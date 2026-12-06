@@ -158,7 +158,7 @@ end
 ---Logs the battle's enemies, focused skill and unit layouts; it calls the game's functions, so it runs on the game
 ---thread.
 function resist_probe.log_battle()
-  local widgets = FindAllOf("WBP_BtlSkillResistPredict_C")
+  local widgets = game_objects.find_prediction_widgets()
   if not widgets then
     dev_log.write("no prediction widgets: not in battle")
     return
@@ -178,11 +178,9 @@ function resist_probe.log_battle()
     skill_by_id[skill.id] = skill
   end
   for _, widget in ipairs(widgets) do
-    -- FindAllOf returns instances of the class it names.
-    dev_log.write(describe_prediction(widget --[[@as UWBP_BtlSkillResistPredict_C]], skill_by_id))
+    dev_log.write(describe_prediction(widget, skill_by_id))
   end
-  -- FindAllOf returns instances of the class it names.
-  local layouts = FindAllOf("WBP_Btl_UnitUILayout_C") --[[@as UWBP_Btl_UnitUILayout_C[]?]]
+  local layouts = game_objects.find_unit_layouts()
   if not layouts then
     dev_log.write("no unit layouts")
     return
