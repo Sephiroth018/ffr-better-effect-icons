@@ -16,7 +16,8 @@ local STATUS_BAR_ICON_SIZE = 43
 local OVERRIDE_MAP_KEY_DESCRIPTION = "a key of DA_UI_StatusCondition.OverrideConditionPropertyMap"
 
 -- The assignments for the game session; nil until the first apply that finds every object loaded. Kept so that later
--- applies reuse them: by then the mod's own status effects read as in use.
+-- applies reuse them: by then the mod's own status effects read as in use. The first apply after a hot reload takes
+-- them back from the data asset.
 ---@type StatusBarIconAssignment[]?
 local assignments = nil
 
@@ -103,18 +104,25 @@ local function show_status_effect_icon(data_asset, status_effect_icon_table, sta
   return true
 end
 
+---@param status_effect_enum UEnum
+---@return table<integer, true> # The enum's values.
+local function read_defined_status_effects(status_effect_enum)
+  ---@type table<integer, true>
+  local defined_status_effects = {}
+  ---@param _ FName
+  ---@param value integer
+  status_effect_enum:ForEachName(function(_, value)
+    defined_status_effects[value] = true
+  end)
+  return defined_status_effects
+end
+
 ---Collects the status effects the game and other mods use: the enum's values, the data asset's entries and the
 ---status effects of the effect and skill rows.
 ---@param objects StatusBarObjects
 ---@return table<integer, true>
 local function collect_used_status_effects(objects)
-  ---@type table<integer, true>
-  local used_status_effects = {}
-  ---@param _ FName
-  ---@param value integer
-  objects.status_effect_enum:ForEachName(function(_, value)
-    used_status_effects[value] = true
-  end)
+  local used_status_effects = read_defined_status_effects(objects.status_effect_enum)
   objects.data_asset.OverrideConditionPropertyMap:ForEach(function(key)
     used_status_effects[property_number.read_integer(key:get(), OVERRIDE_MAP_KEY_DESCRIPTION)] = true
   end)
@@ -125,6 +133,23 @@ local function collect_used_status_effects(objects)
     used_status_effects[property_number.read_integer(row.statusCondition, row_name .. ".statusCondition")] = true
   end)
   return used_status_effects
+end
+
+---Reads the status effects an earlier Lua state of the mod assigned, before a hot reload
+---(status_bar_icons.find_earlier_status_effects).
+---@param objects StatusBarObjects
+---@return table<string, integer?> # By icon tag.
+local function read_earlier_status_effects(objects)
+  ---@type StatusEffectDisplayEntry[]
+  local entries = {}
+  objects.data_asset.OverrideConditionPropertyMap:ForEach(function(key, value)
+    local entry = value:get() --[[@as FUIStatusConditionOverrideProperty]]
+    entries[#entries + 1] = {
+      status_effect = property_number.read_integer(key:get(), OVERRIDE_MAP_KEY_DESCRIPTION),
+      icon_tag = entry.IconTag.TagName:ToString(),
+    }
+  end)
+  return status_bar_icons.find_earlier_status_effects(entries, read_defined_status_effects(objects.status_effect_enum))
 end
 
 ---@param data_asset UCPP_DA_UI_StatusCondition
@@ -285,7 +310,8 @@ function status_bar_tables.show_status_effect_icons()
   end
   local objects = find_objects(data_asset, status_effect_icon_table)
   if objects then
-    assignments = assignments or status_bar_icons.assign_icons(collect_used_status_effects(objects))
+    assignments = assignments
+      or status_bar_icons.assign_icons(collect_used_status_effects(objects), read_earlier_status_effects(objects))
     shown_count = shown_count + show_added_status_effect_icons(objects, assignments)
   else
     mod_log.write("added no status effect icons")
