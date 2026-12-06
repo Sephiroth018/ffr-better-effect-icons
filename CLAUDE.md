@@ -49,6 +49,8 @@ installs busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks'
   `UE4SS-settings.ini` there, after backing it up as `UE4SS-settings.ini.installed`. `installed` restores the ini and
   deletes `DevMods`. A swap takes effect at the game's next start. Remove only a junction, never its target's contents
   (`(Get-Item <junction>).Delete()`). UE4SS writes what the mod and the development tools print to `ue4ss\UE4SS.log`.
+- **Reload the mods in a running game:** Ctrl+R, where R does nothing in the game; it picks up changed Lua files of the
+  linked folders.
 - **Test a conflict with another mod:** copy that mod into `ue4ss\DevMods` after `checkout`; it is deleted at the next
   swap.
 - **Probe a battle:** Ctrl+F5 in battle logs the focused skill, each enemy's resistances to its status effects and
@@ -121,9 +123,10 @@ Confirmed in the running game, except the assumption about 255.
 - The status bar is applied before the skill icons, so the skill icons' copy of Defend's row carries the status bar's
   image size.
 - The assignment is module-level state of `status_bar_tables`, kept for the game session; an exception to "No mutable
-  module-level state". Recovering it from the data asset on every apply would be more logic for the same result.
-- A UE4SS Lua restart in a running game loses the assignment: the mod's old values read as in use, new ones are
-  assigned, and the old ones are no longer skipped. Restart the game instead.
+  module-level state". The first assignment of a Lua state takes the status effects of the data asset's entries with an
+  icon's tag, which a hot reload leaves behind. Reading them on every apply would break the icons if the game reloaded
+  the data asset but not the effect rows; recovering from the effect rows can't tell the mod's values from another's.
+- An icon removed from the mod's list leaves its entry in the data asset until the game restarts.
 
 ## Resist indication
 
@@ -141,7 +144,8 @@ Confirmed in the running game.
 - A `ReflectPenetration` buff on the caster (effect type 62) is ignored: it couldn't be tested, and the mod shows
   Reflect for a spell that then goes through.
 - The game calls the appearance widget's `SetProperty` on every change of the focused skill. The widget class loads
-  only with a battle, which doesn't start with a map load, so the hook waits for the first view model.
+  only with a battle, which doesn't start with a map load, so the hook waits for the first view model. The mod's start
+  tries it once too: a hot reload in a battle creates no view model.
 - Calling the prediction widget's `SetDisplay` or `SetProperty` to draw an indication draws nothing and calls the hook
   again on every tick. The mod writes the view model's fields and announces them instead.
 - A party member's layout (`WBP_Btl_UnitUILayout_C`) has no prediction widget, so the mod creates the game's
@@ -154,6 +158,15 @@ Confirmed in the running game.
   last apply, since reading the skill table on every focus change would be too slow; whether the pass over the party's
   layouts is scheduled, since every enemy's `SetProperty` calls the hook and one pass per tick is enough; and whether
   a layout without a break logo was logged, since the log would repeat on every focus change.
+
+## Hot reload
+
+Confirmed in the running game.
+
+- A hot reload (Ctrl+R, or "Restart All Mods" on UE4SS's console) throws away the mod's Lua state and runs `main.lua`
+  again, while the game keeps what the mod wrote. The mod behaves after it as after a game start.
+- UE4SS removes a reloaded mod's `RegisterHook`, `RegisterLoadMapPostHook` and `NotifyOnNewObject` callbacks: nothing
+  is registered twice, and no callback calls into the old Lua state. `ModRef.OnUnload` isn't needed.
 
 ## Knowledge sources
 
