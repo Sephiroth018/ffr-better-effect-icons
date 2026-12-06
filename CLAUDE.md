@@ -59,6 +59,9 @@ installs busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks'
   writes (`self_check` of the development tools).
 - **Census of skill effect targets:** Ctrl+F7 after a map load logs who the skills' status effects target
   (`skill_effect_census` of the development tools).
+- **Dry run of a release:** `gh workflow run release.yml --ref <branch>` builds the release zip and the notes from the
+  branch, as the run's artifact `release`, and publishes nothing; `gh run download <run id> --name release` fetches it.
+  A ready PR that changes `release.yml` runs it too.
 
 ## Game and runtime constraints
 
@@ -202,6 +205,12 @@ none of them.
   report can name it from `UE4SS.log`.
 - **A release is a deliberate act:** a release PR sets `mod_version` and renames the changelog's "Unreleased" heading to
   the version; then a tag `v<version>` is pushed on its merge commit, only on the user's go-ahead.
+- **The tag publishes the GitHub Release** (`release.yml`): titled with the version, the version's changelog lines as
+  notes, and `BetterEffectIcons-<version>.zip`. The run fails unless the tag is `v` plus `mod_version`, the changelog's
+  top heading is the version and the tagged commit is on `main`. Nexus Mods gets the same zip and lines by hand.
+- **The zip mirrors the game's install folder,** `FFRS/Binaries/Win64/ue4ss/Mods/BetterEffectIcons/`, so that a part
+  outside `Mods` can join it. The mod folder holds copies of `README.md`, `CHANGELOG.md` and `LICENSE` too: at the
+  zip's root they would land in the game's root, among other mods' files.
 - **`CHANGELOG.md` is for players and is pasted to Nexus Mods,** so it has no dates (the tag has them), no issue numbers
   and no subheadings: a `## <version>` heading per version, newest on top, below `## Unreleased` while there are
   unreleased entries.
