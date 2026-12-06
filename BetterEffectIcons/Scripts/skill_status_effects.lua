@@ -28,6 +28,14 @@ local function is_on_caster_side(entry)
     or (entry.target_type == TARGET_TYPE_GROUP and entry.target_relation == skill_status_effects.RELATION_FRIENDLIES)
 end
 
+---Says whether a status effect goes into a skill's lists: it's neither none nor skipped.
+---@param status_effect integer `eUnitStatusCondition`.
+---@param skipped_status_effects table<integer, true?>
+---@return boolean
+function skill_status_effects.is_listed(status_effect, skipped_status_effects)
+  return status_effect ~= skill_status_effects.NO_STATUS_EFFECT and not skipped_status_effects[status_effect]
+end
+
 ---Lists a skill's status effects by who gets them: its own, then its effects'.
 ---@param own_status_effect integer The skill's own status effect (`eUnitStatusCondition`).
 ---@param entries SkillEffectBundleEntry[] The skill's bundle entries in slot order.
@@ -45,11 +53,7 @@ function skill_status_effects.list_status_effects(
   ---@param list integer[]
   ---@param status_effect integer?
   local function add(list, status_effect)
-    if
-      status_effect
-      and status_effect ~= skill_status_effects.NO_STATUS_EFFECT
-      and not skipped_status_effects[status_effect]
-    then
+    if status_effect and skill_status_effects.is_listed(status_effect, skipped_status_effects) then
       list[#list + 1] = status_effect
     end
   end
