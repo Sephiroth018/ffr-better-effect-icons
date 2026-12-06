@@ -118,6 +118,8 @@ Confirmed in the running game, except the assumption about 255.
   image size.
 - The assignment is module-level state of `status_bar_tables`, kept for the game session; an exception to "No mutable
   module-level state". Recovering it from the data asset on every apply would be more logic for the same result.
+- A UE4SS Lua restart in a running game loses the assignment: the mod's old values read as in use, new ones are
+  assigned, and the old ones are no longer skipped. Restart the game instead.
 
 ## Resist indication
 

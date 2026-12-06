@@ -66,6 +66,8 @@ local function switch_on_display(data_asset, status_effect)
   if not entry then
     return false
   end
+  -- The game honours bIsDisplay only while bOverrideDisplay is set.
+  entry.bOverrideDisplay = true
   entry.bIsDisplay = true
   return true
 end

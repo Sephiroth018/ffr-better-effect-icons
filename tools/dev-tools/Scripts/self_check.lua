@@ -151,8 +151,13 @@ local function check_defend_shows(objects)
   local entry = status_bar_tables.find_display_entry(data_asset, DEFEND_STATUS_EFFECT)
   if not entry then
     failures[#failures + 1] = ("status effect %d has no display entry"):format(DEFEND_STATUS_EFFECT)
-  elseif not entry.bIsDisplay then
-    failures[#failures + 1] = ("status effect %d isn't displayed"):format(DEFEND_STATUS_EFFECT)
+  else
+    if not entry.bOverrideDisplay then
+      failures[#failures + 1] = ("status effect %d doesn't override the display"):format(DEFEND_STATUS_EFFECT)
+    end
+    if not entry.bIsDisplay then
+      failures[#failures + 1] = ("status effect %d isn't displayed"):format(DEFEND_STATUS_EFFECT)
+    end
   end
   local row = status_bar_tables.find_status_effect_icon_row(status_effect_icon_table, DEFEND_ICON_TAG)
   if not row then
