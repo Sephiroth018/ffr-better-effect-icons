@@ -191,10 +191,25 @@ The checklist of a PR that touches the mod asks for Ctrl+F6 after a map load (se
 from `UE4SS.log`. It replaces the checks that the skill and status bar icons are as before, also after a map change. How
 an icon looks on screen, turn counts and the resist indication stay checks by the user.
 
-A PR that touches only `CLAUDE.md`, the README, dotfiles and dot folders has no checklist: the game loads none of them.
+A PR that touches only `CLAUDE.md`, the README, `CHANGELOG.md`, dotfiles and dot folders has no checklist: the game loads
+none of them.
 
 ## Versioning
 
-None yet, and no releases: both are decided before the first version that's given to anyone. Before the first release
-or before the repository is made public, the assumption that the LuaCATS type definitions in `types/busted/` and
-`types/luassert/` are under the MIT license is checked again (see their `SOURCE.md`).
+- **SemVer, from `1.0.0`:** patch is a fix, minor a new icon or indication, major a change that needs more from the
+  player than replacing the files.
+- **`mod_version` holds the last released version**, the one place in the tree; the mod logs it at its start, so a bug
+  report can name it from `UE4SS.log`.
+- **A release is a deliberate act:** a release PR sets `mod_version` and renames the changelog's "Unreleased" heading to
+  the version; then a tag `v<version>` is pushed on its merge commit, only on the user's go-ahead.
+- **`CHANGELOG.md` is for players and is pasted to Nexus Mods,** so it has no dates (the tag has them), no issue numbers
+  and no subheadings: a `## <version>` heading per version, newest on top, below `## Unreleased` while there are
+  unreleased entries.
+- **One line per change the player sees, in telegraph style:** a noun phrase without a trailing period, nothing on how
+  or why, starting with its kind, `Added:`, `Changed:`, `Fixed:` or `Removed:`, in that order within a version
+  (`- Fixed: Focus icon missing after a map change`). On Nexus Mods the lines are pasted without the leading `- `.
+- **The PR that changes what the player sees adds its line under "Unreleased"**, written by Claude and reviewed with the
+  PR. Repository-only changes get none.
+
+Before the first release or before the repository is made public, the assumption that the LuaCATS type definitions in
+`types/busted/` and `types/luassert/` are under the MIT license is checked again (see their `SOURCE.md`).

@@ -1,3 +1,5 @@
+local mod_log = require("mod_log")
+local mod_version = require("mod_version")
 local resist_prediction_widgets = require("game.resist_prediction_widgets")
 local skill_icon_tables = require("game.skill_icon_tables")
 local skill_tables = require("game.skill_tables")
@@ -10,6 +12,8 @@ local function apply_changes()
   skill_icon_tables.apply_status_effect_icons(skills)
   resist_prediction_widgets.set_skills(skills)
 end
+
+mod_log.write("version " .. mod_version.current)
 
 -- The tables are loaded only with the first map, and the game may reload them on a map change.
 ExecuteInGameThread(apply_changes)
