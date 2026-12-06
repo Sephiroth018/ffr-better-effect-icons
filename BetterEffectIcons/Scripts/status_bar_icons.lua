@@ -99,4 +99,70 @@ function status_bar_icons.assign_status_effects(used_status_effects, count)
   return assigned
 end
 
+---An icon the mod adds and the status effect assigned to it.
+---@class StatusBarIconAssignment
+---@field icon AnyStatusBarIcon
+---@field status_effect integer `eUnitStatusCondition`.
+
+---Pairs each icon of `ICONS` with a status effect that isn't in use (assign_status_effects).
+---@param used_status_effects table<integer, true>
+---@return StatusBarIconAssignment[] # In the order of `ICONS`.
+function status_bar_icons.assign_icons(used_status_effects)
+  local status_effects = status_bar_icons.assign_status_effects(used_status_effects, #status_bar_icons.ICONS)
+  local assignments = {}
+  for index, status_effect in ipairs(status_effects) do
+    assignments[index] = { icon = status_bar_icons.ICONS[index], status_effect = status_effect }
+  end
+  return assignments
+end
+
+---A `DT_SkillEffectData` row that gets an icon (find_icon).
+---@class StatusBarEffectRow
+---@field row_name string
+---@field effect_id integer The row's `ID`.
+---@field status_effect integer The row's `statusCondition`, `eUnitStatusCondition`.
+---@field icon AnyStatusBarIcon
+
+---A status effect to set on a `DT_SkillEffectData` row.
+---@class StatusBarRowWrite
+---@field row_name string
+---@field status_effect integer `eUnitStatusCondition`.
+
+---What the status bar step changes in the effect rows.
+---@class StatusBarPlan
+---@field row_writes StatusBarRowWrite[]
+---@field kept_rows StatusBarEffectRow[] The rows that keep a status effect of their own (can_set_status_effect).
+---@field matched_icons AnyStatusBarIcon[] The icons that a written row has, in the order of the assignments.
+---@field unmatched_icons AnyStatusBarIcon[] The icons that no written row has, in the order of the assignments.
+
+---Plans the status effects of the effect rows that get an icon; a row whose icon has no assignment is left alone.
+---@param effect_rows StatusBarEffectRow[]
+---@param assignments StatusBarIconAssignment[]
+---@return StatusBarPlan
+function status_bar_icons.plan_status_effects(effect_rows, assignments)
+  ---@type table<AnyStatusBarIcon, integer?>
+  local status_effect_by_icon = {}
+  for _, assignment in ipairs(assignments) do
+    status_effect_by_icon[assignment.icon] = assignment.status_effect
+  end
+  ---@type StatusBarPlan
+  local plan = { row_writes = {}, kept_rows = {}, matched_icons = {}, unmatched_icons = {} }
+  ---@type table<AnyStatusBarIcon, true>
+  local is_matched = {}
+  for _, row in ipairs(effect_rows) do
+    local status_effect = status_effect_by_icon[row.icon]
+    if status_effect and status_bar_icons.can_set_status_effect(row.status_effect, status_effect) then
+      plan.row_writes[#plan.row_writes + 1] = { row_name = row.row_name, status_effect = status_effect }
+      is_matched[row.icon] = true
+    elseif status_effect then
+      plan.kept_rows[#plan.kept_rows + 1] = row
+    end
+  end
+  for _, assignment in ipairs(assignments) do
+    local icons = is_matched[assignment.icon] and plan.matched_icons or plan.unmatched_icons
+    icons[#icons + 1] = assignment.icon
+  end
+  return plan
+end
+
 return status_bar_icons

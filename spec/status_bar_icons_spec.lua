@@ -111,3 +111,142 @@ describe("assign_status_effects", function()
     end, "only 253 of the 254 status effects needed are free")
   end)
 end)
+
+describe("assign_icons", function()
+  it("pairs the icons with free status effects, highest first", function()
+    local assignments = status_bar_icons.assign_icons({})
+
+    assert.are.same({
+      { icon = status_bar_icons.ICONS[1], status_effect = 254 },
+      { icon = status_bar_icons.ICONS[2], status_effect = 253 },
+    }, { assignments[1], assignments[2] })
+  end)
+
+  it("pairs every icon of ICONS", function()
+    local assignments = status_bar_icons.assign_icons({})
+
+    assert.are.equal(#status_bar_icons.ICONS, #assignments)
+  end)
+
+  it("skips used status effects", function()
+    local assignments = status_bar_icons.assign_icons({ [253] = true })
+
+    assert.are.same({
+      { icon = status_bar_icons.ICONS[1], status_effect = 254 },
+      { icon = status_bar_icons.ICONS[2], status_effect = 252 },
+    }, { assignments[1], assignments[2] })
+  end)
+end)
+
+describe("plan_status_effects", function()
+  -- The planner matches icons by identity, so these needn't be entries of ICONS.
+  ---@type EffectIdStatusBarIcon
+  local focus_icon = { kind = "effect_id", icon_tag = "UI.Skill.Command.Icon.Skill", effect_id = FOCUS_EFFECT_ID }
+  ---@type ElementStatusBarIcon
+  local fire_icon = { kind = "element", icon_tag = "UI.Skill.Action.Icon.Fire", element = FIRE }
+  local FOCUS_STATUS_EFFECT = 254
+  local FIRE_STATUS_EFFECT = 253
+  local OWN_STATUS_EFFECT = 33
+  ---@type StatusBarIconAssignment[]
+  local assignments = {
+    { icon = focus_icon, status_effect = FOCUS_STATUS_EFFECT },
+    { icon = fire_icon, status_effect = FIRE_STATUS_EFFECT },
+  }
+
+  ---@param row_name string
+  ---@param status_effect integer
+  ---@param icon AnyStatusBarIcon
+  ---@return StatusBarEffectRow
+  local function effect_row(row_name, status_effect, icon)
+    return { row_name = row_name, effect_id = 1, status_effect = status_effect, icon = icon }
+  end
+
+  it("writes the assigned status effect on a row without a status effect", function()
+    local plan = status_bar_icons.plan_status_effects({ effect_row("Focus", 0, focus_icon) }, assignments)
+
+    assert.are.same({ { row_name = "Focus", status_effect = FOCUS_STATUS_EFFECT } }, plan.row_writes)
+  end)
+
+  it("matches the icon of a row without a status effect", function()
+    local plan = status_bar_icons.plan_status_effects({ effect_row("Focus", 0, focus_icon) }, assignments)
+
+    assert.are.same({ focus_icon }, plan.matched_icons)
+  end)
+
+  it("writes the assigned status effect on a row that already has it", function()
+    local plan =
+      status_bar_icons.plan_status_effects({ effect_row("Focus", FOCUS_STATUS_EFFECT, focus_icon) }, assignments)
+
+    assert.are.same({ { row_name = "Focus", status_effect = FOCUS_STATUS_EFFECT } }, plan.row_writes)
+  end)
+
+  it("matches the icon of a row that already has the assigned status effect", function()
+    local plan =
+      status_bar_icons.plan_status_effects({ effect_row("Focus", FOCUS_STATUS_EFFECT, focus_icon) }, assignments)
+
+    assert.are.same({ focus_icon }, plan.matched_icons)
+  end)
+
+  it("keeps a row with another status effect instead of writing it", function()
+    local row = effect_row("Focus", OWN_STATUS_EFFECT, focus_icon)
+
+    local plan = status_bar_icons.plan_status_effects({ row }, assignments)
+
+    assert.are.same(
+      { row_writes = {}, kept_rows = { row } },
+      { row_writes = plan.row_writes, kept_rows = plan.kept_rows }
+    )
+  end)
+
+  it("doesn't match the icon of a row that keeps its status effect", function()
+    local plan =
+      status_bar_icons.plan_status_effects({ effect_row("Focus", OWN_STATUS_EFFECT, focus_icon) }, assignments)
+
+    assert.are.same({ focus_icon, fire_icon }, plan.unmatched_icons)
+  end)
+
+  it("lists an icon without a row as unmatched", function()
+    local plan = status_bar_icons.plan_status_effects({ effect_row("Focus", 0, focus_icon) }, assignments)
+
+    assert.are.same({ fire_icon }, plan.unmatched_icons)
+  end)
+
+  it("leaves a row whose icon has no assignment alone", function()
+    local plan = status_bar_icons.plan_status_effects(
+      { effect_row("Fire", OWN_STATUS_EFFECT, fire_icon) },
+      { { icon = focus_icon, status_effect = FOCUS_STATUS_EFFECT } }
+    )
+
+    assert.are.same({ row_writes = {}, kept_rows = {}, matched_icons = {}, unmatched_icons = { focus_icon } }, plan)
+  end)
+
+  it("writes every row of one element icon", function()
+    local plan = status_bar_icons.plan_status_effects(
+      { effect_row("Fire1", 0, fire_icon), effect_row("Fire2", 0, fire_icon) },
+      assignments
+    )
+
+    assert.are.same({
+      { row_name = "Fire1", status_effect = FIRE_STATUS_EFFECT },
+      { row_name = "Fire2", status_effect = FIRE_STATUS_EFFECT },
+    }, plan.row_writes)
+  end)
+
+  it("matches an icon of several rows once", function()
+    local plan = status_bar_icons.plan_status_effects(
+      { effect_row("Fire1", 0, fire_icon), effect_row("Fire2", 0, fire_icon) },
+      assignments
+    )
+
+    assert.are.same({ fire_icon }, plan.matched_icons)
+  end)
+
+  it("matches an icon that one row keeps and another takes", function()
+    local plan = status_bar_icons.plan_status_effects(
+      { effect_row("Fire1", OWN_STATUS_EFFECT, fire_icon), effect_row("Fire2", 0, fire_icon) },
+      assignments
+    )
+
+    assert.are.same({ fire_icon }, plan.matched_icons)
+  end)
+end)
