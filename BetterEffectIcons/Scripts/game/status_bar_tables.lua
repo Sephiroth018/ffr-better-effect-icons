@@ -175,30 +175,18 @@ local function read_icon_effect_rows(skill_effect_table)
 end
 
 ---@param objects StatusBarObjects
----@param plan StatusBarPlan
+---@param matches StatusBarEffectRowMatches
 ---@return integer # How many of the matched icons now show.
-local function write_plan(objects, plan)
-  for _, row_write in ipairs(plan.row_writes) do
+local function write_matches(objects, matches)
+  for _, row_write in ipairs(matches.row_writes) do
     local row = objects.skill_effect_table:FindRow(row_write.row_name)
     if not row then
       error(("the effect row %s is missing from the skill effect table"):format(row_write.row_name))
     end
     row.statusCondition = row_write.status_effect
   end
-  for _, row in ipairs(plan.kept_rows) do
-    mod_log.write(
-      ("skill effect %d keeps its status effect %d instead of the one of the status bar icon %s"):format(
-        row.effect_id,
-        row.status_effect,
-        row.icon.icon_tag
-      )
-    )
-  end
-  for _, icon in ipairs(plan.unmatched_icons) do
-    mod_log.write(("no skill effect gets the status bar icon %s"):format(icon.icon_tag))
-  end
   local shown_count = 0
-  for _, icon in ipairs(plan.matched_icons) do
+  for _, icon in ipairs(matches.matched_icons) do
     if resize_icon(objects.status_effect_icon_table, icon.icon_tag) then
       shown_count = shown_count + 1
     end
@@ -210,7 +198,7 @@ end
 ---@param icon_assignments StatusBarIconAssignment[]
 ---@return integer # How many of the icons now show.
 local function show_added_status_effect_icons(objects, icon_assignments)
-  -- Only the icons whose row is in the status effect icon table go to the plan.
+  -- Only the icons whose row is in the status effect icon table are matched.
   ---@type StatusBarIconAssignment[]
   local copied_assignments = {}
   for _, assignment in ipairs(icon_assignments) do
@@ -220,7 +208,7 @@ local function show_added_status_effect_icons(objects, icon_assignments)
     end
   end
   local effect_rows = read_icon_effect_rows(objects.skill_effect_table)
-  return write_plan(objects, status_bar_icons.plan_status_effects(effect_rows, copied_assignments))
+  return write_matches(objects, status_bar_icons.match_effect_rows(effect_rows, copied_assignments))
 end
 
 ---Finds the objects the added icons need besides the two Defend needs.

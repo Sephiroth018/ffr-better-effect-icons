@@ -1,5 +1,6 @@
 -- busted's global `assert` is this module, but the type checker keeps Lua's built-in type for the global.
 local assert = require("luassert")
+local mod_log = require("mod_log")
 local status_bar_icons = require("status_bar_icons")
 
 -- eSkillEffectType values: AddElement, AddElementWhenNoneElement, and one that adds no element.
@@ -138,8 +139,8 @@ describe("assign_icons", function()
   end)
 end)
 
-describe("plan_status_effects", function()
-  -- The planner matches icons by identity, so these needn't be entries of ICONS.
+describe("match_effect_rows", function()
+  -- Icons are matched by identity, so these needn't be entries of ICONS.
   ---@type EffectIdStatusBarIcon
   local focus_icon = { kind = "effect_id", icon_tag = "UI.Skill.Command.Icon.Skill", effect_id = FOCUS_EFFECT_ID }
   ---@type ElementStatusBarIcon
@@ -161,81 +162,110 @@ describe("plan_status_effects", function()
     return { row_name = row_name, effect_id = 1, status_effect = status_effect, icon = icon }
   end
 
+  -- busted reverts a stub made in before_each when the test ends.
+  ---@type luassert.spy
+  local write_stub
+
+  before_each(function()
+    write_stub = stub(mod_log, "write")
+  end)
+
   for _, case in ipairs({
     { name = "without a status effect", status_effect = 0 },
     { name = "that already has the assigned status effect", status_effect = FOCUS_STATUS_EFFECT },
   }) do
     describe("for a row " .. case.name, function()
-      local plan =
-        status_bar_icons.plan_status_effects({ effect_row("Focus", case.status_effect, focus_icon) }, assignments)
+      ---@type StatusBarEffectRowMatches
+      local matches
+
+      before_each(function()
+        matches =
+          status_bar_icons.match_effect_rows({ effect_row("Focus", case.status_effect, focus_icon) }, assignments)
+      end)
 
       it("writes the assigned status effect", function()
-        assert.are.same({ { row_name = "Focus", status_effect = FOCUS_STATUS_EFFECT } }, plan.row_writes)
+        assert.are.same({ { row_name = "Focus", status_effect = FOCUS_STATUS_EFFECT } }, matches.row_writes)
       end)
 
       it("matches the row's icon", function()
-        assert.are.same({ focus_icon }, plan.matched_icons)
+        assert.are.same({ focus_icon }, matches.matched_icons)
       end)
     end)
   end
 
-  it("keeps a row with another status effect instead of writing it", function()
-    local row = effect_row("Focus", OWN_STATUS_EFFECT, focus_icon)
+  describe("for a row with another status effect", function()
+    ---@type StatusBarEffectRowMatches
+    local matches
 
-    local plan = status_bar_icons.plan_status_effects({ row }, assignments)
+    before_each(function()
+      matches = status_bar_icons.match_effect_rows({ effect_row("Focus", OWN_STATUS_EFFECT, focus_icon) }, assignments)
+    end)
 
-    assert.are.same(
-      { row_writes = {}, kept_rows = { row } },
-      { row_writes = plan.row_writes, kept_rows = plan.kept_rows }
-    )
+    it("doesn't write the row", function()
+      assert.are.same({}, matches.row_writes)
+    end)
+
+    it("doesn't match the row's icon", function()
+      assert.are.same({}, matches.matched_icons)
+    end)
+
+    it("logs that the row keeps its status effect", function()
+      assert.stub(write_stub).was.called_with(
+        "skill effect 1 keeps its status effect 33 instead of the one of the status bar icon UI.Skill.Command.Icon.Skill"
+      )
+    end)
   end)
 
-  it("doesn't match the icon of a row that keeps its status effect", function()
-    local plan =
-      status_bar_icons.plan_status_effects({ effect_row("Focus", OWN_STATUS_EFFECT, focus_icon) }, assignments)
+  it("logs an icon without a row", function()
+    status_bar_icons.match_effect_rows({ effect_row("Focus", 0, focus_icon) }, assignments)
 
-    assert.are.same({ focus_icon, fire_icon }, plan.unmatched_icons)
+    assert.stub(write_stub).was.called_with("no skill effect gets the status bar icon UI.Skill.Action.Icon.Fire")
   end)
 
-  it("lists an icon without a row as unmatched", function()
-    local plan = status_bar_icons.plan_status_effects({ effect_row("Focus", 0, focus_icon) }, assignments)
+  it("doesn't match an icon without a row", function()
+    local matches = status_bar_icons.match_effect_rows({ effect_row("Focus", 0, focus_icon) }, assignments)
 
-    assert.are.same({ fire_icon }, plan.unmatched_icons)
+    assert.are.same({ focus_icon }, matches.matched_icons)
   end)
 
   it("leaves a row whose icon has no assignment alone", function()
-    local plan = status_bar_icons.plan_status_effects(
-      { effect_row("Fire", OWN_STATUS_EFFECT, fire_icon) },
+    local matches = status_bar_icons.match_effect_rows(
+      { effect_row("Fire", 0, fire_icon) },
       { { icon = focus_icon, status_effect = FOCUS_STATUS_EFFECT } }
     )
 
-    assert.are.same({ row_writes = {}, kept_rows = {}, matched_icons = {}, unmatched_icons = { focus_icon } }, plan)
+    assert.are.same({ row_writes = {}, matched_icons = {} }, matches)
   end)
 
   describe("for several rows of one element icon", function()
-    local plan = status_bar_icons.plan_status_effects(
-      { effect_row("Fire1", 0, fire_icon), effect_row("Fire2", 0, fire_icon) },
-      assignments
-    )
+    ---@type StatusBarEffectRowMatches
+    local matches
+
+    before_each(function()
+      matches = status_bar_icons.match_effect_rows(
+        { effect_row("Fire1", 0, fire_icon), effect_row("Fire2", 0, fire_icon) },
+        assignments
+      )
+    end)
 
     it("writes every row", function()
       assert.are.same({
         { row_name = "Fire1", status_effect = FIRE_STATUS_EFFECT },
         { row_name = "Fire2", status_effect = FIRE_STATUS_EFFECT },
-      }, plan.row_writes)
+      }, matches.row_writes)
     end)
 
     it("matches the icon once", function()
-      assert.are.same({ fire_icon }, plan.matched_icons)
+      assert.are.same({ fire_icon }, matches.matched_icons)
     end)
   end)
 
   it("matches an icon that one row keeps and another takes", function()
-    local plan = status_bar_icons.plan_status_effects(
+    local matches = status_bar_icons.match_effect_rows(
       { effect_row("Fire1", OWN_STATUS_EFFECT, fire_icon), effect_row("Fire2", 0, fire_icon) },
       assignments
     )
 
-    assert.are.same({ fire_icon }, plan.matched_icons)
+    assert.are.same({ fire_icon }, matches.matched_icons)
   end)
 end)
