@@ -133,6 +133,24 @@ local function check_status_effect_icon_rows_copied(objects)
   return failures
 end
 
+---Fails a status effect whose display entry is missing or doesn't display it.
+---@param data_asset UCPP_DA_UI_StatusCondition
+---@param status_effect integer `eUnitStatusCondition`.
+---@param failures string[] Gets the failures added.
+local function check_display_entry(data_asset, status_effect, failures)
+  local entry = status_bar_tables.find_display_entry(data_asset, status_effect)
+  if not entry then
+    failures[#failures + 1] = ("status effect %d has no display entry"):format(status_effect)
+    return
+  end
+  if not entry.bOverrideDisplay then
+    failures[#failures + 1] = ("status effect %d doesn't override the display"):format(status_effect)
+  end
+  if not entry.bIsDisplay then
+    failures[#failures + 1] = ("status effect %d isn't displayed"):format(status_effect)
+  end
+end
+
 ---@param objects SelfCheckObjects
 ---@return string[]
 local function check_defend_shows(objects)
@@ -141,17 +159,7 @@ local function check_defend_shows(objects)
     return { NOT_LOADED }
   end
   local failures = {}
-  local entry = status_bar_tables.find_display_entry(data_asset, DEFEND_STATUS_EFFECT)
-  if not entry then
-    failures[#failures + 1] = ("status effect %d has no display entry"):format(DEFEND_STATUS_EFFECT)
-  else
-    if not entry.bOverrideDisplay then
-      failures[#failures + 1] = ("status effect %d doesn't override the display"):format(DEFEND_STATUS_EFFECT)
-    end
-    if not entry.bIsDisplay then
-      failures[#failures + 1] = ("status effect %d isn't displayed"):format(DEFEND_STATUS_EFFECT)
-    end
-  end
+  check_display_entry(data_asset, DEFEND_STATUS_EFFECT, failures)
   local row = status_bar_tables.find_status_effect_icon_row(status_effect_icon_table, DEFEND_ICON_TAG)
   if not row then
     failures[#failures + 1] = "no row is tagged " .. DEFEND_ICON_TAG
@@ -210,6 +218,7 @@ local function check_added_status_bar_icons(objects)
       if icon_tag ~= icon.icon_tag then
         failures[#failures + 1] = ("status effect %d shows %s, not %s"):format(status_effect, icon_tag, icon.icon_tag)
       end
+      check_display_entry(data_asset, status_effect, failures)
       local other_icon = icon_by_status_effect[status_effect]
       if other_icon then
         failures[#failures + 1] = ("%s and %s share status effect %d"):format(

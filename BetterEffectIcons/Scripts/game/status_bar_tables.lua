@@ -136,7 +136,7 @@ local function add_display_entry(data_asset, status_effect, icon_tag)
   end
   data_asset.OverrideConditionPropertyMap:Add(status_effect, {
     IconTag = { TagName = FName(icon_tag) },
-    bOverrideDisplay = false,
+    bOverrideDisplay = true,
     bIsDisplay = true,
     bOverrideMinCountDisplay = false,
     MinCountDisplay = 1,

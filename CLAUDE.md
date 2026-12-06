@@ -106,7 +106,8 @@ Confirmed in the running game, except the assumption about 255.
 - Defend's status effect `Deffence` (36) has an entry that the game hides with `bIsDisplay` false. The setting isn't
   per side: a defending enemy shows the icon too.
 - A status effect value the game doesn't define shows on the status bar with the game's turn count, and changes
-  neither the buff's duration nor its effect. The icons for effects that apply no status effect rely on it.
+  neither the buff's duration nor its effect. The icons for effects that apply no status effect use such values; their
+  entries set `bOverrideDisplay` all the same, so that they don't rely on the game's default.
 - The values are assigned at run time, so that they avoid the ones another mod uses. 255 is left out on the assumption
   that the game may treat it as invalid.
 - Unused values of the enum, such as 37 and 59, aren't borrowed: the game's Dispel and turn-extension rules name them.
