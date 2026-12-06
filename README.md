@@ -37,9 +37,8 @@ icons again at the next start.
 ### Skill icons
 
 Changes the icon of an ability that has the game's generic buff or debuff icon to the icon of the status effect it
-applies, in the skill lists and the battle command list.
-
-- With several status effects, the first that has an icon is chosen, the target's before the user's or the party's.
+applies, in the skill lists and the battle command list. With several status effects, the first that has an icon is
+chosen, the target's before the user's or the party's.
 
 ### Status bar icons
 
