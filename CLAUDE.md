@@ -210,7 +210,6 @@ none of them.
   (`- Fixed: Focus icon missing after a map change`). On Nexus Mods the lines are pasted without the leading `- `.
 - **The PR that changes what the player sees adds its line under "Unreleased"**, written by Claude and reviewed with the
   PR. Repository-only changes get none.
-- **The first entry is only `- Initial release`**, the one line without a kind.
 
 Before the first release or before the repository is made public, the assumption that the LuaCATS type definitions in
 `types/busted/` and `types/luassert/` are under the MIT license is checked again (see their `SOURCE.md`).
