@@ -127,8 +127,13 @@ function status_bar_icons.assign_icons(used_status_effects, status_effect_by_ico
   end
   local new_status_effects = status_bar_icons.assign_status_effects(unavailable_status_effects, new_count)
   local assignments = {}
+  local new_index = 0
   for index, icon in ipairs(status_bar_icons.ICONS) do
-    local status_effect = status_effect_by_icon_tag[icon.icon_tag] or table.remove(new_status_effects, 1)
+    local status_effect = status_effect_by_icon_tag[icon.icon_tag]
+    if not status_effect then
+      new_index = new_index + 1
+      status_effect = new_status_effects[new_index]
+    end
     assignments[index] = { icon = icon, status_effect = status_effect }
   end
   return assignments
