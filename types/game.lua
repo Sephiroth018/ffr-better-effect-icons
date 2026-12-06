@@ -41,7 +41,7 @@ function GameDataTable:ForEachRow(Callback) end
 ---@field Brush FSlateBrush
 
 ---@class FSKILL_EFFECT_BUNDLE
----@field effectId integer -1 for an unused slot.
+---@field effectId integer An unused slot is -1.
 ---@field TargetType integer `eSkillTargetType`: `Self` 0, `Single` 1, `Group` 2, `Spread` 3, `All` 4, `Random` 5,
 ---`SkillTarget` 6, `SingleAndGroup` 7.
 ---@field targetRelation integer `eRelation`: `None` 0, `Friendlies` 1, `Enemies` 2, `All` 3.
