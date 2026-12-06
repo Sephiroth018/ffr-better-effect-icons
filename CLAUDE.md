@@ -44,10 +44,13 @@ installs busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks'
 - **Static checks:** `emmylua_check --warnings-as-errors .`
 - **Tests:** `busted --coverage`, from the repository root. A spec binds `local assert = require("luassert")`: the
   checker keeps Lua's built-in type for the global `assert` that busted replaces with that module.
-- **Test in the game:** `tools/switch-game-mod.ps1 checkout` links the checkout and the development tools into the
-  game's `ue4ss\Mods` folder, in place of an installed copy of the mod; `installed` swaps back. A swap takes effect at
-  the game's next start. Remove only a junction, never its target's contents (`(Get-Item <junction>).Delete()`). UE4SS
-  writes what the mod and the development tools print to `ue4ss\UE4SS.log`.
+- **Test in the game:** `tools/switch-game-mod.ps1 checkout` makes UE4SS load only the checkout, the development tools
+  and UE4SS's `Keybinds`, with hot reload (Ctrl+R) on: it links them into `ue4ss\DevMods` and points
+  `UE4SS-settings.ini` there, after backing it up as `UE4SS-settings.ini.installed`. `installed` restores the ini and
+  deletes `DevMods`. A swap takes effect at the game's next start. Remove only a junction, never its target's contents
+  (`(Get-Item <junction>).Delete()`). UE4SS writes what the mod and the development tools print to `ue4ss\UE4SS.log`.
+- **Test a conflict with another mod:** copy that mod into `ue4ss\DevMods` after `checkout`; it is deleted at the next
+  swap.
 - **Probe a battle:** Ctrl+F5 in battle logs the focused skill, each enemy's resistances to its status effects and
   every unit's layout (`resist_probe` of the development tools).
 - **Self-check the mod's changes:** Ctrl+F6 after a map load logs PASS or FAIL for each check of the data the mod
