@@ -1,7 +1,7 @@
 name: Release
 
 # A pushed tag v<version> publishes a GitHub Release; a manual run and a PR that changes this workflow are dry runs
-# that only build the zip and the notes.
+# that only build the zip and the notes. A manual run on a tag is a dry run too: only the push event releases.
 on:
   push:
     tags: ["v*"]
@@ -16,7 +16,7 @@ permissions:
 jobs:
   build:
     name: Build the release zip
-    # Draft PRs skip the dry run, as in ci.yml.
+    # Draft PRs skip the dry run, as in the CI workflow.
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     steps:
@@ -36,7 +36,7 @@ jobs:
           echo "version=${version}" >> "${GITHUB_OUTPUT}"
 
       - name: Check the tag
-        if: ${{ github.ref_type == 'tag' }}
+        if: ${{ github.event_name == 'push' }}
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
@@ -66,7 +66,7 @@ jobs:
           }
           # A dry run before the release PR has no section of the version yet.
           heading="${VERSION}"
-          if [[ "${GITHUB_REF_TYPE}" != "tag" && -z "$(changelog_section "${heading}")" ]]; then
+          if [[ "${GITHUB_EVENT_NAME}" != "push" &&-z "$(changelog_section "${heading}")" ]]; then
             heading="Unreleased"
           fi
           notes="$(changelog_section "${heading}")"
@@ -101,7 +101,7 @@ jobs:
   publish:
     name: Publish the release
     needs: build
-    if: ${{ github.ref_type == 'tag' }}
+    if: ${{ github.event_name == 'push' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
