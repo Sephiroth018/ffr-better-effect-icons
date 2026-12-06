@@ -263,13 +263,16 @@ local function on_set_property(context)
   end)
 end
 
-local function register_hook()
+---@param logs_unloaded_function boolean Whether to log that the hooked function isn't loaded yet.
+local function register_hook(logs_unloaded_function)
   if is_hook_registered then
     return
   end
   local set_property_function = StaticFindObject(SET_PROPERTY_FUNCTION_PATH)
   if not (set_property_function and set_property_function:IsValid()) then
-    mod_log.write(SET_PROPERTY_FUNCTION_PATH .. " isn't loaded; the next prediction widget tries again")
+    if logs_unloaded_function then
+      mod_log.write(SET_PROPERTY_FUNCTION_PATH .. " isn't loaded; the next prediction widget tries again")
+    end
     return
   end
   RegisterHook(SET_PROPERTY_FUNCTION_PATH, on_set_property)
@@ -277,11 +280,18 @@ local function register_hook()
   mod_log.write("registered the resist indication's hook")
 end
 
----Registers the hook that shows the resist indication, as soon as the first battle has loaded the prediction widget.
+---Registers the hook that shows the resist indication: at once when a battle has loaded the prediction widget, as
+---after a hot reload in a battle, which creates no new view model; else as soon as the first battle loads it.
 function resist_prediction_widgets.register()
+  -- Silent: at a game start the function isn't loaded yet.
+  ExecuteInGameThread(function()
+    register_hook(false)
+  end)
   NotifyOnNewObject(VIEW_MODEL_CLASS_PATH, function()
-    -- Objects may be created outside the game thread, and the hook is registered once per game session.
-    ExecuteInGameThread(register_hook)
+    -- Objects may be created outside the game thread, and the hook is registered once per Lua state.
+    ExecuteInGameThread(function()
+      register_hook(true)
+    end)
   end)
 end
 

@@ -13,6 +13,8 @@ local FIRE = 1
 local FOCUS_EFFECT_ID = 12907
 -- An effect id without an icon.
 local OTHER_EFFECT_ID = 1
+-- The tag of the second icon of ICONS, Focus Magic's.
+local FOCUS_MAGIC_ICON_TAG = "UI.Skill.Command.Icon.Passive"
 
 ---@param parameters integer[]
 ---@return fun(): integer[]
@@ -20,6 +22,20 @@ local function read(parameters)
   return function()
     return parameters
   end
+end
+
+---Gives every icon of ICONS a status effect, as an earlier assignment would have: offset plus the icon's index.
+---@param offset integer
+---@return table<string, integer> status_effect_by_icon_tag
+---@return table<integer, true> used_status_effects The same status effects, as the data asset's entries mark them used.
+local function number_every_icon(offset)
+  local status_effect_by_icon_tag = {}
+  local used_status_effects = {}
+  for index, icon in ipairs(status_bar_icons.ICONS) do
+    status_effect_by_icon_tag[icon.icon_tag] = offset + index
+    used_status_effects[offset + index] = true
+  end
+  return status_effect_by_icon_tag, used_status_effects
 end
 
 describe("find_icon", function()
@@ -115,7 +131,7 @@ end)
 
 describe("assign_icons", function()
   it("pairs the icons with free status effects, highest first", function()
-    local assignments = status_bar_icons.assign_icons({})
+    local assignments = status_bar_icons.assign_icons({}, {})
 
     assert.are.same({
       { icon = status_bar_icons.ICONS[1], status_effect = 254 },
@@ -124,17 +140,51 @@ describe("assign_icons", function()
   end)
 
   it("pairs every icon of ICONS", function()
-    local assignments = status_bar_icons.assign_icons({})
+    local assignments = status_bar_icons.assign_icons({}, {})
 
     assert.are.equal(#status_bar_icons.ICONS, #assignments)
   end)
 
   it("skips used status effects", function()
-    local assignments = status_bar_icons.assign_icons({ [253] = true })
+    local assignments = status_bar_icons.assign_icons({ [253] = true }, {})
 
     assert.are.same({
       { icon = status_bar_icons.ICONS[1], status_effect = 254 },
       { icon = status_bar_icons.ICONS[2], status_effect = 252 },
+    }, { assignments[1], assignments[2] })
+  end)
+
+  it("keeps every icon's status effect when each has one", function()
+    local status_effect_by_icon_tag, used_status_effects = number_every_icon(100)
+
+    local assignments = status_bar_icons.assign_icons(used_status_effects, status_effect_by_icon_tag)
+
+    assert.are.same({
+      { icon = status_bar_icons.ICONS[1], status_effect = 101 },
+      { icon = status_bar_icons.ICONS[2], status_effect = 102 },
+    }, { assignments[1], assignments[2] })
+  end)
+
+  it("keeps an icon's status effect and gives the others free ones", function()
+    local status_effect_by_icon_tag = { [FOCUS_MAGIC_ICON_TAG] = 100 }
+
+    local assignments = status_bar_icons.assign_icons({ [100] = true }, status_effect_by_icon_tag)
+
+    assert.are.same({
+      { icon = status_bar_icons.ICONS[1], status_effect = 254 },
+      { icon = status_bar_icons.ICONS[2], status_effect = 100 },
+      { icon = status_bar_icons.ICONS[3], status_effect = 253 },
+    }, { assignments[1], assignments[2], assignments[3] })
+  end)
+
+  it("doesn't give a kept status effect to a second icon", function()
+    local status_effect_by_icon_tag = { [FOCUS_MAGIC_ICON_TAG] = 254 }
+
+    local assignments = status_bar_icons.assign_icons({}, status_effect_by_icon_tag)
+
+    assert.are.same({
+      { icon = status_bar_icons.ICONS[1], status_effect = 253 },
+      { icon = status_bar_icons.ICONS[2], status_effect = 254 },
     }, { assignments[1], assignments[2] })
   end)
 end)

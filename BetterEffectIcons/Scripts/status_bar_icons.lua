@@ -105,14 +105,31 @@ end
 ---@field icon AnyStatusBarIcon
 ---@field status_effect integer `eUnitStatusCondition`.
 
----Pairs each icon of `ICONS` with a status effect that isn't in use (assign_status_effects).
+---Pairs each icon of `ICONS` with the status effect it already has, or else with one that isn't in use
+---(assign_status_effects).
 ---@param used_status_effects table<integer, true>
+---@param status_effect_by_icon_tag table<string, integer?> The status effects icons already have, by icon tag.
 ---@return StatusBarIconAssignment[] # In the order of `ICONS`.
-function status_bar_icons.assign_icons(used_status_effects)
-  local status_effects = status_bar_icons.assign_status_effects(used_status_effects, #status_bar_icons.ICONS)
+function status_bar_icons.assign_icons(used_status_effects, status_effect_by_icon_tag)
+  ---@type table<integer, true>
+  local unavailable_status_effects = {}
+  for status_effect in pairs(used_status_effects) do
+    unavailable_status_effects[status_effect] = true
+  end
+  local new_count = 0
+  for _, icon in ipairs(status_bar_icons.ICONS) do
+    local status_effect = status_effect_by_icon_tag[icon.icon_tag]
+    if status_effect then
+      unavailable_status_effects[status_effect] = true
+    else
+      new_count = new_count + 1
+    end
+  end
+  local new_status_effects = status_bar_icons.assign_status_effects(unavailable_status_effects, new_count)
   local assignments = {}
-  for index, status_effect in ipairs(status_effects) do
-    assignments[index] = { icon = status_bar_icons.ICONS[index], status_effect = status_effect }
+  for index, icon in ipairs(status_bar_icons.ICONS) do
+    local status_effect = status_effect_by_icon_tag[icon.icon_tag] or table.remove(new_status_effects, 1)
+    assignments[index] = { icon = icon, status_effect = status_effect }
   end
   return assignments
 end

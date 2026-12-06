@@ -16,7 +16,8 @@ local STATUS_BAR_ICON_SIZE = 43
 local OVERRIDE_MAP_KEY_DESCRIPTION = "a key of DA_UI_StatusCondition.OverrideConditionPropertyMap"
 
 -- The assignments for the game session; nil until the first apply that finds every object loaded. Kept so that later
--- applies reuse them: by then the mod's own status effects read as in use.
+-- applies reuse them: by then the mod's own status effects read as in use. The first apply after a hot reload takes
+-- them back from the data asset.
 ---@type StatusBarIconAssignment[]?
 local assignments = nil
 
@@ -125,6 +126,28 @@ local function collect_used_status_effects(objects)
     used_status_effects[property_number.read_integer(row.statusCondition, row_name .. ".statusCondition")] = true
   end)
   return used_status_effects
+end
+
+---Reads the status effects of the data asset's entries for the icons of status_bar_icons.ICONS: an earlier Lua state of
+---the mod added them, before a hot reload.
+---@param data_asset UCPP_DA_UI_StatusCondition
+---@return table<string, integer> # By icon tag.
+local function read_earlier_status_effects(data_asset)
+  ---@type table<string, true?>
+  local is_icon_tag = {}
+  for _, icon in ipairs(status_bar_icons.ICONS) do
+    is_icon_tag[icon.icon_tag] = true
+  end
+  ---@type table<string, integer>
+  local status_effect_by_icon_tag = {}
+  data_asset.OverrideConditionPropertyMap:ForEach(function(key, value)
+    local entry = value:get() --[[@as FUIStatusConditionOverrideProperty]]
+    local icon_tag = entry.IconTag.TagName:ToString()
+    if is_icon_tag[icon_tag] then
+      status_effect_by_icon_tag[icon_tag] = property_number.read_integer(key:get(), OVERRIDE_MAP_KEY_DESCRIPTION)
+    end
+  end)
+  return status_effect_by_icon_tag
 end
 
 ---@param data_asset UCPP_DA_UI_StatusCondition
@@ -285,7 +308,8 @@ function status_bar_tables.show_status_effect_icons()
   end
   local objects = find_objects(data_asset, status_effect_icon_table)
   if objects then
-    assignments = assignments or status_bar_icons.assign_icons(collect_used_status_effects(objects))
+    assignments = assignments
+      or status_bar_icons.assign_icons(collect_used_status_effects(objects), read_earlier_status_effects(data_asset))
     shown_count = shown_count + show_added_status_effect_icons(objects, assignments)
   else
     mod_log.write("added no status effect icons")
