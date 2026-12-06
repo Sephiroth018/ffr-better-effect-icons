@@ -131,12 +131,12 @@ end
 ---@param status_effect integer `eUnitStatusCondition`.
 ---@param icon_tag string
 local function add_display_entry(data_asset, status_effect, icon_tag)
-  if data_asset:GetStatusConditionProperty(status_effect).IconTag.TagName:ToString() == icon_tag then
+  if game_objects.read_status_effect_icon_tag(data_asset, status_effect) == icon_tag then
     return
   end
   data_asset.OverrideConditionPropertyMap:Add(status_effect, {
     IconTag = { TagName = FName(icon_tag) },
-    bOverrideDisplay = false,
+    bOverrideDisplay = true,
     bIsDisplay = true,
     bOverrideMinCountDisplay = false,
     MinCountDisplay = 1,

@@ -4,6 +4,7 @@
 local dev_log = require("dev_log")
 local game_objects = require("game.game_objects")
 local property_number = require("property_number")
+local resist_prediction = require("resist_prediction")
 local skill_tables = require("game.skill_tables")
 local undefined_status_effects = require("undefined_status_effects")
 
@@ -11,8 +12,6 @@ local resist_probe = {}
 
 -- The focused skill's id while no skill is focused.
 local NO_SKILL_ID = -1
--- eUnitStatusCondition's Reflect.
-local REFLECT_STATUS_EFFECT = 32
 
 ---@param widget UWBP_BtlSkillResistPredict_C
 ---@param skill_by_id table<integer, Skill>
@@ -118,7 +117,7 @@ local function describe_unit_layout(layout)
   ):format(
     unit.ShortName:ToString(),
     property_number.read_integer(unit:GetRelation(), "VM_BtlUnitParam.GetRelation"),
-    tostring(unit_parameter:HasStatusCondition(REFLECT_STATUS_EFFECT)),
+    tostring(unit_parameter:HasStatusCondition(resist_prediction.REFLECT_STATUS_EFFECT)),
     property_number.read_integer(unit.TargetSelectState, "VM_BtlUnitParam.TargetSelectState"),
     describe_class_names(list_objects(layout.EntryLayoutWidgetList)),
     describe_class_names(list_children(layout.Canvas_Layout)),
@@ -159,7 +158,7 @@ end
 ---Logs the battle's enemies, focused skill and unit layouts; it calls the game's functions, so it runs on the game
 ---thread.
 function resist_probe.log_battle()
-  local widgets = FindAllOf("WBP_BtlSkillResistPredict_C")
+  local widgets = game_objects.find_prediction_widgets()
   if not widgets then
     dev_log.write("no prediction widgets: not in battle")
     return
@@ -179,11 +178,9 @@ function resist_probe.log_battle()
     skill_by_id[skill.id] = skill
   end
   for _, widget in ipairs(widgets) do
-    -- FindAllOf returns instances of the class it names.
-    dev_log.write(describe_prediction(widget --[[@as UWBP_BtlSkillResistPredict_C]], skill_by_id))
+    dev_log.write(describe_prediction(widget, skill_by_id))
   end
-  -- FindAllOf returns instances of the class it names.
-  local layouts = FindAllOf("WBP_Btl_UnitUILayout_C") --[[@as UWBP_Btl_UnitUILayout_C[]?]]
+  local layouts = game_objects.find_unit_layouts()
   if not layouts then
     dev_log.write("no unit layouts")
     return

@@ -7,6 +7,8 @@ local HALVED = 2
 local INVALID = 3
 local REFLECT = 5
 resist_prediction.REFLECT = REFLECT
+-- eUnitStatusCondition's value for Reflect.
+resist_prediction.REFLECT_STATUS_EFFECT = 32
 -- eSkillAttributeType's value for magic, the only skills Reflect bounces.
 local MAGIC = 4
 -- A resistance to a status effect is a percentage.

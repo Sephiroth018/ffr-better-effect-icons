@@ -53,13 +53,6 @@ local function has_status_bar_icon_size(brush)
   return is_near(brush.ImageSize.X, STATUS_BAR_ICON_SIZE) and is_near(brush.ImageSize.Y, STATUS_BAR_ICON_SIZE)
 end
 
----@param data_asset UCPP_DA_UI_StatusCondition
----@param status_effect integer `eUnitStatusCondition`.
----@return string
-local function read_icon_tag(data_asset, status_effect)
-  return data_asset:GetStatusConditionProperty(status_effect).IconTag.TagName:ToString()
-end
-
 ---@param objects SelfCheckObjects
 ---@return string[]
 local function check_skill_icons_have_rows(objects)
@@ -93,7 +86,7 @@ local function check_skill_icons_applied(objects)
   -- The mod leaves the status effects it assigns out of a skill's status effects.
   local skills = skill_tables.list(skill_table, skill_effect_table, undefined)
   local icon_tag_by_status_effect = skill_icon_tag.map_icon_tag_by_status_effect(skills, function(status_effect)
-    return read_icon_tag(data_asset, status_effect)
+    return game_objects.read_status_effect_icon_tag(data_asset, status_effect)
   end)
   local failures = {}
   for _, skill in ipairs(skills) do
@@ -140,6 +133,24 @@ local function check_status_effect_icon_rows_copied(objects)
   return failures
 end
 
+---Fails a status effect whose display entry is missing or doesn't display it.
+---@param data_asset UCPP_DA_UI_StatusCondition
+---@param status_effect integer `eUnitStatusCondition`.
+---@param failures string[] Gets the failures added.
+local function check_display_entry(data_asset, status_effect, failures)
+  local entry = status_bar_tables.find_display_entry(data_asset, status_effect)
+  if not entry then
+    failures[#failures + 1] = ("status effect %d has no display entry"):format(status_effect)
+    return
+  end
+  if not entry.bOverrideDisplay then
+    failures[#failures + 1] = ("status effect %d doesn't override the display"):format(status_effect)
+  end
+  if not entry.bIsDisplay then
+    failures[#failures + 1] = ("status effect %d isn't displayed"):format(status_effect)
+  end
+end
+
 ---@param objects SelfCheckObjects
 ---@return string[]
 local function check_defend_shows(objects)
@@ -148,17 +159,7 @@ local function check_defend_shows(objects)
     return { NOT_LOADED }
   end
   local failures = {}
-  local entry = status_bar_tables.find_display_entry(data_asset, DEFEND_STATUS_EFFECT)
-  if not entry then
-    failures[#failures + 1] = ("status effect %d has no display entry"):format(DEFEND_STATUS_EFFECT)
-  else
-    if not entry.bOverrideDisplay then
-      failures[#failures + 1] = ("status effect %d doesn't override the display"):format(DEFEND_STATUS_EFFECT)
-    end
-    if not entry.bIsDisplay then
-      failures[#failures + 1] = ("status effect %d isn't displayed"):format(DEFEND_STATUS_EFFECT)
-    end
-  end
+  check_display_entry(data_asset, DEFEND_STATUS_EFFECT, failures)
   local row = status_bar_tables.find_status_effect_icon_row(status_effect_icon_table, DEFEND_ICON_TAG)
   if not row then
     failures[#failures + 1] = "no row is tagged " .. DEFEND_ICON_TAG
@@ -213,10 +214,11 @@ local function check_added_status_bar_icons(objects)
       failures[#failures + 1] = icon.icon_tag .. " has no status effect of its own"
     end
     for status_effect in pairs(status_effects) do
-      local icon_tag = read_icon_tag(data_asset, status_effect)
+      local icon_tag = game_objects.read_status_effect_icon_tag(data_asset, status_effect)
       if icon_tag ~= icon.icon_tag then
         failures[#failures + 1] = ("status effect %d shows %s, not %s"):format(status_effect, icon_tag, icon.icon_tag)
       end
+      check_display_entry(data_asset, status_effect, failures)
       local other_icon = icon_by_status_effect[status_effect]
       if other_icon then
         failures[#failures + 1] = ("%s and %s share status effect %d"):format(
