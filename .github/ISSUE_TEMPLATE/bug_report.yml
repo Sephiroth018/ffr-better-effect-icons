@@ -10,15 +10,15 @@ body:
       description: >-
         The version in the zip's name (`BetterEffectIcons-<version>.zip`), or in the line
         `[BetterEffectIcons] version <version>` of `UE4SS.log`.
-      placeholder: 1.0.0
     validations:
       required: true
   - type: input
     id: ue4ss-version
     attributes:
       label: UE4SS version
-      description: The mod is tested with UE4SS's experimental 3.0.1 build.
-      placeholder: 3.0.1 experimental
+      description: >-
+        The version in the line `UE4SS - v<version>` near the top of `UE4SS.log`. The mod is tested with UE4SS's
+        experimental 3.0.1 build.
     validations:
       required: true
   - type: textarea
@@ -28,8 +28,6 @@ body:
       description: >-
         The other UE4SS mods you have installed, and where Better Effect Icons is in `mods.txt` (above or below
         them).
-    validations:
-      required: false
   - type: textarea
     id: actual
     attributes:
@@ -47,10 +45,6 @@ body:
     attributes:
       label: Steps to reproduce
       description: Name the ability, unit or enemy involved.
-      placeholder: |
-        1. Start a battle against ...
-        2. Focus the ability ...
-        3. ...
     validations:
       required: true
   - type: textarea
@@ -61,12 +55,8 @@ body:
         Attach `UE4SS.log` from `FFRS\Binaries\Win64\ue4ss` in the game's install folder by dragging it here, from a
         game session that showed the bug. **The log holds the game's install path, which can include your Windows
         user name: check it, and replace what you don't want to share, before attaching it.**
-    validations:
-      required: false
   - type: textarea
     id: screenshots
     attributes:
       label: Screenshots
       description: Drag screenshots here if they show the bug.
-    validations:
-      required: false

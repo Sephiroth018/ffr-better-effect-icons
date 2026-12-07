@@ -108,9 +108,8 @@ Delete the `BetterEffectIcons` folder in `FFRS\Binaries\Win64\ue4ss\Mods`, and i
 
 ## Reporting a bug
 
-Open a [bug report](https://github.com/Sephiroth018/ffr-better-effect-icons/issues/new/choose); its form asks for what
-the bug needs to be reproduced. Attach `UE4SS.log` from `FFRS\Binaries\Win64\ue4ss` if you can, from a game session that
-showed the bug.
+Open a [bug report](https://github.com/Sephiroth018/ffr-better-effect-icons/issues/new/choose) and attach `UE4SS.log`
+from `FFRS\Binaries\Win64\ue4ss` if you can.
 
 ## Shout outs
 
