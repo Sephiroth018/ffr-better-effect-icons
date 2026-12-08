@@ -129,9 +129,10 @@ release notes as the run's artifact `release` and publishes nothing.
 - tests with [busted](https://lunarmodules.github.io/busted/) on Lua 5.4: `busted --coverage`
 
 The code that reads and writes the game's tables runs only inside the game. To try a checkout there,
-`tools/switch-game-mod.ps1 checkout` makes UE4SS load only the checkout and the development tools, with hot reload on,
-from a separate `ue4ss\DevMods` folder; the regular `Mods` folder stays as it is. `tools/switch-game-mod.ps1 installed`
-restores UE4SS's settings and loads the regular mods again. UE4SS writes what the mod logs to `ue4ss\UE4SS.log`.
+`tools/switch-game-mod.ps1 checkout` makes UE4SS load the checkout and the development tools in place of the installed
+mod, next to the other installed mods, with hot reload on, from a separate `ue4ss\DevMods` folder; the regular `Mods`
+folder stays as it is. With `-Isolated`, only the checkout, the development tools and UE4SS's `Keybinds` load.
+`tools/switch-game-mod.ps1 installed` restores UE4SS's settings and loads the regular mods again. UE4SS writes what the mod logs to `ue4ss\UE4SS.log`.
 
 ## AI disclaimer
 
