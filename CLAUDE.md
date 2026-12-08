@@ -56,11 +56,11 @@ installs busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks'
 - **Probe a battle:** Ctrl+F5 in battle logs the focused skill (its icon tag, its own and its effect rows' status
   effects with their icon tags, and each used effect row), each enemy's resistances to its status effects and every
   unit's layout (`resist_probe` of the development tools).
-- **Self-check the mod's changes:** Ctrl+F6 after a map load lists the skills whose icon is a status effect icon
-  (`skill_icon_census`), then logs PASS or FAIL for each check of the data the mod writes (`self_check` of the
-  development tools).
-- **Census of skill effect targets:** Ctrl+F7 after a map load logs who the skills' status effects target
-  (`skill_effect_census` of the development tools).
+- **Self-check the mod's changes:** Ctrl+F6 after a map load logs PASS or FAIL for each check of the data the mod
+  writes (`self_check` of the development tools).
+- **Census of skill effect targets:** Ctrl+F7 after a map load lists the skills whose icon is a status effect icon
+  (`skill_icon_census`), then logs who the skills' status effects target (`skill_effect_census` of the development
+  tools).
 - **Dry run of a release:** `gh workflow run release.yml --ref <branch>` builds the release zip and the notes from the
   branch, as the run's artifact `release`, and publishes nothing; `gh run download <run id> --name release` fetches it.
   A ready PR that changes `release.yml` runs it too.
