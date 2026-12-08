@@ -1,9 +1,10 @@
 local skill_icon_tag = {}
 
----The generic buff icon and the generic debuff icon.
+---The generic buff icons of abilities and commands, and the generic debuff icon.
 ---@type table<string, true>
 local GENERIC_ICON_TAGS = {
   ["UI.Skill.Action.Icon.Support"] = true,
+  ["UI.Skill.Command.Icon.Support"] = true,
   ["UI.Skill.Action.Icon.BadStatus"] = true,
 }
 
