@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Fixed: Multi-Cover and Cover now show their buff icons
+- Fixed: Cover, Multi-Cover and Aim now show their buff icons
 
 ## 1.0.0
 

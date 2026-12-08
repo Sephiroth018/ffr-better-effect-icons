@@ -86,7 +86,7 @@ installs busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks'
 Confirmed in the running game.
 
 - A skill's icon is a gameplay tag: `SkillIcon` of its `FSKILL_DATA` row in `DT_SkillData`.
-- Some skills carry `UI.Skill.Command.Icon.Support` as their generic icon, Multi-Cover (400390) and Cover among them.
+- Cover (400380), Multi-Cover (400390) and Aim (400450) carry `UI.Skill.Command.Icon.Support` as their generic icon.
 - Every skill entry draws it with a brush that looks the tag up in the composite table `CDT_SkillIcon` only, so the mod
   copies the status effect icons' rows there.
 - The game reads the tag from the table whenever it fills an entry: a changed row shows without a refresh.
