@@ -137,6 +137,9 @@ $regularModsFolder = if ($originalModsFolderPath) {
 } else {
   Join-Path $ue4ssFolder "Mods"
 }
+if (-not $Isolated -and -not (Test-Path -LiteralPath $regularModsFolder -PathType Container)) {
+  throw "No regular mods folder at '$regularModsFolder'; use -Isolated."
+}
 
 Remove-DevMods $devModsFolder
 New-Item -ItemType Directory -Path $devModsFolder | Out-Null
@@ -156,9 +159,6 @@ if ($Isolated) {
     [IO.File]::WriteAllText($devModsTxtPath, "$keybindsName : 1`n")
   }
 } else {
-  if (-not (Test-Path -LiteralPath $regularModsFolder -PathType Container)) {
-    throw "No regular mods folder at '$regularModsFolder'; use -Isolated."
-  }
   # The installed copies of the checkout's folders; DevMods already links the checkout's.
   $checkoutNames = $modName, $devToolsName
   foreach ($folder in Get-ChildItem -LiteralPath $regularModsFolder -Directory -Force) {
