@@ -4,7 +4,7 @@
 -- game's type.
 
 ---The members of `UDataTable` the mod uses, for a table whose rows are `T`; UE4SS's definitions type every row as
----`UScriptStruct`.
+---`UScriptStruct`, which they don't declare.
 ---@class GameDataTable<T>
 local GameDataTable = {}
 
@@ -18,9 +18,6 @@ function GameDataTable:FindRow(RowName) end
 
 ---@param Callback fun(RowName: string, RowData: T): boolean?
 function GameDataTable:ForEachRow(Callback) end
-
----@return UScriptStruct? # The rows' type.
-function GameDataTable:GetRowStruct() end
 
 ---@class FGameplayTag
 ---@field TagName FName

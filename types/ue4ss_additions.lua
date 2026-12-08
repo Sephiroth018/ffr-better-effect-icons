@@ -21,7 +21,3 @@ local FText = {}
 ---Returns the content as string
 ---@return string
 function FText:ToString() end
-
--- The vendored definitions use UScriptStruct without declaring it. `UDataTable:GetRowStruct` and
--- `StructProperty:GetStruct` return a struct's type, a UStruct.
----@class UScriptStruct : UStruct

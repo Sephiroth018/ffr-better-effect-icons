@@ -1,5 +1,5 @@
--- Describes every field of a struct or an object by walking its type's properties, for the probe's dumps of rows the
--- game's types don't name.
+-- Describes every field of an object by walking its class's properties, for the probe's dumps of objects the game's
+-- types don't name. Only a class can be walked: UE4SS's Lua API lists no script struct's properties.
 
 local field_dump = {}
 
@@ -44,33 +44,25 @@ local function is_readable(property)
   if property:IsA(PropertyTypes.ArrayProperty) then
     return is_readable((property --[[@as ArrayProperty]]):GetInner())
   end
-  return property:IsA(PropertyTypes.StructProperty)
-    or is_any_of(property, PLAIN_PROPERTY_TYPES)
-    or is_any_of(property, STRING_PROPERTY_TYPES)
+  return is_any_of(property, PLAIN_PROPERTY_TYPES) or is_any_of(property, STRING_PROPERTY_TYPES)
 end
 
----Lists a struct's or class's properties, its super structs' first, each name once.
----@param struct_type UStruct
+---Lists a class's properties, its super classes' first; `UStruct:ForEachProperty` leaves inherited ones out.
+---@param class UClass
 ---@return Property[]
-local function list_properties(struct_type)
-  ---@type UStruct[]
+local function list_properties(class)
+  ---@type UClass[]
   local chain = {}
-  local current = struct_type
+  local current = class
   while current and current:IsValid() do
     table.insert(chain, 1, current)
     current = current:GetSuperStruct()
   end
   ---@type Property[]
   local properties = {}
-  ---@type table<string, true>
-  local seen_names = {}
-  for _, struct_in_chain in ipairs(chain) do
-    struct_in_chain:ForEachProperty(function(property)
-      local name = property:GetFName():ToString()
-      if not seen_names[name] then
-        seen_names[name] = true
-        properties[#properties + 1] = property
-      end
+  for _, class_in_chain in ipairs(chain) do
+    class_in_chain:ForEachProperty(function(property)
+      properties[#properties + 1] = property
     end)
   end
   return properties
@@ -90,11 +82,6 @@ local function describe_value(property, value)
     end)
     return "[" .. table.concat(elements, ", ") .. "]"
   end
-  if property:IsA(PropertyTypes.StructProperty) then
-    return "{"
-      .. table.concat(field_dump.describe_fields((property --[[@as StructProperty]]):GetStruct(), value), ", ")
-      .. "}"
-  end
   if is_any_of(property, STRING_PROPERTY_TYPES) then
     -- Names, strings and texts read as FName, FString and FText, which all have ToString.
     return (value --[[@as FName|FString|FText]]):ToString()
@@ -102,19 +89,18 @@ local function describe_value(property, value)
   return tostring(value)
 end
 
----Describes each field as `name = value`; a field of a type the probe doesn't read shows its type's name in angle
----brackets.
----@param struct_type UStruct The struct's type or the object's class.
----@param container table A struct or an object of that type, whose fields UE4SS reads by name.
+---Describes each field as `name = value`; a field of a type the probe doesn't read, a struct among them, shows its
+---type's name in angle brackets.
+---@param object UObject
 ---@return string[]
-function field_dump.describe_fields(struct_type, container)
+function field_dump.describe_fields(object)
   local fields = {}
-  for _, property in ipairs(list_properties(struct_type)) do
+  for _, property in ipairs(list_properties(object:GetClass())) do
     local name = property:GetFName():ToString()
     local description
     if is_readable(property) then
-      local value = container[name]
-      -- UE4SS reads nil for a name it doesn't resolve on the struct or object.
+      local value = object[name]
+      -- UE4SS reads nil for a name it doesn't resolve on the object.
       description = value == nil and "nil" or describe_value(property, value)
     else
       -- A property's full name starts with its class's name (FField::GetFullName).

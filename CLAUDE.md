@@ -53,9 +53,9 @@ installs busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks'
   picks up changed Lua files of the linked folders.
 - **Test a conflict with another mod:** copy that mod into `ue4ss\DevMods` after `checkout`; it is deleted at the next
   swap.
-- **Probe a battle:** Ctrl+F5 in battle logs the focused skill with every field of its rows and of the effect rows its
+- **Probe a battle:** Ctrl+F5 in battle logs the focused skill with its effect rows and the effect rows their
   parameters name, each enemy's resistances to its status effects, and every unit's layout and continuing effects
-  (`resist_probe` of the development tools).
+  with their fields (`resist_probe` of the development tools).
 - **Self-check the mod's changes:** Ctrl+F6 after a map load logs PASS or FAIL for each check of the data the mod
   writes (`self_check` of the development tools).
 - **Census of skill effect targets:** Ctrl+F7 after a map load lists the skills whose icon is a status effect icon
@@ -73,6 +73,9 @@ installs busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks'
 - **UE4SS is the experimental 3.0.1 build**, with the engine version overridden to 5.6 in `UE4SS-settings.ini`.
 - **UE4SS's Lua API is typed by UE4SS's own `Types.lua`**, vendored in `types/ue4ss/`; `SOURCE.md` next to it names
   the commit and how to update it. What it lacks or gets wrong is declared in `types/ue4ss_additions.lua`.
+- **Only a class's properties can be listed from Lua**, with each super class walked on its own. A dead end, from
+  UE4SS's source and the game: `UDataTable:GetRowStruct` returns a plain object, and `StaticFindObject` or
+  `StructProperty:GetStruct` on a script struct return a struct value; none has `ForEachProperty`.
 - **The game's types are hand-written in `types/game.lua`.** The known casts: `StaticFindObject`'s `UObject` to the
   table, data asset, enum (`UEnum`), class (`UClass`) or default object the path names, `FindAllOf`'s `UObject` to the
   class it names, a `TArray` element's or `TMap` value's `get()` to its struct or object (a canvas's `Slots` element to

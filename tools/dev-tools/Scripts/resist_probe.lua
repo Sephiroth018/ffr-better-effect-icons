@@ -1,6 +1,6 @@
 -- A development probe: logs how each enemy resists the focused skill's status effects, the focused skill's icon tag,
--- status effects, effect rows and reflect-related fields with every field of its rows, and each unit's layout, whether
--- it has Reflect and its continuing effects with their fields.
+-- status effects, effect rows with the effect rows their parameters name and reflect-related fields, and each unit's
+-- layout, whether it has Reflect and its continuing effects with their fields.
 
 local dev_log = require("dev_log")
 local field_dump = require("field_dump")
@@ -20,7 +20,6 @@ local SKILL_EFFECT_TYPE_ENUM_PATH = "/Script/mucha.eSkillEffectType"
 ---What the probe reads about effect rows, for one key press.
 ---@class EffectRowSource
 ---@field table GameDataTable<FSKILL_EFFECT_DATA>
----@field row_struct UScriptStruct
 ---@field row_name_by_effect_id table<integer, string>
 ---@field effect_type_enum UEnum? Absent when it isn't loaded.
 ---@field status_effect_data_asset UCPP_DA_UI_StatusCondition
@@ -102,7 +101,6 @@ local function read_effect_row_source(skill_effect_table, status_effect_data_ass
   end)
   return {
     table = skill_effect_table,
-    row_struct = skill_effect_table:GetRowStruct() or error("the skill effect table has no row struct"),
     row_name_by_effect_id = row_name_by_effect_id,
     effect_type_enum = find_skill_effect_type_enum(),
     status_effect_data_asset = status_effect_data_asset,
@@ -122,18 +120,8 @@ local function describe_effect_type(effect_type, effect_type_enum)
   return ("%d (%s)"):format(effect_type, name and name:ToString() or "no name")
 end
 
----Logs each field on a line of its own.
----@param struct_type UStruct
----@param container table
----@param indent string
-local function log_fields(struct_type, container, indent)
-  for _, field in ipairs(field_dump.describe_fields(struct_type, container)) do
-    dev_log.write(indent .. field)
-  end
-end
-
----Logs an effect row's summary after the prefix, every field of the row below it, and the effect rows its parameters
----name, each further indented and each once per key press.
+---Logs an effect row's summary after the prefix, and the effect rows its parameters name below it, each further
+---indented and each once per key press.
 ---@param effect_id integer
 ---@param prefix string
 ---@param indent string The indent of the summary's line.
@@ -167,15 +155,13 @@ local function log_effect_row(effect_id, prefix, indent, source, logged_effect_i
       table.concat(parameters, ", ")
     )
   )
-  local field_indent = indent .. "  "
-  log_fields(source.row_struct, row, field_indent)
   for index, parameter in ipairs(parameters) do
     if source.row_name_by_effect_id[parameter] ~= nil then
       -- A small parameter may be a count or a number of turns that equals an effect id by coincidence.
       log_effect_row(
         parameter,
         ("parameter %d matches effect id %d: "):format(index, parameter),
-        field_indent,
+        indent .. "  ",
         source,
         logged_effect_ids
       )
@@ -238,7 +224,6 @@ local function log_skill(skill_id, skill_by_id, skill_table, skill_effect_table,
       skill.deals_damage and "damage" or "no damage"
     )
   )
-  log_fields(skill_table:GetRowStruct() or error("the skill table has no row struct"), row, "  ")
   log_bundle_entries(skill, row, read_effect_row_source(skill_effect_table, data_asset))
 end
 
@@ -306,7 +291,7 @@ local function log_unit_layout(layout)
   )
   for _, effect in ipairs(continuing_effects) do
     if effect:IsValid() then
-      local fields = field_dump.describe_fields(effect:GetClass(), effect)
+      local fields = field_dump.describe_fields(effect)
       dev_log.write(("  continuing effect %s: %s"):format(describe_class_name(effect), table.concat(fields, ", ")))
     else
       dev_log.write("  an invalid continuing effect")
