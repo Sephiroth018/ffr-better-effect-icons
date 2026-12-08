@@ -53,10 +53,9 @@ installs busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks'
   picks up changed Lua files of the linked folders.
 - **Test a conflict with another mod:** copy that mod into `ue4ss\DevMods` after `checkout`; it is deleted at the next
   swap.
-- **Probe a battle:** Ctrl+F5 in battle logs the focused skill (its icon tag, its own and its effect rows' status
-  effects with their icon tags, each used effect row with its effect type's name, every field of these rows, and the
-  effect rows whose ids its parameters match), each enemy's resistances to its status effects and every unit's layout
-  with every field of its continuing effects (`resist_probe` of the development tools).
+- **Probe a battle:** Ctrl+F5 in battle logs the focused skill with every field of its rows and of the effect rows its
+  parameters name, each enemy's resistances to its status effects, and every unit's layout and continuing effects
+  (`resist_probe` of the development tools).
 - **Self-check the mod's changes:** Ctrl+F6 after a map load logs PASS or FAIL for each check of the data the mod
   writes (`self_check` of the development tools).
 - **Census of skill effect targets:** Ctrl+F7 after a map load lists the skills whose icon is a status effect icon

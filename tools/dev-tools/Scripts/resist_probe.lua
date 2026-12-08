@@ -121,16 +121,34 @@ local function describe_effect_type(effect_type, effect_type_enum)
   return ("%d (%s)"):format(effect_type, name:ToString())
 end
 
+---Logs each field on a line of its own.
+---@param struct_type UStruct
+---@param container table
+---@param indent string
+local function log_fields(struct_type, container, indent)
+  for _, field in ipairs(field_dump.describe_fields(struct_type, container)) do
+    dev_log.write(indent .. field)
+  end
+end
+
 ---Logs an effect row's summary after the prefix, every field of the row below it, and the effect rows its parameters
 ---name, each further indented and each once per key press.
----@param effect_id integer An id with a row in the effect table.
+---@param effect_id integer
 ---@param prefix string
 ---@param indent string The indent of the summary's line.
 ---@param source EffectRowSource
 ---@param logged_effect_ids table<integer, true>
 local function log_effect_row(effect_id, prefix, indent, source, logged_effect_ids)
-  logged_effect_ids[effect_id] = true
   local row_name = source.row_name_by_effect_id[effect_id]
+  if not row_name then
+    dev_log.write(indent .. prefix .. "no row in the effect table")
+    return
+  end
+  if logged_effect_ids[effect_id] ~= nil then
+    dev_log.write(indent .. prefix .. "logged above")
+    return
+  end
+  logged_effect_ids[effect_id] = true
   local row = source.table:FindRow(row_name) or error(("effect row %s isn't in the effect table"):format(row_name))
   local parameters = read_parameters(row, row_name)
   dev_log.write(
@@ -149,11 +167,9 @@ local function log_effect_row(effect_id, prefix, indent, source, logged_effect_i
     )
   )
   local field_indent = indent .. "  "
-  for _, field in ipairs(field_dump.describe_fields(source.row_struct, row)) do
-    dev_log.write(field_indent .. field)
-  end
+  log_fields(source.row_struct, row, field_indent)
   for index, parameter in ipairs(parameters) do
-    if source.row_name_by_effect_id[parameter] and not logged_effect_ids[parameter] then
+    if source.row_name_by_effect_id[parameter] ~= nil then
       -- A small parameter may be a count or a number of turns that equals an effect id by coincidence.
       log_effect_row(
         parameter,
@@ -176,18 +192,17 @@ local function log_bundle_entries(skill, row, source)
   for _, entry in ipairs(skill_tables.read_bundle_entries(row, skill.row_name)) do
     -- An unused slot's effect id is -1.
     if entry.effect_id ~= -1 then
-      local entry_prefix = ("effect %d: target type %d, target relation %d, "):format(
+      log_effect_row(
         entry.effect_id,
-        entry.target_type,
-        entry.target_relation
+        ("effect %d: target type %d, target relation %d, "):format(
+          entry.effect_id,
+          entry.target_type,
+          entry.target_relation
+        ),
+        "  ",
+        source,
+        logged_effect_ids
       )
-      if not source.row_name_by_effect_id[entry.effect_id] then
-        dev_log.write("  " .. entry_prefix .. "no row in the effect table")
-      elseif logged_effect_ids[entry.effect_id] ~= nil then
-        dev_log.write("  " .. entry_prefix .. "logged above")
-      else
-        log_effect_row(entry.effect_id, entry_prefix, "  ", source, logged_effect_ids)
-      end
     end
   end
 end
@@ -222,10 +237,7 @@ local function log_skill(skill_id, skill_by_id, skill_table, skill_effect_table,
       skill.deals_damage and "damage" or "no damage"
     )
   )
-  local row_struct = skill_table:GetRowStruct() or error("the skill table has no row struct")
-  for _, field in ipairs(field_dump.describe_fields(row_struct, row)) do
-    dev_log.write("  " .. field)
-  end
+  log_fields(skill_table:GetRowStruct() or error("the skill table has no row struct"), row, "  ")
   log_bundle_entries(skill, row, read_effect_row_source(skill_effect_table, data_asset))
 end
 
@@ -292,8 +304,12 @@ local function log_unit_layout(layout)
     )
   )
   for _, effect in ipairs(continuing_effects) do
-    local fields = effect:IsValid() and field_dump.describe_fields(effect:GetClass(), effect) or {}
-    dev_log.write(("  continuing effect %s: %s"):format(describe_class_name(effect), table.concat(fields, ", ")))
+    if effect:IsValid() then
+      local fields = field_dump.describe_fields(effect:GetClass(), effect)
+      dev_log.write(("  continuing effect %s: %s"):format(describe_class_name(effect), table.concat(fields, ", ")))
+    else
+      dev_log.write("  an invalid continuing effect")
+    end
   end
 end
 
