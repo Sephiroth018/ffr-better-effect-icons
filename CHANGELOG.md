@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0
 
 - Changed: UE4SS 4.0.0 required
 - Fixed: Cover, Multi-Cover and Aim now show their buff icons
