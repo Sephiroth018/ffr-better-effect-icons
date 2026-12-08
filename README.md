@@ -20,6 +20,7 @@
   - [Installation](#installation)
   - [Updating](#updating)
   - [Uninstalling](#uninstalling)
+- [Reporting a bug](#reporting-a-bug)
 - [Shout outs](#shout-outs)
 - [Building and testing](#building-and-testing)
 - [AI disclaimer](#ai-disclaimer)
@@ -104,6 +105,11 @@ so that files the new version dropped don't linger. The [changelog](CHANGELOG.md
 ### Uninstalling
 
 Delete the `BetterEffectIcons` folder in `FFRS\Binaries\Win64\ue4ss\Mods`, and its line in `mods.txt` if you added one.
+
+## Reporting a bug
+
+Open a [bug report](https://github.com/Sephiroth018/ffr-better-effect-icons/issues/new/choose) and attach `UE4SS.log`
+from `FFRS\Binaries\Win64\ue4ss` if you can.
 
 ## Shout outs
 
