@@ -116,9 +116,10 @@ local function describe_effect_type(effect_type, effect_type_enum)
   if not effect_type_enum then
     return tostring(effect_type)
   end
-  -- The vendored definitions leave out what GetNameByValue returns, an FName.
-  local name = effect_type_enum:GetNameByValue(effect_type) --[[@as FName]]
-  return ("%d (%s)"):format(effect_type, name:ToString())
+  -- The vendored definitions leave out what GetNameByValue returns, an FName; nil isn't ruled out for a value the enum
+  -- lacks.
+  local name = effect_type_enum:GetNameByValue(effect_type) --[[@as FName?]]
+  return ("%d (%s)"):format(effect_type, name and name:ToString() or "no name")
 end
 
 ---Logs each field on a line of its own.

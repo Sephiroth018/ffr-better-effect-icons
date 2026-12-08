@@ -76,13 +76,15 @@ local function list_properties(struct_type)
   return properties
 end
 
+-- A value's type follows from its property, known only at run time: hence `any` and the casts below.
 ---@param property Property A readable property.
----@param value any The property's value.
+---@param value any The property's value, not nil.
 ---@return string
 local function describe_value(property, value)
   if property:IsA(PropertyTypes.ArrayProperty) then
     local inner = (property --[[@as ArrayProperty]]):GetInner()
-    local elements = {} -- An array property's value is a TArray.
+    local elements = {}
+    -- An array property's value is a TArray of its inner property's values.
     (value --[[@as TArray<any>]]):ForEach(function(_, element)
       elements[#elements + 1] = describe_value(inner, element:get())
     end)
@@ -94,8 +96,8 @@ local function describe_value(property, value)
       .. "}"
   end
   if is_any_of(property, STRING_PROPERTY_TYPES) then
-    -- Names, strings and texts read as FName, FString and FText.
-    return (value --[[@as FName]]):ToString()
+    -- Names, strings and texts read as FName, FString and FText, which all have ToString.
+    return (value --[[@as FName|FString|FText]]):ToString()
   end
   return tostring(value)
 end
@@ -109,9 +111,15 @@ function field_dump.describe_fields(struct_type, container)
   local fields = {}
   for _, property in ipairs(list_properties(struct_type)) do
     local name = property:GetFName():ToString()
-    local description = is_readable(property) and describe_value(property, container[name])
+    local description
+    if is_readable(property) then
+      local value = container[name]
+      -- UE4SS reads nil for a name it doesn't resolve on the struct or object.
+      description = value == nil and "nil" or describe_value(property, value)
+    else
       -- A property's full name starts with its class's name (FField::GetFullName).
-      or "<" .. property:GetFullName():match("^%S+") .. ">"
+      description = "<" .. property:GetFullName():match("^%S+") .. ">"
+    end
     fields[#fields + 1] = name .. " = " .. description
   end
   return fields
