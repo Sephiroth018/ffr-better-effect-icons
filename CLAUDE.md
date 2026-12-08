@@ -54,8 +54,9 @@ installs busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks'
 - **Test a conflict with another mod:** copy that mod into `ue4ss\DevMods` after `checkout`; it is deleted at the next
   swap.
 - **Probe a battle:** Ctrl+F5 in battle logs the focused skill (its icon tag, its own and its effect rows' status
-  effects with their icon tags, and each used effect row), each enemy's resistances to its status effects and every
-  unit's layout (`resist_probe` of the development tools).
+  effects with their icon tags, each used effect row with its effect type's name, every field of these rows, and the
+  effect rows whose ids its parameters match), each enemy's resistances to its status effects and every unit's layout
+  with every field of its continuing effects (`resist_probe` of the development tools).
 - **Self-check the mod's changes:** Ctrl+F6 after a map load logs PASS or FAIL for each check of the data the mod
   writes (`self_check` of the development tools).
 - **Census of skill effect targets:** Ctrl+F7 after a map load lists the skills whose icon is a status effect icon
@@ -77,8 +78,9 @@ installs busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks'
   table, data asset, enum (`UEnum`), class (`UClass`) or default object the path names, `FindAllOf`'s `UObject` to the
   class it names, a `TArray` element's or `TMap` value's `get()` to its struct or object (a canvas's `Slots` element to
   `UCanvasPanelSlot`), a hook's context to the `RemoteUnrealParam` UE4SS passes, the prediction appearance's outer's
-  outer to the prediction widget, a canvas child to the class its name was checked against, and the widget library's
-  `Create` to the class it's given.
+  outer to the prediction widget, a canvas child to the class its name was checked against, the widget library's
+  `Create` to the class it's given, a property to the property class its `IsA` checked and its value to what that
+  class reads as, and `UEnum:GetNameByValue`'s result, which the vendored definitions leave out, to `FName`.
 - **Game files are never copied into this repository**, and neither are other mods' files.
 
 ## Skill icons
