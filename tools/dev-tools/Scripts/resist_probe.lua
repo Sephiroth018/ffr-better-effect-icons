@@ -273,7 +273,8 @@ local function log_skill(skill_id, skill_by_id, skill_table, skill_effect_table,
         property_number.read_integer(row.skillEffectType, "FSKILL_DATA.skillEffectType"),
         effect_type_enum
       ),
-      row.Description:ToString()
+      -- Kept on the log line.
+      (row.Description:ToString():gsub("\r?\n", " / "))
     )
   )
   log_bundle_entries(skill, row, read_effect_row_source(skill_effect_table, effect_type_enum, data_asset))
