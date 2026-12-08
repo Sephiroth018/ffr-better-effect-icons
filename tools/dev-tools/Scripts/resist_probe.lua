@@ -217,6 +217,7 @@ local function log_bundle_entries(skill, row, source)
   ---@type table<integer, true>
   local logged_effect_ids = {}
   local timings = describe_bundle_timings(row, skill.row_name)
+  -- Both lists hold one element per slot, unused ones included, so a slot indexes both.
   for slot, entry in ipairs(skill_tables.read_bundle_entries(row, skill.row_name)) do
     -- An unused slot's effect id is -1.
     if entry.effect_id ~= -1 then
@@ -278,8 +279,9 @@ local function log_skill(skill_id, skill_by_id, skill_table, skill_effect_table,
   log_bundle_entries(skill, row, read_effect_row_source(skill_effect_table, effect_type_enum, data_asset))
 end
 
----@param objects TArray<UObject>
----@return UObject[]
+---@generic T : UObject
+---@param objects TArray<T>
+---@return T[]
 local function list_objects(objects)
   local list = {}
   objects:ForEach(function(_, element)
@@ -289,10 +291,10 @@ local function list_objects(objects)
   return list
 end
 
----@param object UObject
+---@param object UObject A valid object.
 ---@return string
-local function describe_class_name(object)
-  return object:IsValid() and object:GetClass():GetFName():ToString() or "an invalid object"
+local function read_class_name(object)
+  return object:GetClass():GetFName():ToString()
 end
 
 ---@param objects UObject[]
@@ -300,7 +302,7 @@ end
 local function describe_class_names(objects)
   local class_names = {}
   for _, object in ipairs(objects) do
-    class_names[#class_names + 1] = describe_class_name(object)
+    class_names[#class_names + 1] = object:IsValid() and read_class_name(object) or "an invalid object"
   end
   return #class_names > 0 and table.concat(class_names, ", ") or "none"
 end
@@ -340,13 +342,11 @@ local function log_unit_layout(layout)
       #continuing_effects
     )
   )
-  for _, object in ipairs(continuing_effects) do
-    if object:IsValid() then
-      -- The unit's continuing effect list holds continuing effects.
-      local effect = object --[[@as UCPP_ContEffect]]
+  for _, effect in ipairs(continuing_effects) do
+    if effect:IsValid() then
       dev_log.write(
         ("  continuing effect %s: effect %d, status effect %d, %d turns left"):format(
-          describe_class_name(effect),
+          read_class_name(effect),
           property_number.read_integer(effect:GetEffectData().ID, "UCPP_ContEffect.GetEffectData.ID"),
           property_number.read_integer(effect:GetStatusCondition(), "UCPP_ContEffect.GetStatusCondition"),
           property_number.read_integer(effect:GetLifeTurn(), "UCPP_ContEffect.GetLifeTurn")
