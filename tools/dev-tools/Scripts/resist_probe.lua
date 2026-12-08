@@ -57,11 +57,12 @@ local function describe_status_effect(data_asset, status_effect)
 end
 
 ---@param parameters TArray<integer>
+---@param row_name string The effect row's name, for errors.
 ---@return string
-local function describe_parameters(parameters)
+local function describe_parameters(parameters, row_name)
   local values = {}
   parameters:ForEach(function(_, element)
-    values[#values + 1] = tostring(element:get())
+    values[#values + 1] = property_number.read_integer(element:get(), row_name .. ".ParamList")
   end)
   return "[" .. table.concat(values, ", ") .. "]"
 end
@@ -82,41 +83,39 @@ local function describe_effect_rows(skill_effect_table, effect_ids, data_asset)
           data_asset,
           property_number.read_integer(row.statusCondition, row_name .. ".statusCondition")
         ),
-        describe_parameters(row.ParamList)
+        describe_parameters(row.ParamList, row_name)
       )
     end
   end)
   return description_by_effect_id
 end
 
+---Logs one line per used bundle entry.
 ---@param skill Skill
 ---@param row FSKILL_DATA
 ---@param skill_effect_table GameDataTable<FSKILL_EFFECT_DATA>
 ---@param data_asset UCPP_DA_UI_StatusCondition
----@return string[] # One line per used bundle entry.
-local function describe_bundle_entries(skill, row, skill_effect_table, data_asset)
-  ---@type SkillEffectBundleEntry[]
-  local entries = {}
+local function log_bundle_entries(skill, row, skill_effect_table, data_asset)
+  local entries = skill_tables.read_bundle_entries(row, skill.row_name)
   ---@type table<integer, true>
   local effect_ids = {}
-  for _, entry in ipairs(skill_tables.read_bundle_entries(row, skill.row_name)) do
-    -- An unused slot's effect id is -1.
-    if entry.effect_id ~= -1 then
-      entries[#entries + 1] = entry
-      effect_ids[entry.effect_id] = true
-    end
+  for _, entry in ipairs(entries) do
+    effect_ids[entry.effect_id] = true
   end
   local description_by_effect_id = describe_effect_rows(skill_effect_table, effect_ids, data_asset)
-  local lines = {}
   for _, entry in ipairs(entries) do
-    lines[#lines + 1] = ("  effect %d: target type %d, target relation %d, %s"):format(
-      entry.effect_id,
-      entry.target_type,
-      entry.target_relation,
-      description_by_effect_id[entry.effect_id] or "no row in the effect table"
-    )
+    -- An unused slot's effect id is -1.
+    if entry.effect_id ~= -1 then
+      dev_log.write(
+        ("  effect %d: target type %d, target relation %d, %s"):format(
+          entry.effect_id,
+          entry.target_type,
+          entry.target_relation,
+          description_by_effect_id[entry.effect_id] or "no row in the effect table"
+        )
+      )
+    end
   end
-  return lines
 end
 
 ---@param skill_id integer
@@ -124,17 +123,18 @@ end
 ---@param skill_table GameDataTable<FSKILL_DATA>
 ---@param skill_effect_table GameDataTable<FSKILL_EFFECT_DATA>
 ---@param data_asset UCPP_DA_UI_StatusCondition
----@return string[]
-local function describe_focused_skill(skill_id, skill_by_id, skill_table, skill_effect_table, data_asset)
+local function log_skill(skill_id, skill_by_id, skill_table, skill_effect_table, data_asset)
   if skill_id == NO_SKILL_ID then
-    return { "no skill focused" }
+    dev_log.write("no skill focused")
+    return
   end
   local skill = skill_by_id[skill_id]
   if not skill then
-    return { ("focused skill %d isn't in the skill table"):format(skill_id) }
+    dev_log.write(("focused skill %d isn't in the skill table"):format(skill_id))
+    return
   end
   local row = skill_tables.find_row(skill_table, skill)
-  local lines = {
+  dev_log.write(
     ("focused skill %d: icon %s, status effect %s, attribute %d, reflect penetration %s, target type %d, deals %s"):format(
       skill_id,
       row.SkillIcon.TagName:ToString(),
@@ -146,12 +146,9 @@ local function describe_focused_skill(skill_id, skill_by_id, skill_table, skill_
       tostring(row.isReflectPenetration),
       property_number.read_integer(row.TargetType, "FSKILL_DATA.TargetType"),
       skill.deals_damage and "damage" or "no damage"
-    ),
-  }
-  for _, line in ipairs(describe_bundle_entries(skill, row, skill_effect_table, data_asset)) do
-    lines[#lines + 1] = line
-  end
-  return lines
+    )
+  )
+  log_bundle_entries(skill, row, skill_effect_table, data_asset)
 end
 
 ---@param objects TArray<UObject>
@@ -231,16 +228,13 @@ local function log_focused_skill(layouts, skill_by_id, skill_table, skill_effect
     dev_log.write("no unit layout with a battle view model")
     return
   end
-  local lines = describe_focused_skill(
+  log_skill(
     property_number.read_integer(battle.FocusSkillId, "VM_Battle.FocusSkillId"),
     skill_by_id,
     skill_table,
     skill_effect_table,
     data_asset
   )
-  for _, line in ipairs(lines) do
-    dev_log.write(line)
-  end
 end
 
 ---Logs the battle's enemies, focused skill and unit layouts; it calls the game's functions, so it runs on the game
