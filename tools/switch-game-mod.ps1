@@ -57,6 +57,11 @@ function Remove-DevMods([string] $Folder) {
   Write-Host "Deleted $Folder"
 }
 
+function Test-Utf8Bom([string] $Path) {
+  $bytes = [IO.File]::ReadAllBytes($Path)
+  return $bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF
+}
+
 function New-Junction([string] $Path, [string] $Target) {
   New-Item -ItemType Junction -Path $Path -Target $Target | Out-Null
   Write-Host "Linked $Path -> $Target"
@@ -95,8 +100,7 @@ foreach ($folder in $checkoutModFolder, $checkoutDevToolsFolder) {
     throw "No folder at '$folder' to link."
   }
 }
-$iniBytes = [IO.File]::ReadAllBytes($iniPath)
-$iniHasBom = $iniBytes.Length -ge 3 -and $iniBytes[0] -eq 0xEF -and $iniBytes[1] -eq 0xBB -and $iniBytes[2] -eq 0xBF
+$iniHasBom = Test-Utf8Bom $iniPath
 $iniText = [IO.File]::ReadAllText($iniPath)
 if ($iniText -notmatch $modsFolderPathPattern) {
   throw "No ModsFolderPath key in '$iniPath'."
