@@ -212,7 +212,8 @@ none of them.
 ## Versioning
 
 - **SemVer, from `1.0.0`:** patch is a fix, minor a new icon or indication, major a change that needs more from the
-  player than replacing the files. A raised UE4SS requirement is a minor: the mod's files don't change.
+  player than replacing the files. A raised UE4SS requirement is a minor all the same: the mod's own files
+  are only replaced.
 - **`mod_version` holds the last released version**, the one place in the tree; the mod logs it at its start, so a bug
   report can name it from `UE4SS.log`.
 - **A release is a deliberate act:** a release PR sets `mod_version` and renames the changelog's "Unreleased" heading to
