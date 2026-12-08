@@ -148,31 +148,33 @@ if ($Isolated) {
     $folder = Join-Path $regularModsFolder $name
     if (Test-Path -LiteralPath $folder -PathType Container) {
       New-Junction (Join-Path $devModsFolder $name) $folder
-      if ($name -eq $keybindsName) {
-        [IO.File]::WriteAllText($devModsTxtPath, "$keybindsName : 1`n")
-      }
     } else {
       Write-Warning "No $name folder at '$folder'; UE4SS's dump keys won't work."
     }
+  }
+  if (Test-Path -LiteralPath (Join-Path $devModsFolder $keybindsName)) {
+    [IO.File]::WriteAllText($devModsTxtPath, "$keybindsName : 1`n")
   }
 } else {
   if (-not (Test-Path -LiteralPath $regularModsFolder -PathType Container)) {
     throw "No regular mods folder at '$regularModsFolder'; use -Isolated."
   }
   # The installed copies of the checkout's folders; DevMods already links the checkout's.
+  $checkoutNames = $modName, $devToolsName
   foreach ($folder in Get-ChildItem -LiteralPath $regularModsFolder -Directory -Force) {
-    if ($folder.Name -notin $modName, $devToolsName) {
+    if ($folder.Name -notin $checkoutNames) {
       New-Junction (Join-Path $devModsFolder $folder.Name) $folder.FullName
     }
   }
   $modsTxtPath = Join-Path $regularModsFolder "mods.txt"
   if (Test-Path -LiteralPath $modsTxtPath -PathType Leaf) {
     # A line "<mod> : <0 or 1>" enables or disables a mod; the checkout's mods are enabled by their enabled.txt.
-    $checkoutModLinePattern = "(?im)^[ \t]*(?:$modName|$devToolsName)[ \t]*:[^\r\n]*(?:\r?\n|$)"
+    $checkoutNamesPattern = ($checkoutNames | ForEach-Object { [regex]::Escape($_) }) -join "|"
+    $checkoutModLinePattern = "(?im)^[ \t]*(?:$checkoutNamesPattern)[ \t]*:[^\r\n]*(?:\r?\n|$)"
     $modsTxtText = [regex]::Replace([IO.File]::ReadAllText($modsTxtPath), $checkoutModLinePattern, "")
     $modsTxtEncoding = [Text.UTF8Encoding]::new((Test-Utf8Bom $modsTxtPath))
     [IO.File]::WriteAllText($devModsTxtPath, $modsTxtText, $modsTxtEncoding)
-    Write-Host "Copied $modsTxtPath to $devModsTxtPath without lines for $modName and $devToolsName"
+    Write-Host "Copied $modsTxtPath to $devModsTxtPath without lines for $($checkoutNames -join ' and ')"
   }
 }
 
