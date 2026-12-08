@@ -61,8 +61,8 @@ end
 ---@return string
 local function describe_parameters(parameters, row_name)
   local values = {}
-  parameters:ForEach(function(_, element)
-    values[#values + 1] = property_number.read_integer(element:get(), row_name .. ".ParamList")
+  parameters:ForEach(function(index, element)
+    values[#values + 1] = property_number.read_integer(element:get(), ("%s.ParamList[%d]"):format(row_name, index))
   end)
   return "[" .. table.concat(values, ", ") .. "]"
 end
