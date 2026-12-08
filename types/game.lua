@@ -40,17 +40,30 @@ function GameDataTable:ForEachRow(Callback) end
 ---@field Tag FGameplayTag
 ---@field Brush FSlateBrush
 
+---When a skill's effect applies.
+---@class FSKILL_CONDITION_DATA
+---@field Condition integer `eSkillEffectActivationCondition`.
+---@field param1 integer
+---@field param2 integer
+---@field param3 integer
+
 ---@class FSKILL_EFFECT_BUNDLE
 ---@field effectId integer An unused slot is -1.
 ---@field TargetType integer `eSkillTargetType`: `Self` 0, `Single` 1, `Group` 2, `Spread` 3, `All` 4, `Random` 5,
 ---`SkillTarget` 6, `SingleAndGroup` 7.
 ---@field targetRelation integer `eRelation`: `None` 0, `Friendlies` 1, `Enemies` 2, `All` 3.
+---@field activeSkillAddTiming integer `eActiveSkillEffectTiming`.
+---@field passiveSkillAddTiming integer `eSkillTiming`.
+---@field conditionData FSKILL_CONDITION_DATA
 
----The row struct of `DT_SkillData`; `ID`, `Name` and `SkillIcon` are inherited from `FSKILL_BASE_DATA`.
+---The row struct of `DT_SkillData`; `ID`, `Name`, `Description` and `SkillIcon` are inherited from
+---`FSKILL_BASE_DATA`.
 ---@class FSKILL_DATA
 ---@field ID integer
 ---@field Name FText
+---@field Description FText
 ---@field SkillIcon FGameplayTag
+---@field skillEffectType integer `eSkillEffectType`.
 ---@field damageCalcType integer `eSkillDamageCalcType`.
 ---@field statusCondition integer `eUnitStatusCondition`.
 ---@field effectBundleList TArray<FSKILL_EFFECT_BUNDLE>
@@ -65,6 +78,27 @@ function GameDataTable:ForEachRow(Callback) end
 ---@field statusCondition integer `eUnitStatusCondition`.
 ---@field EffectType integer `eSkillEffectType`.
 ---@field ParamList TArray<integer> The meaning of each parameter depends on `EffectType`.
+---@field applyTiming integer `eSkillTiming`.
+---@field proceedTiming integer `eSkillTiming`.
+---@field effectEndActionNum integer
+---@field isUnremovable boolean
+---@field addProbability integer
+---@field activationProbability integer
+---@field activationCondition FSKILL_CONDITION_DATA
+
+---A unit's continuing effect; each kind of effect is a subclass.
+---@class UCPP_ContEffect : UObject
+local UCPP_ContEffect = {}
+
+---@return integer
+function UCPP_ContEffect:GetLifeTurn() end
+
+---@return integer # `eUnitStatusCondition`.
+function UCPP_ContEffect:GetStatusCondition() end
+
+---Assumed from its name: the header dump shows no return type.
+---@return FSKILL_EFFECT_DATA
+function UCPP_ContEffect:GetEffectData() end
 
 ---@class FUIStatusConditionProperty
 ---@field IconTag FGameplayTag `None` for a status effect without an icon.
@@ -86,7 +120,7 @@ function UCPP_DA_UI_StatusCondition:GetStatusConditionProperty(StatusCondition) 
 
 ---A unit's battle parameters; `m_ContEffectList` is inherited from `UCPP_UnitParameter`.
 ---@class UCPP_BtlUnitParameter : UObject
----@field m_ContEffectList TArray<UObject> The unit's continuing effects, `UCPP_ContEffect` objects.
+---@field m_ContEffectList TArray<UCPP_ContEffect> The unit's continuing effects.
 local UCPP_BtlUnitParameter = {}
 
 ---@param statusCondition integer `eUnitStatusCondition`.

@@ -55,7 +55,7 @@ installs busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks'
   swap.
 - **Probe a battle:** Ctrl+F5 in battle logs the focused skill with its effect rows and the effect rows their
   parameters name, each enemy's resistances to its status effects, and every unit's layout and continuing effects
-  with their fields (`resist_probe` of the development tools).
+  with their turns left (`resist_probe` of the development tools).
 - **Self-check the mod's changes:** Ctrl+F6 after a map load logs PASS or FAIL for each check of the data the mod
   writes (`self_check` of the development tools).
 - **Census of skill effect targets:** Ctrl+F7 after a map load lists the skills whose icon is a status effect icon
@@ -81,8 +81,8 @@ installs busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks'
   class it names, a `TArray` element's or `TMap` value's `get()` to its struct or object (a canvas's `Slots` element to
   `UCanvasPanelSlot`), a hook's context to the `RemoteUnrealParam` UE4SS passes, the prediction appearance's outer's
   outer to the prediction widget, a canvas child to the class its name was checked against, the widget library's
-  `Create` to the class it's given, a property to the property class its `IsA` checked and its value to what that
-  class reads as, and `UEnum:GetNameByValue`'s result, which the vendored definitions leave out, to `FName`.
+  `Create` to the class it's given, and `UEnum:GetNameByValue`'s result, which the vendored definitions leave out, to
+  `FName`.
 - **Game files are never copied into this repository**, and neither are other mods' files.
 
 ## Skill icons

@@ -1,9 +1,8 @@
 -- A development probe: logs how each enemy resists the focused skill's status effects, the focused skill's icon tag,
--- status effects, effect rows with the effect rows their parameters name and reflect-related fields, and each unit's
--- layout, whether it has Reflect and its continuing effects with their fields.
+-- description, status effects, effect rows with their timings and the effect rows their parameters name and
+-- reflect-related fields, and each unit's layout, whether it has Reflect and its continuing effects.
 
 local dev_log = require("dev_log")
-local field_dump = require("field_dump")
 local game_objects = require("game.game_objects")
 local property_number = require("property_number")
 local resist_prediction = require("resist_prediction")
@@ -90,10 +89,23 @@ local function find_skill_effect_type_enum()
   return nil
 end
 
+---@param condition FSKILL_CONDITION_DATA
+---@param description string Names the condition in errors.
+---@return string
+local function describe_condition(condition, description)
+  return ("condition %d (%d, %d, %d)"):format(
+    property_number.read_integer(condition.Condition, description .. ".Condition"),
+    property_number.read_integer(condition.param1, description .. ".param1"),
+    property_number.read_integer(condition.param2, description .. ".param2"),
+    property_number.read_integer(condition.param3, description .. ".param3")
+  )
+end
+
 ---@param skill_effect_table GameDataTable<FSKILL_EFFECT_DATA>
+---@param effect_type_enum UEnum?
 ---@param status_effect_data_asset UCPP_DA_UI_StatusCondition
 ---@return EffectRowSource
-local function read_effect_row_source(skill_effect_table, status_effect_data_asset)
+local function read_effect_row_source(skill_effect_table, effect_type_enum, status_effect_data_asset)
   ---@type table<integer, string>
   local row_name_by_effect_id = {}
   skill_effect_table:ForEachRow(function(row_name, row)
@@ -102,7 +114,7 @@ local function read_effect_row_source(skill_effect_table, status_effect_data_ass
   return {
     table = skill_effect_table,
     row_name_by_effect_id = row_name_by_effect_id,
-    effect_type_enum = find_skill_effect_type_enum(),
+    effect_type_enum = effect_type_enum,
     status_effect_data_asset = status_effect_data_asset,
   }
 end
@@ -141,7 +153,10 @@ local function log_effect_row(effect_id, prefix, indent, source, logged_effect_i
   local row = source.table:FindRow(row_name) or error(("effect row %s isn't in the effect table"):format(row_name))
   local parameters = read_parameters(row, row_name)
   dev_log.write(
-    ("%s%seffect type %s, status effect %s, parameters [%s]"):format(
+    (
+      "%s%seffect type %s, status effect %s, parameters [%s], apply timing %d, proceed timing %d, "
+      .. "end action count %d, unremovable %s, add probability %d, activation probability %d, activation %s"
+    ):format(
       indent,
       prefix,
       describe_effect_type(
@@ -152,7 +167,14 @@ local function log_effect_row(effect_id, prefix, indent, source, logged_effect_i
         source.status_effect_data_asset,
         property_number.read_integer(row.statusCondition, row_name .. ".statusCondition")
       ),
-      table.concat(parameters, ", ")
+      table.concat(parameters, ", "),
+      property_number.read_integer(row.applyTiming, row_name .. ".applyTiming"),
+      property_number.read_integer(row.proceedTiming, row_name .. ".proceedTiming"),
+      property_number.read_integer(row.effectEndActionNum, row_name .. ".effectEndActionNum"),
+      tostring(row.isUnremovable),
+      property_number.read_integer(row.addProbability, row_name .. ".addProbability"),
+      property_number.read_integer(row.activationProbability, row_name .. ".activationProbability"),
+      describe_condition(row.activationCondition, row_name .. ".activationCondition")
     )
   )
   for index, parameter in ipairs(parameters) do
@@ -169,22 +191,42 @@ local function log_effect_row(effect_id, prefix, indent, source, logged_effect_i
   end
 end
 
----Logs one line per used bundle entry, with its effect row's fields and the effect rows its parameters name.
+---Describes each bundle entry's timings and condition, in slot order.
+---@param row FSKILL_DATA
+---@param row_name string The skill row's name, for errors.
+---@return string[]
+local function describe_bundle_timings(row, row_name)
+  local descriptions = {}
+  row.effectBundleList:ForEach(function(index, element)
+    local bundle = element:get() --[[@as FSKILL_EFFECT_BUNDLE]]
+    local bundle_name = ("%s.effectBundleList[%d]"):format(row_name, index)
+    descriptions[#descriptions + 1] = ("active skill timing %d, passive skill timing %d, %s"):format(
+      property_number.read_integer(bundle.activeSkillAddTiming, bundle_name .. ".activeSkillAddTiming"),
+      property_number.read_integer(bundle.passiveSkillAddTiming, bundle_name .. ".passiveSkillAddTiming"),
+      describe_condition(bundle.conditionData, bundle_name .. ".conditionData")
+    )
+  end)
+  return descriptions
+end
+
+---Logs one line per used bundle entry, with its effect row and the effect rows its parameters name.
 ---@param skill Skill
 ---@param row FSKILL_DATA
 ---@param source EffectRowSource
 local function log_bundle_entries(skill, row, source)
   ---@type table<integer, true>
   local logged_effect_ids = {}
-  for _, entry in ipairs(skill_tables.read_bundle_entries(row, skill.row_name)) do
+  local timings = describe_bundle_timings(row, skill.row_name)
+  for slot, entry in ipairs(skill_tables.read_bundle_entries(row, skill.row_name)) do
     -- An unused slot's effect id is -1.
     if entry.effect_id ~= -1 then
       log_effect_row(
         entry.effect_id,
-        ("effect %d: target type %d, target relation %d, "):format(
+        ("effect %d: target type %d, target relation %d, %s, "):format(
           entry.effect_id,
           entry.target_type,
-          entry.target_relation
+          entry.target_relation,
+          timings[slot]
         ),
         "  ",
         source,
@@ -210,8 +252,12 @@ local function log_skill(skill_id, skill_by_id, skill_table, skill_effect_table,
     return
   end
   local row = skill_tables.find_row(skill_table, skill)
+  local effect_type_enum = find_skill_effect_type_enum()
   dev_log.write(
-    ("focused skill %d: icon %s, status effect %s, attribute %d, reflect penetration %s, target type %d, deals %s"):format(
+    (
+      "focused skill %d: icon %s, status effect %s, attribute %d, reflect penetration %s, target type %d, deals %s, "
+      .. "skill effect type %s, description: %s"
+    ):format(
       skill_id,
       row.SkillIcon.TagName:ToString(),
       describe_status_effect(
@@ -221,10 +267,15 @@ local function log_skill(skill_id, skill_by_id, skill_table, skill_effect_table,
       property_number.read_integer(row.skillAttrType, "FSKILL_DATA.skillAttrType"),
       tostring(row.isReflectPenetration),
       property_number.read_integer(row.TargetType, "FSKILL_DATA.TargetType"),
-      skill.deals_damage and "damage" or "no damage"
+      skill.deals_damage and "damage" or "no damage",
+      describe_effect_type(
+        property_number.read_integer(row.skillEffectType, "FSKILL_DATA.skillEffectType"),
+        effect_type_enum
+      ),
+      row.Description:ToString()
     )
   )
-  log_bundle_entries(skill, row, read_effect_row_source(skill_effect_table, data_asset))
+  log_bundle_entries(skill, row, read_effect_row_source(skill_effect_table, effect_type_enum, data_asset))
 end
 
 ---@param objects TArray<UObject>
@@ -265,7 +316,7 @@ local function list_children(canvas)
   return children
 end
 
----Logs the unit's layout, then one line per continuing effect with every field of the effect.
+---Logs the unit's layout, then one line per continuing effect.
 ---@param layout UWBP_Btl_UnitUILayout_C
 local function log_unit_layout(layout)
   local unit = layout.CPP_VM_BtlUnitParam
@@ -289,10 +340,18 @@ local function log_unit_layout(layout)
       #continuing_effects
     )
   )
-  for _, effect in ipairs(continuing_effects) do
-    if effect:IsValid() then
-      local fields = field_dump.describe_fields(effect)
-      dev_log.write(("  continuing effect %s: %s"):format(describe_class_name(effect), table.concat(fields, ", ")))
+  for _, object in ipairs(continuing_effects) do
+    if object:IsValid() then
+      -- The unit's continuing effect list holds continuing effects.
+      local effect = object --[[@as UCPP_ContEffect]]
+      dev_log.write(
+        ("  continuing effect %s: effect %d, status effect %d, %d turns left"):format(
+          describe_class_name(effect),
+          property_number.read_integer(effect:GetEffectData().ID, "UCPP_ContEffect.GetEffectData.ID"),
+          property_number.read_integer(effect:GetStatusCondition(), "UCPP_ContEffect.GetStatusCondition"),
+          property_number.read_integer(effect:GetLifeTurn(), "UCPP_ContEffect.GetLifeTurn")
+        )
+      )
     else
       dev_log.write("  an invalid continuing effect")
     end
