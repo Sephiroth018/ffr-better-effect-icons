@@ -73,7 +73,11 @@ describe("map_icon_tag_by_status_effect", function()
 end)
 
 describe("select_status_effect_icon_tag", function()
-  for _, generic_tag in ipairs({ "UI.Skill.Action.Icon.Support", "UI.Skill.Action.Icon.BadStatus" }) do
+  for _, generic_tag in ipairs({
+    "UI.Skill.Action.Icon.Support",
+    "UI.Skill.Action.Icon.BadStatus",
+    "UI.Skill.Command.Icon.Support",
+  }) do
     it("returns the status effect's tag for the generic icon " .. generic_tag, function()
       local selected_tag =
         skill_icon_tag.select_status_effect_icon_tag(generic_tag, on_target({ SLOW }), ICON_TAG_BY_STATUS_EFFECT)
