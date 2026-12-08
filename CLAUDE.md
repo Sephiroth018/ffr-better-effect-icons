@@ -70,7 +70,8 @@ installs busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks'
 - **The game is `FFRS`**: its executable is `FFRS\Binaries\Win64\FFRS-Win64-Shipping.exe` in the install folder, and
   UE4SS sits next to it in `ue4ss\`. The environment variable `FFR_GAME_FOLDER` names the install folder; if it isn't
   set, ask the user.
-- **UE4SS is the experimental 3.0.1 build**, with the engine version overridden to 5.6 in `UE4SS-settings.ini`.
+- **UE4SS is 4.0.0**, with no engine version override in `UE4SS-settings.ini`: its scan's first attempt logs
+  `Failed to find EngineVersion`, and the second finds 5.6, as expected.
 - **UE4SS's Lua API is typed by UE4SS's own `Types.lua`**, vendored in `types/ue4ss/`; `SOURCE.md` next to it names
   the commit and how to update it. What it lacks or gets wrong is declared in `types/ue4ss_additions.lua`.
 - **Only a class's properties can be listed from Lua**, with each super class walked on its own. A dead end, from
@@ -178,6 +179,11 @@ Confirmed in the running game.
   again, while the game keeps what the mod wrote.
 - UE4SS removes a reloaded mod's `RegisterHook`, `RegisterLoadMapPostHook` and `NotifyOnNewObject` callbacks: nothing
   is registered twice, and no callback calls into the old Lua state. `ModRef.OnUnload` isn't needed.
+- `EnableAutoReloadingLuaMods` (`[General]` of `UE4SS-settings.ini`, read at the game's start) reloads a mod when a file
+  in its `Scripts` folder is saved, through the junction too: only that mod, not all of them as Ctrl+R does.
+- A `main.lua` with a syntax error leaves the mod stopped, without its hooks, until the next good save.
+- `tools/switch-game-mod.ps1 checkout` leaves the option off: it reloads on every save, half-finished edits included,
+  and a failed load stops the mod mid-battle. Ctrl+R reloads when asked.
 
 ## Knowledge sources
 
@@ -206,7 +212,7 @@ none of them.
 ## Versioning
 
 - **SemVer, from `1.0.0`:** patch is a fix, minor a new icon or indication, major a change that needs more from the
-  player than replacing the files.
+  player than replacing the files. A raised UE4SS requirement is a minor: the mod's files don't change.
 - **`mod_version` holds the last released version**, the one place in the tree; the mod logs it at its start, so a bug
   report can name it from `UE4SS.log`.
 - **A release is a deliberate act:** a release PR sets `mod_version` and renames the changelog's "Unreleased" heading to

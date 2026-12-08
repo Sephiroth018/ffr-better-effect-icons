@@ -84,7 +84,7 @@ While a spell that Reflect bounces is focused, every unit with Reflect shows the
 
 ### Requirements
 
-[UE4SS](https://github.com/UE4SS-RE/RE-UE4SS); the mod is tested with UE4SS's experimental 3.0.1 build.
+[UE4SS](https://github.com/UE4SS-RE/RE-UE4SS) 4.0.0.
 
 ### Installation
 
