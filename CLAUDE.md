@@ -55,9 +55,13 @@ installs busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks'
   picks up changed Lua files of the linked folders.
 - **Test a conflict with another mod:** install it and run `checkout`; one that isn't installed can be copied into
   `ue4ss\DevMods` after `checkout`, and is deleted at the next swap.
-- **Probe a battle:** Ctrl+F5 in battle logs the focused skill with its effect rows and the effect rows their
-  parameters name, each enemy's resistances to its status effects, and every unit's layout and continuing effects
-  with their turns left (`resist_probe` of the development tools).
+- **Probe the tooltips and a battle:** Ctrl+F5 logs every skill tooltip, in the menus too, with its skill, its texts,
+  its rich text block and its widget tree, the tooltip frames and target selection with its targets, and hooks the
+  tooltip's functions, which then log every call (`tooltip_probe`). In battle it then logs the focused skill with its
+  effect rows and the effect rows their parameters name, each enemy's resistances to its status effects, and every
+  unit's layout and continuing effects with their turns left (`resist_probe` of the development tools). The hooked
+  paths are module-level state of `tooltip_probe`, an exception to "No mutable module-level state": `RegisterHook` adds
+  a second hook on a second call.
 - **Self-check the mod's changes:** Ctrl+F6 after a map load logs PASS or FAIL for each check of the data the mod
   writes (`self_check` of the development tools).
 - **Census of skill effect targets:** Ctrl+F7 after a map load lists the skills whose icon is a status effect icon
