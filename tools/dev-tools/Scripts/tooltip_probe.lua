@@ -198,7 +198,8 @@ end
 ---@param tooltip UWBP_Tooltip_Skill_C
 local function register_tooltip_hooks(tooltip)
   -- The full name is the class's class, a space, then the class's path.
-  local class_path = tooltip:GetClass():GetFullName():match("^%S+ (.+)$")
+  local full_name = tooltip:GetClass():GetFullName()
+  local class_path = full_name:match("^%S+ (.+)$") or error("the tooltip class's full name has no path: " .. full_name)
   dev_log.write("skill tooltip class " .. class_path)
   ---@param context UObject
   ---@param key RemoteUnrealParam<FActionKey>

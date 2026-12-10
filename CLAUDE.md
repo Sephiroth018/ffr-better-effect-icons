@@ -87,9 +87,9 @@ installs busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks'
   table, data asset, enum (`UEnum`), class (`UClass`) or default object the path names, `FindAllOf`'s `UObject` to the
   class it names, a `TArray` element's or `TMap` value's `get()` to its struct or object (a canvas's `Slots` element to
   `UCanvasPanelSlot`), a hook's context to the `RemoteUnrealParam` UE4SS passes, the prediction appearance's outer's
-  outer to the prediction widget, a canvas child to the class its name was checked against, the widget library's
-  `Create` to the class it's given, and `UEnum:GetNameByValue`'s result, which the vendored definitions leave out, to
-  `FName`.
+  outer to the prediction widget, a canvas child to the class its name was checked against, a widget to the class `IsA`
+  checked, a widget tree's outer to its user widget, the widget library's `Create` to the class it's given, and
+  `UEnum:GetNameByValue`'s result, which the vendored definitions leave out, to `FName`.
 - **Game files are never copied into this repository**, and neither are other mods' files.
 
 ## Skill icons
