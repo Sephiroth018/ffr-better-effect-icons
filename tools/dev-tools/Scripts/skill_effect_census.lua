@@ -1,8 +1,7 @@
 -- A development census of who a skill's status effects target: the targets of the effect bundle entries that apply a
 -- status effect, the skills whose entries apply status effects to different targets, and the skills with a status effect
--- of their own, listing those that also have entries with one. It also counts, with examples, the values of the skills'
--- targeting fields, the durations and probabilities of the effect rows with a status effect, and the accuracy of the
--- skills with a status effect of their own.
+-- of their own with their accuracy, listing those that also have entries with one. It also counts, with examples, the
+-- values of the skills' targeting fields and the durations and probabilities of the effect rows with a status effect.
 
 local dev_log = require("dev_log")
 local game_objects = require("game.game_objects")
@@ -183,6 +182,13 @@ local function log_skills_with_own_status_effect(census_skills, undefined)
       property_number.read_integer(census_skill.row.statusCondition, "FSKILL_DATA.statusCondition")
     if skill_status_effects.is_listed(own_status_effect, undefined) then
       own_count = own_count + 1
+      dev_log.write(
+        ("%s, own status effect %d, accuracy %d"):format(
+          describe_skill(census_skill),
+          own_status_effect,
+          property_number.read_integer(census_skill.row.accuracy, "FSKILL_DATA.accuracy")
+        )
+      )
       if #census_skill.entries > 0 then
         own_and_entries_skills[#own_and_entries_skills + 1] = census_skill
       end
@@ -276,25 +282,6 @@ local function log_effect_row_tallies(census_skills, skill_effect_table, undefin
   log_tally("effect rows with a status effect, by probabilities", probability_tally)
 end
 
----@param census_skills CensusSkill[]
----@param undefined table<integer, true>
-local function log_own_status_effect_accuracy_tally(census_skills, undefined)
-  ---@type table<string, TallyEntry>
-  local tally = {}
-  for _, census_skill in ipairs(census_skills) do
-    local row = census_skill.row
-    local own_status_effect = property_number.read_integer(row.statusCondition, "FSKILL_DATA.statusCondition")
-    if skill_status_effects.is_listed(own_status_effect, undefined) then
-      add_to_tally(
-        tally,
-        ("accuracy %d"):format(property_number.read_integer(row.accuracy, "FSKILL_DATA.accuracy")),
-        ("%s, own status effect %d"):format(describe_skill(census_skill), own_status_effect)
-      )
-    end
-  end
-  log_tally("skills with a status effect of their own, by accuracy", tally)
-end
-
 ---Logs the census; it reads the game's tables, so it runs on the game thread.
 function skill_effect_census.run()
   local skill_table = game_objects.find_skill_table()
@@ -322,7 +309,6 @@ function skill_effect_census.run()
   log_skills_with_own_status_effect(census_skills, undefined)
   log_targeting_tally(census_skills)
   log_effect_row_tallies(census_skills, skill_effect_table, undefined)
-  log_own_status_effect_accuracy_tally(census_skills, undefined)
 end
 
 return skill_effect_census

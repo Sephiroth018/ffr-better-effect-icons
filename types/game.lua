@@ -72,7 +72,6 @@ function GameDataTable:ForEachRow(Callback) end
 ---@field TargetType integer `eSkillTargetType`.
 ---@field defaultTargetRelation integer `eRelation`.
 ---@field isTargetIgnoreSelf boolean
----@field defaultTargetState integer `eSkillTargetState`: `Alive` 0, `Dead` 1, `All` 2.
 ---@field isSameRelationTargetingDisabled boolean
 ---@field isHostilityRelationTargetingDisabled boolean
 ---@field accuracy integer
@@ -257,26 +256,13 @@ local UWBP_BtlSkillResistPredictAppearance_C = {}
 ---@param InProperty FUISkillResistPredictProperty
 function UWBP_BtlSkillResistPredictAppearance_C:SetProperty(InProperty) end
 
----A row of a rich text block's style or image table; the development tools read only the row names.
----@class FRichTextTableRow
-
----@class URichTextBlockDecorator : UObject
-
----@class URichTextBlockImageDecorator : URichTextBlockDecorator
----@field ImageSet GameDataTable<FRichTextTableRow>
-
 ---@class URichTextBlock : UWidget
 ---@field Text FText
----@field TextStyleSet GameDataTable<FRichTextTableRow> Reads as an invalid object when none is set.
+---@field TextStyleSet UObject A `UDataTable`; reads as an invalid object when none is set.
 ---@field DecoratorClasses TArray<UClass>
----@field InstanceDecorators TArray<URichTextBlockDecorator> Filled once the widget is built.
 
 ---@class UCommonRichTextBlock : URichTextBlock
 ---@field DefaultTextStyleOverrideClass UClass A `UCommonTextStyle` class.
-
----CommonUI's rich text data: the inline icons of every `UCommonRichTextBlock`.
----@class UCommonUIRichTextData : UObject
----@field InlineIconSet GameDataTable<FRichTextTableRow>
 
 ---What a tooltip describes.
 ---@class FActionKey
@@ -286,7 +272,6 @@ function UWBP_BtlSkillResistPredictAppearance_C:SetProperty(InProperty) end
 ---@class FActionData
 ---@field Name FText
 ---@field Description FText
----@field IconTag FGameplayTag
 
 ---The view model of a skill's tooltip.
 ---@class UCPP_VM_Tooltip_Skill : UObject
@@ -311,15 +296,10 @@ function UWBP_BtlSkillResistPredictAppearance_C:SetProperty(InProperty) end
 ---@field bDecideSingleTarget boolean
 ---@field bEnableSpread boolean
 
----@class FBtlCmdUniqueIdList
----@field IdList TArray<integer>
-
 ---The view model of target selection in battle; the ids are the units' `UniqueID`.
 ---@class UCPP_VM_BtlCmdUnitSelect : UObject
 ---@field CmdSkillData FSKILL_DATA
 ---@field FocusBaseUniqueId integer
----@field TargetUniqueIdListMap TMap<integer, FBtlCmdUniqueIdList> Keyed by `eRelation`.
----@field AllTargetUniqueIdList TArray<integer>
 ---@field targetUniqueIdList TArray<integer>
 ---@field SkillDefaultUniqueId integer
 ---@field SkillDefaultRelation integer `eRelation`.

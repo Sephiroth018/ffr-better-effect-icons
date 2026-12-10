@@ -57,7 +57,7 @@ installs busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks'
   `ue4ss\DevMods` after `checkout`, and is deleted at the next swap.
 - **Probe the tooltips and a battle:** Ctrl+F5 logs every skill tooltip, in the menus too, with its skill, its texts,
   its rich text block and its widget tree, the tooltip frames and target selection with its targets, and hooks the
-  tooltip's functions, which then log every call (`tooltip_probe`). In battle it then logs the focused skill with its
+  tooltip's fill, which then logs every call (`tooltip_probe`). In battle it then logs the focused skill with its
   effect rows and the effect rows their parameters name, each enemy's resistances to its status effects, and every
   unit's layout and continuing effects with their turns left (`resist_probe` of the development tools). The hooked
   paths are module-level state of `tooltip_probe`, an exception to "No mutable module-level state": `RegisterHook` adds
@@ -114,6 +114,8 @@ Confirmed in the running game.
 - Some skills apply status effects both to the caster or its group and to the skill's target, Whiteout (300300) among
   them; the caster's are mostly buffs, but can be debuffs (Slow, Confusion). No skill with a `statusCondition` of its
   own has entries with a status effect.
+- The skills with a `statusCondition` of their own are Gravity, Graviga and Gravija (status effect 14), with accuracy
+  500.
 
 ## Status bar
 
@@ -202,8 +204,6 @@ Confirmed in the running game with `tooltip_probe` and the census, except where 
   status effect.
 - An effect row's `effectEndActionNum` is its duration in turns: the descriptions' `{Effect1Turn}` shows it. -1 is
   permanent (Reraise).
-- The skills with a `statusCondition` of their own are Gravity, Graviga and Gravija (status effect 14), with accuracy
-  500.
 
 ## Hot reload
 

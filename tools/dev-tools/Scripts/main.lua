@@ -1,6 +1,6 @@
 -- The development tools: a second UE4SS mod that reads the mod's modules. Ctrl+F5 runs the tooltip probe, then in
--- battle the resist probe,
--- Ctrl+F6 the self-check, Ctrl+F7 lists the skills with a status effect icon and then runs the skill effect census.
+-- battle the resist probe, Ctrl+F6 the self-check, Ctrl+F7 lists the skills with a status effect icon and then runs
+-- the skill effect census.
 
 -- The source of this file is its path, as UE4SS loaded it from the development tools' folder in Mods.
 local script_info = debug.getinfo(1, "S")
