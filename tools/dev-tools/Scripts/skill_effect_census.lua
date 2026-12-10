@@ -16,6 +16,8 @@ local skill_effect_census = {}
 local TARGET_KEY_FACTOR = 10
 -- The examples a tally keeps of each value.
 local MAX_EXAMPLES = 3
+-- Above the magnitude of any negative number in a tally's values.
+local SORT_KEY_OFFSET = 1000000000
 
 ---How often a value occurs, with the first examples.
 ---@class TallyEntry
@@ -37,6 +39,17 @@ local function add_to_tally(tally, value, example)
   end
 end
 
+---@param value string
+---@return string # The value with each integer padded, so that values sort by their numbers.
+local function to_sort_key(value)
+  return (
+    value:gsub("%-?%d+", function(number)
+      -- The offset makes -1 sort before 0.
+      return ("%012d"):format(property_number.read_integer(tonumber(number), "a tally's number") + SORT_KEY_OFFSET)
+    end)
+  )
+end
+
 ---@param heading string
 ---@param tally table<string, TallyEntry>
 local function log_tally(heading, tally)
@@ -44,7 +57,9 @@ local function log_tally(heading, tally)
   for value in pairs(tally) do
     values[#values + 1] = value
   end
-  table.sort(values)
+  table.sort(values, function(a, b)
+    return to_sort_key(a) < to_sort_key(b)
+  end)
   dev_log.write(heading .. ":")
   for _, value in ipairs(values) do
     local entry = tally[value]
