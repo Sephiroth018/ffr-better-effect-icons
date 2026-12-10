@@ -55,9 +55,11 @@ installs busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks'
   picks up changed Lua files of the linked folders.
 - **Test a conflict with another mod:** install it and run `checkout`; one that isn't installed can be copied into
   `ue4ss\DevMods` after `checkout`, and is deleted at the next swap.
-- **Probe a battle:** Ctrl+F5 in battle logs the focused skill with its effect rows and the effect rows their
+- **Probe the tooltips and a battle:** Ctrl+F5 logs the skill tooltips on screen, in the menus too, and hooks their
+  fill (`tooltip_probe`). In battle it then logs the focused skill with its effect rows and the effect rows their
   parameters name, each enemy's resistances to its status effects, and every unit's layout and continuing effects
-  with their turns left (`resist_probe` of the development tools).
+  with their turns left (`resist_probe` of the development tools). The hooked paths are module-level state of
+  `tooltip_probe`, an exception to "No mutable module-level state": `RegisterHook` adds a second hook on a second call.
 - **Self-check the mod's changes:** Ctrl+F6 after a map load logs PASS or FAIL for each check of the data the mod
   writes (`self_check` of the development tools).
 - **Census of skill effect targets:** Ctrl+F7 after a map load lists the skills whose icon is a status effect icon
@@ -83,9 +85,9 @@ installs busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks'
   table, data asset, enum (`UEnum`), class (`UClass`) or default object the path names, `FindAllOf`'s `UObject` to the
   class it names, a `TArray` element's or `TMap` value's `get()` to its struct or object (a canvas's `Slots` element to
   `UCanvasPanelSlot`), a hook's context to the `RemoteUnrealParam` UE4SS passes, the prediction appearance's outer's
-  outer to the prediction widget, a canvas child to the class its name was checked against, the widget library's
-  `Create` to the class it's given, and `UEnum:GetNameByValue`'s result, which the vendored definitions leave out, to
-  `FName`.
+  outer to the prediction widget, a canvas child to the class its name was checked against, a widget to the class `IsA`
+  checked, a widget tree's outer to its user widget, the widget library's `Create` to the class it's given, and
+  `UEnum:GetNameByValue`'s result, which the vendored definitions leave out, to `FName`.
 - **Game files are never copied into this repository**, and neither are other mods' files.
 
 ## Skill icons
@@ -110,6 +112,8 @@ Confirmed in the running game.
 - Some skills apply status effects both to the caster or its group and to the skill's target, Whiteout (300300) among
   them; the caster's are mostly buffs, but can be debuffs (Slow, Confusion). No skill with a `statusCondition` of its
   own has entries with a status effect.
+- The skills with a `statusCondition` of their own (Gravity, Graviga, Gravija) have no effect row for it, so no
+  duration or application chance is known for them.
 
 ## Status bar
 
@@ -172,6 +176,30 @@ Confirmed in the running game.
   layouts is scheduled, since every enemy's `SetProperty` calls the hook and one pass per tick is enough; and whether
   a layout without a break logo was logged, since the log would repeat on every focus change. Apart from the hook, a
   hot reload needs nothing for them: the apply at the mod's start fills the skills by id again.
+
+## Skill tooltip
+
+Confirmed in the running game with `tooltip_probe` and the census, except where marked.
+
+- The skill tooltip is `WBP_Tooltip_Skill_C`, the same widget in the menus and in battle, in the content slot of the
+  tooltip frame `WBP_Tooltip_C`. Its root `VerticalBox_0` holds the row with `DamagePower` and `BreakPower`, then
+  `Overlay_0` with `Text_Description`.
+- The game may keep a second, detached tooltip with stale text; only the one inside the frame's content slot is shown.
+- The game calls `SetDescriptData(FActionKey)` on every fill. A Lua hook on it runs once the description is set.
+  Hooks on `SetText` and `CPP_VM_Tooltip:SetIsDisplayTooltip` never fire.
+- `Text_Description` is a `UCommonRichTextBlock` with only the text style decorator `RTBD_TextStyle_C`: no image
+  decorator and no inline icon table, so it can't draw icons.
+- MogHub Insight appends its line to `Text_Description`'s text, more than one tick after the game's fill, in the menus
+  and in battle; the view model's `ActionData.Description` keeps the game's text.
+- The tooltip isn't shown during target selection (from play), so it can't show the chance against a target.
+- Of the two target types that could mean "multicastable", only `SingleAndGroup` is in use, on one skill today (from
+  the census).
+- `defaultTargetRelation` is the side a selection starts on. `isSameRelationTargetingDisabled` and
+  `isHostilityRelationTargetingDisabled` each forbid one side; with both false the skill can target either side.
+- An effect row's `addProbability` is its application chance: `activationProbability` is 100 on every row with a
+  status effect.
+- An effect row's `effectEndActionNum` is its duration in turns: the skill descriptions' `{Effect1Turn}` shows it. -1
+  is permanent (Reraise).
 
 ## Hot reload
 

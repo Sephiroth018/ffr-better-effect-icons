@@ -71,6 +71,10 @@ function GameDataTable:ForEachRow(Callback) end
 ---@field isReflectPenetration boolean
 ---@field TargetType integer `eSkillTargetType`.
 ---@field defaultTargetRelation integer `eRelation`.
+---@field isTargetIgnoreSelf boolean
+---@field isSameRelationTargetingDisabled boolean
+---@field isHostilityRelationTargetingDisabled boolean
+---@field accuracy integer
 
 ---The row struct of `DT_SkillEffectData`.
 ---@class FSKILL_EFFECT_DATA
@@ -135,6 +139,7 @@ function UCPP_BtlUnitParameter:HasStatusCondition(statusCondition) end
 ---A unit's view model in battle; `ShortName` is inherited from `UCPP_VM_UnitParam`.
 ---@class UCPP_VM_BtlUnitParam : UObject
 ---@field ShortName FText
+---@field UniqueID integer The unit's id in the battle, as target selection lists it.
 ---@field BtlUnitParam UCPP_BtlUnitParameter
 ---@field bIsAnalyzed boolean
 ---@field TargetSelectState integer `eSkillTargetSelectStateType`.
@@ -148,14 +153,28 @@ function UCPP_VM_BtlUnitParam:GetRelation() end
 ---@field FocusSkillId integer -1 while no skill is focused.
 
 ---@class UWidget : UObject
+---@field Slot UPanelSlot Reads as an invalid object for a widget tree's root.
 local UWidget = {}
 
 ---@param InVisibility integer `ESlateVisibility`.
 function UWidget:SetVisibility(InVisibility) end
 
+---@return integer # `ESlateVisibility`.
+function UWidget:GetVisibility() end
+
 ---A panel's slot for one child.
 ---@class UPanelSlot : UObject
+---@field Parent UPanelWidget
 ---@field Content UWidget
+
+---@class UPanelWidget : UWidget
+---@field Slots TArray<UPanelSlot>
+
+---@class UWidgetTree : UObject
+---@field RootWidget UWidget
+
+---@class UUserWidget : UWidget
+---@field WidgetTree UWidgetTree
 
 ---@class FAnchorData
 
@@ -175,9 +194,8 @@ function UCanvasPanelSlot:SetAutoSize(InbAutoSize) end
 ---@param InZOrder integer
 function UCanvasPanelSlot:SetZOrder(InZOrder) end
 
----`Slots` is inherited from `UPanelWidget`.
----@class UCanvasPanel : UObject
----@field Slots TArray<UPanelSlot> `UCanvasPanelSlot` objects.
+---Its `Slots` are `UCanvasPanelSlot` objects.
+---@class UCanvasPanel : UPanelWidget
 local UCanvasPanel = {}
 
 ---@param Content UWidget
@@ -237,3 +255,58 @@ local UWBP_BtlSkillResistPredictAppearance_C = {}
 
 ---@param InProperty FUISkillResistPredictProperty
 function UWBP_BtlSkillResistPredictAppearance_C:SetProperty(InProperty) end
+
+---@class URichTextBlock : UWidget
+---@field Text FText
+---@field TextStyleSet UObject A `UDataTable`; reads as an invalid object when none is set.
+---@field DecoratorClasses TArray<UClass>
+
+---@class UCommonRichTextBlock : URichTextBlock
+---@field DefaultTextStyleOverrideClass UClass A `UCommonTextStyle` class.
+
+---What a tooltip describes.
+---@class FActionKey
+---@field Category integer `eActionCategory`: `None` 0, `Skill` 1, `Item` 2.
+---@field ID integer
+
+---@class FActionData
+---@field Name FText
+---@field Description FText
+
+---The view model of a skill's tooltip.
+---@class UCPP_VM_Tooltip_Skill : UObject
+---@field ActionKey FActionKey
+---@field ActionData FActionData
+
+---The content of a skill's tooltip.
+---@class UWBP_Tooltip_Skill_C : UUserWidget
+---@field Text_Description UCommonRichTextBlock
+---@field CPP_VM_Tooltip_Skill UCPP_VM_Tooltip_Skill
+
+---The view model of the tooltip frame that holds a tooltip's content.
+---@class UCPP_VM_Tooltip : UObject
+---@field bDisplay boolean
+---@field IsDisplayTooltip boolean
+---@field bIsSuppressed boolean
+---@field ActionKey FActionKey
+---@field CurrentStyleTag FGameplayTag
+
+---@class FUISkillTargetingSpec
+---@field bFocusSingleTarget boolean
+---@field bDecideSingleTarget boolean
+---@field bEnableSpread boolean
+
+---The view model of target selection in battle; the ids are the units' `UniqueID`.
+---@class UCPP_VM_BtlCmdUnitSelect : UObject
+---@field CmdSkillData FSKILL_DATA
+---@field FocusBaseUniqueId integer
+---@field targetUniqueIdList TArray<integer>
+---@field SkillDefaultUniqueId integer
+---@field SkillDefaultRelation integer `eRelation`.
+---@field SkillTargetingSpec FUISkillTargetingSpec
+---@field bCanBeAoE boolean
+local UCPP_VM_BtlCmdUnitSelect = {}
+
+---Assumed from its name: the header dump shows no return type.
+---@return boolean
+function UCPP_VM_BtlCmdUnitSelect:IsMultiTarget() end

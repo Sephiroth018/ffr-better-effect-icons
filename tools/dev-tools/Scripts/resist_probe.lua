@@ -3,6 +3,7 @@
 -- reflect-related fields, and each unit's layout, whether it has Reflect and its continuing effects.
 
 local dev_log = require("dev_log")
+local dev_unreal = require("dev_unreal")
 local game_objects = require("game.game_objects")
 local property_number = require("property_number")
 local resist_prediction = require("resist_prediction")
@@ -273,29 +274,10 @@ local function log_skill(skill_id, skill_by_id, skill_table, skill_effect_table,
         property_number.read_integer(row.skillEffectType, "FSKILL_DATA.skillEffectType"),
         effect_type_enum
       ),
-      -- Kept on the log line.
-      (row.Description:ToString():gsub("\r?\n", " / "))
+      dev_log.flatten(row.Description:ToString())
     )
   )
   log_bundle_entries(skill, row, read_effect_row_source(skill_effect_table, effect_type_enum, data_asset))
-end
-
----@generic T : UObject
----@param objects TArray<T>
----@return T[]
-local function list_objects(objects)
-  local list = {}
-  objects:ForEach(function(_, element)
-    -- The arrays the probe reads hold objects.
-    list[#list + 1] = element:get() --[[@as UObject]]
-  end)
-  return list
-end
-
----@param object UObject A valid object.
----@return string
-local function read_class_name(object)
-  return object:GetClass():GetFName():ToString()
 end
 
 ---@param objects UObject[]
@@ -303,7 +285,7 @@ end
 local function describe_class_names(objects)
   local class_names = {}
   for _, object in ipairs(objects) do
-    class_names[#class_names + 1] = object:IsValid() and read_class_name(object) or "an invalid object"
+    class_names[#class_names + 1] = object:IsValid() and dev_unreal.read_class_name(object) or "an invalid object"
   end
   return #class_names > 0 and table.concat(class_names, ", ") or "none"
 end
@@ -328,7 +310,7 @@ local function log_unit_layout(layout)
     return
   end
   local unit_parameter = unit.BtlUnitParam
-  local continuing_effects = list_objects(unit_parameter.m_ContEffectList)
+  local continuing_effects = dev_unreal.list_elements(unit_parameter.m_ContEffectList)
   dev_log.write(
     (
       "%s: relation %d, Reflect %s, target select state %d, layout entries: %s, canvas children: %s, "
@@ -338,7 +320,7 @@ local function log_unit_layout(layout)
       property_number.read_integer(unit:GetRelation(), "VM_BtlUnitParam.GetRelation"),
       tostring(unit_parameter:HasStatusCondition(resist_prediction.REFLECT_STATUS_EFFECT)),
       property_number.read_integer(unit.TargetSelectState, "VM_BtlUnitParam.TargetSelectState"),
-      describe_class_names(list_objects(layout.EntryLayoutWidgetList)),
+      describe_class_names(dev_unreal.list_elements(layout.EntryLayoutWidgetList)),
       describe_class_names(list_children(layout.Canvas_Layout)),
       #continuing_effects
     )
@@ -347,7 +329,7 @@ local function log_unit_layout(layout)
     if effect:IsValid() then
       dev_log.write(
         ("  continuing effect %s: effect %d, status effect %d, %d turns left"):format(
-          read_class_name(effect),
+          dev_unreal.read_class_name(effect),
           property_number.read_integer(effect:GetEffectData().ID, "UCPP_ContEffect.GetEffectData.ID"),
           property_number.read_integer(effect:GetStatusCondition(), "UCPP_ContEffect.GetStatusCondition"),
           property_number.read_integer(effect:GetLifeTurn(), "UCPP_ContEffect.GetLifeTurn")
