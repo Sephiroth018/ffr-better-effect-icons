@@ -112,8 +112,8 @@ Confirmed in the running game.
 - Some skills apply status effects both to the caster or its group and to the skill's target, Whiteout (300300) among
   them; the caster's are mostly buffs, but can be debuffs (Slow, Confusion). No skill with a `statusCondition` of its
   own has entries with a status effect.
-- The skills with a `statusCondition` of their own are Gravity, Graviga and Gravija (status effect 14), with accuracy
-  500.
+- The skills with a `statusCondition` of their own (Gravity, Graviga, Gravija) have no effect row for it, so no
+  duration or application chance is known for them.
 
 ## Status bar
 
@@ -192,7 +192,8 @@ Confirmed in the running game with `tooltip_probe` and the census, except where 
 - MogHub Insight appends its line to `Text_Description`'s text, more than one tick after the game's fill, in the menus
   and in battle; the view model's `ActionData.Description` keeps the game's text.
 - The tooltip isn't shown during target selection (from play), so it can't show the chance against a target.
-- A skill row's `TargetType` is never `Spread`, and `SingleAndGroup` only on Blitz Ace (440210).
+- Of the two target types that could mean "multicastable", only `SingleAndGroup` is in use, on one skill today (from
+  the census).
 - `defaultTargetRelation` is the side a selection starts on. `isSameRelationTargetingDisabled` and
   `isHostilityRelationTargetingDisabled` each forbid one side; with both false the skill can target either side.
 - An effect row's `addProbability` is its application chance: `activationProbability` is 100 on every row with a
