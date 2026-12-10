@@ -177,6 +177,34 @@ Confirmed in the running game.
   a layout without a break logo was logged, since the log would repeat on every focus change. Apart from the hook, a
   hot reload needs nothing for them: the apply at the mod's start fills the skills by id again.
 
+## Skill tooltip
+
+Confirmed in the running game with `tooltip_probe` and the census, except where marked.
+
+- The skill tooltip is `WBP_Tooltip_Skill_C`, the same widget in the menus and in battle, inside the tooltip frame
+  `WBP_Tooltip_C` (`CPP_CommonContentSlot_81`). Below its root `VerticalBox_0` are the row with `DamagePower` and
+  `BreakPower`, then `Overlay_0` with `Text_Description`.
+- The game may keep a second, detached tooltip with stale text; only the one inside the frame's content slot is shown.
+- The game calls `SetDescriptData(FActionKey)` on every fill. A Lua hook on it runs once the description is set.
+  Hooks on `SetText` and `CPP_VM_Tooltip:SetIsDisplayTooltip` never fire.
+- `Text_Description` is a `UCommonRichTextBlock` with only the text style decorator `RTBD_TextStyle_C`: no image
+  decorator and no inline icon table, so it can't draw icons.
+- The view model's `ActionData.Description` is the formatted description. The skill row's `Description` is a template
+  (`{Effect1Param1}`, `{Effect1Turn}`).
+- MogHub Insight appends its line to `Text_Description`'s text, after the game's fill and more than one tick later, in
+  the menus and in battle; the view model keeps the game's text.
+- The tooltip isn't shown during target selection (from play). The target selection view model `VM_BtlCmdUnitSelect_C`
+  lists the targeted units' `UniqueID`s in `targetUniqueIdList`, and their `TargetSelectState` reads 1 (`Main`).
+- A skill row's `TargetType` is never `Spread`, and `SingleAndGroup` only on Blitz Ace (440210).
+- `defaultTargetRelation` is the side a selection starts on. `isSameRelationTargetingDisabled` and
+  `isHostilityRelationTargetingDisabled` each forbid one side; with both false the skill can target either side.
+- An effect row's `addProbability` is its application chance: `activationProbability` is 100 on every row with a
+  status effect.
+- An effect row's `effectEndActionNum` is its duration in turns: the descriptions' `{Effect1Turn}` shows it. -1 is
+  permanent (Reraise).
+- The skills with a `statusCondition` of their own are Gravity, Graviga and Gravija (status effect 14), with accuracy
+  500.
+
 ## Hot reload
 
 Confirmed in the running game.
