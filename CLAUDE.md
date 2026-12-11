@@ -1,9 +1,5 @@
 # CLAUDE.md — Better Effect Icons
 
-Three parts: **General** applies to any project, **Lua** to any Lua project, **Project** to this one only; where it
-overrides a General or Lua rule, it wins. General and Lua are the shared files imported below. Instructions never go in
-HTML comments; they're stripped before this file is loaded.
-
 @.claude/shared/general.md
 
 @.claude/shared/lua.md
