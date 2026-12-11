@@ -310,3 +310,103 @@ local UCPP_VM_BtlCmdUnitSelect = {}
 ---Assumed from its name: the header dump shows no return type.
 ---@return boolean
 function UCPP_VM_BtlCmdUnitSelect:IsMultiTarget() end
+
+---@class UDataTable
+---@field RowStruct UObject A `UScriptStruct`, named without the C++ prefix `F`; invalid on the default object.
+
+-- The row structs and nested structs `skill_source_census` reads skill ids from.
+
+---The row struct of the unit tables.
+---@class FUNIT_PARAMETER
+---@field ID integer
+---@field LevelParamId integer An `FUNIT_LEVEL_PARAMETER_LIST` row's `ID`.
+---@field Category integer `eUnitCategory`: `Playable` 1, `Enemy` 2, `Boss` 3, `Vision` 4, `Beast` 5,
+---`Uncategorized` 6, `Test` 7.
+
+---@class FUNIT_LEVEL_PARAMETER_LIST
+---@field ID integer
+---@field DataTable UDataTable The level table, of `FUNIT_LEVEL_PARAMETER` rows.
+
+---@class FUNIT_LEVEL_PARAMETER
+---@field AddSkills TArray<integer>
+
+---@class FSaveData_InitUnitData
+---@field UnitId integer
+---@field SkillList TArray<integer>
+
+---@class FSaveData_InitGameData
+---@field unitDataList TArray<FSaveData_InitUnitData>
+
+---@class FTalkEventAbilityUnitSettings
+---@field UnitId integer
+---@field AddAbilities TArray<integer>
+---@field UsableActiveAbilities TArray<integer>
+
+---@class FTalkEventAbilitySettings
+---@field UnitSettings TArray<FTalkEventAbilityUnitSettings>
+
+---@class FTalkEventData
+---@field InitUnitDataList TArray<FSaveData_InitUnitData>
+---@field AbilitySettings FTalkEventAbilitySettings
+
+---@class FTHROW_SKILL_ITEM_DATA
+---@field SkillId integer
+
+---@class FCONSUMABLES_ITEM_DATA
+---@field SkillId integer
+---@field throwSkillData FTHROW_SKILL_ITEM_DATA
+
+---@class FSKILL_FEED_ITEM_DATA
+---@field SkillId integer
+
+---@class FSKILL_MIX_ITEM_DATA
+---@field resultSkillId integer
+
+---@class FVISION_MASTERY_DETAIL_DATA
+---@field parameterType integer `eVisionMasteryParameterType`: `ActiveSkill` 1.
+---@field params TArray<integer>
+
+---@class FVISION_MASTERY_DATA
+---@field detailData TArray<FVISION_MASTERY_DETAIL_DATA>
+
+---@class FMAGIC_SWORD_DETAIL_DATA
+---@field magicSwordSkillId integer
+---@field acquiredSkillId integer
+
+---@class FSKILL_GENERAL_DATA
+---@field normalAttackSkills TArray<integer>
+---@field equipperActionVisionSkills TArray<integer>
+---@field beastSkillsOfClive TArray<integer>
+---@field mechaboAttackSkills TArray<integer>
+---@field wActionSkillId integer
+---@field wArmsSkillId integer
+---@field mimicSkillId integer
+---@field quadraMagicSkillId integer
+---@field twinCounterSkillId integer
+
+---@class FBTL_UNIT_AI_SKILL_RAND_DATA
+---@field SkillId integer
+
+---@class FBTL_UNIT_AI_PARAMETER
+---@field ID integer
+---@field fightSkillId integer
+---@field chaseSkillId integer
+---@field skillRandData1 TArray<FBTL_UNIT_AI_SKILL_RAND_DATA>
+---@field skillRandData2 TArray<FBTL_UNIT_AI_SKILL_RAND_DATA>
+---@field counterSkillIdList TArray<integer>
+---@field highRiskSkillIdList TArray<integer>
+
+---@class FUNIT_BATTLE_CMD_DETAIL_DATA
+---@field SkillId integer
+
+---@class FUNIT_BATTLE_CMD_DATA
+---@field ID integer
+---@field detailData TArray<FUNIT_BATTLE_CMD_DETAIL_DATA>
+
+---@class FSKILL_FIGHT_DATA
+---@field UnitId integer
+---@field skillIdList TArray<integer>
+
+---@class FSKILL_LOAD_UNIT_DATA
+---@field LoadSkillId integer
+---@field LoadUnitIdList TArray<integer>

@@ -62,9 +62,10 @@ installs busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks'
   `tooltip_probe`, an exception to "No mutable module-level state": `RegisterHook` adds a second hook on a second call.
 - **Self-check the mod's changes:** Ctrl+F6 after a map load logs PASS or FAIL for each check of the data the mod
   writes (`self_check` of the development tools).
-- **Census of skill effect targets:** Ctrl+F7 after a map load lists the skills whose icon is a status effect icon
-  (`skill_icon_census`), then logs who the skills' status effects target (`skill_effect_census` of the development
-  tools).
+- **Census of skill effect targets and sources:** Ctrl+F7 after a map load lists the skills whose icon is a status
+  effect icon (`skill_icon_census`), then logs who the skills' status effects target (`skill_effect_census`), then
+  which data sources name the skills, and so whether the player, enemies or both use them (`skill_source_census` of
+  the development tools).
 - **Dry run of a release:** `gh workflow run release.yml --ref <branch>` builds the release zip and the notes from the
   branch, as the run's artifact `release`, and publishes nothing; `gh run download <run id> --name release` fetches it.
   A ready PR that changes `release.yml` runs it too.
@@ -81,12 +82,14 @@ installs busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks'
 - **Only a class's properties can be listed from Lua**, with each super class walked on its own. A dead end, from
   UE4SS's source and the game: `UDataTable:GetRowStruct` returns a plain object, and `StaticFindObject` or
   `StructProperty:GetStruct` on a script struct return a struct value; none has `ForEachProperty`.
+- **A DataTable's `RowStruct` reads from Lua,** named without the C++ prefix `F` (`SKILL_DATA`).
 - **The game's types are hand-written in `types/game.lua`.** The known casts: `StaticFindObject`'s `UObject` to the
   table, data asset, enum (`UEnum`), class (`UClass`) or default object the path names, `FindAllOf`'s `UObject` to the
   class it names, a `TArray` element's or `TMap` value's `get()` to its struct or object (a canvas's `Slots` element to
   `UCanvasPanelSlot`), a hook's context to the `RemoteUnrealParam` UE4SS passes, the prediction appearance's outer's
   outer to the prediction widget, a canvas child to the class its name was checked against, a widget to the class `IsA`
-  checked, a widget tree's outer to its user widget, the widget library's `Create` to the class it's given, and
+  checked, a widget tree's outer to its user widget, the widget library's `Create` to the class it's given, a
+  `UDataTable` to the `GameDataTable` of the row struct its `RowStruct` names or a field types it with, and
   `UEnum:GetNameByValue`'s result, which the vendored definitions leave out, to `FName`.
 - **Game files are never copied into this repository**, and neither are other mods' files.
 
@@ -114,6 +117,18 @@ Confirmed in the running game.
   own has entries with a status effect.
 - The skills with a `statusCondition` of their own (Gravity, Graviga, Gravija) have no effect row for it, so no
   duration or application chance is known for them.
+
+## Skill sources
+
+Confirmed in the running game with `skill_source_census`, except where marked.
+
+- No `FSKILL_DATA` field says who uses a skill; only the rows of other tables that name its id do.
+- `DT_BtlUnitAIParameter` holds the AI's skills of `Enemy`, `Boss`, `Vision` and `Beast` units, never of `Playable`
+  ones; a row's `ID` is its unit's.
+- The AI rows of Vision and Beast units give no side (from the user): beasts and summons can't be controlled, so the
+  player sees no skill entry of theirs, and a Vision's AI names resonance skills such as Towering Rampart.
+- Not loaded after a map load: the tables of `SKILL_FEED_ITEM_DATA`, `SKILL_MIX_ITEM_DATA`,
+  `MAGIC_SWORD_DETAIL_DATA` and `SKILL_FIGHT_DATA`.
 
 ## Status bar
 
