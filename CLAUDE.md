@@ -244,6 +244,8 @@ Confirmed in the running game.
   `bIsFocusable` can be set.
 - The game hides the Windows mouse cursor: `bShowMouseCursor` and `SetInputMode_UIOnlyEx` don't bring it back, so the
   panel can't be aimed at with the mouse. Hence W, S and F, the game's own keys for up, down and confirm.
+- While the panel holds the input with `SetInputMode_UIOnlyEx`, W, S, F and Esc don't reach the game; UE4SS's key binds
+  fire all the same.
 - The three pieces of the panel's module-level state are exceptions to "No mutable module-level state": the open panel,
   since the key binds that close it and move its highlight have only that to find it by; the highlighted row, so that
   the panel opens on the row last chosen; and the count of runs, so that each run changes the status line.
