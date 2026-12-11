@@ -14,13 +14,14 @@ local skill_icon_census = {}
 ---@field name string
 ---@field icon_tag string
 
----Logs the listing; it reads the game's tables, so it runs on the game thread.
-function skill_icon_census.run()
+---Lists the skills by id; it reads the game's tables, so it runs on the game thread.
+---@return CensusIconSkill[]? # nil when a table isn't loaded.
+function skill_icon_census.list()
   local skill_table = game_objects.find_skill_table()
   local status_effect_icon_table = game_objects.find_status_effect_icon_table()
   if not (skill_table and status_effect_icon_table) then
     dev_log.write("skill icon listing skipped: a table isn't loaded")
-    return
+    return nil
   end
   ---@type table<string, true?>
   local status_effect_icon_tags = {}
@@ -45,6 +46,15 @@ function skill_icon_census.run()
   table.sort(skills, function(a, b)
     return a.id < b.id
   end)
+  return skills
+end
+
+---Logs the listing; it reads the game's tables, so it runs on the game thread.
+function skill_icon_census.run()
+  local skills = skill_icon_census.list()
+  if not skills then
+    return
+  end
   for _, skill in ipairs(skills) do
     dev_log.write(("skill %d %s: icon %s"):format(skill.id, skill.name, skill.icon_tag))
   end
