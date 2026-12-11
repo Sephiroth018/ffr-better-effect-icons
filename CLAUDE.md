@@ -82,6 +82,7 @@ installs busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks'
 - **Only a class's properties can be listed from Lua**, with each super class walked on its own. A dead end, from
   UE4SS's source and the game: `UDataTable:GetRowStruct` returns a plain object, and `StaticFindObject` or
   `StructProperty:GetStruct` on a script struct return a struct value; none has `ForEachProperty`.
+- **A DataTable's `RowStruct` reads from Lua,** named without the C++ prefix `F` (`SKILL_DATA`).
 - **The game's types are hand-written in `types/game.lua`.** The known casts: `StaticFindObject`'s `UObject` to the
   table, data asset, enum (`UEnum`), class (`UClass`) or default object the path names, `FindAllOf`'s `UObject` to the
   class it names, a `TArray` element's or `TMap` value's `get()` to its struct or object (a canvas's `Slots` element to
@@ -121,25 +122,13 @@ Confirmed in the running game.
 
 Confirmed in the running game with `skill_source_census`, except where marked.
 
-- No `FSKILL_DATA` field says who uses a skill; the rows of other tables that name its id do.
-- A DataTable's `RowStruct` reads from Lua, named without the C++ prefix `F` (`SKILL_DATA`). The census finds its
-  tables by that name among `FindAllOf("DataTable")`, composite tables included, since their paths are many.
-- The player's sources: the level tables of `DT_UnitParameter`'s `Playable` units (`AddSkills`, through the
-  `DataTable` of the level list row their `LevelParamId` names), the starting units of `DT_InitGameSaveData`, the
-  talk events' added abilities, `DT_ConsumablesItemData` (used and thrown) and the vision masteries' `ActiveSkill`
-  entries.
-- `DT_BtlUnitAIParameter` holds the AI's skills of `Enemy`, `Boss`, `Vision` and `Beast` units, none `Playable`; a
-  row's `ID` is its unit's.
-- The census ignores the AI rows of Vision and Beast units (the user's ruling). A Vision's AI names Towering Rampart, a
-  resonance skill the mod leaves alone, and Protect, Deprotect and Cover, which have other sources. Beasts and summons
-  can't be controlled, so the player sees no skill entry of theirs.
+- No `FSKILL_DATA` field says who uses a skill; only the rows of other tables that name its id do.
+- `DT_BtlUnitAIParameter` holds the AI's skills of `Enemy`, `Boss`, `Vision` and `Beast` units, never of `Playable`
+  ones; a row's `ID` is its unit's.
+- The AI rows of Vision and Beast units give no side (from the user): beasts and summons can't be controlled, so the
+  player sees no skill entry of theirs, and a Vision's AI names resonance skills such as Towering Rampart.
 - Not loaded after a map load: the tables of `SKILL_FEED_ITEM_DATA`, `SKILL_MIX_ITEM_DATA`,
   `MAGIC_SWORD_DETAIL_DATA` and `SKILL_FIGHT_DATA`.
-- `DT_UnitBattleCmd`, `DT_BtlSkillLoadUnitData` and `DT_SkillGeneralData`'s lists name no skill with a status effect
-  icon but Royal Guard, which a vision mastery gives too.
-- Most skills with a status effect icon are one side's only: about a fifth, the basic white and black magic and some
-  knives, are both the player's and enemies'. Mega Berserk (235080) has no source; assumed: a boss's AI blueprint
-  (`BP_BtlUnitAI_*`) names it.
 
 ## Status bar
 

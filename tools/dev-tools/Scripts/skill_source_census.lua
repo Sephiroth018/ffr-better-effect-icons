@@ -27,8 +27,8 @@ local UNIT_CATEGORIES = {
   [6] = { name = "Uncategorized", side = "unknown" },
   [7] = { name = "Test", side = "unknown" },
 }
--- The eUnitCategory values whose AI isn't a source: a Vision's AI skills are resonance skills, which the mod leaves
--- alone, or have other sources, and Beasts and summons can't be controlled, so no skill entry of theirs is shown.
+-- The eUnitCategory values whose AI gives no side: Beasts and summons can't be controlled, so no skill entry of theirs
+-- is shown, and a Vision's AI names resonance skills.
 local AI_IGNORED_UNIT_CATEGORIES = { [4] = true, [5] = true }
 -- eVisionMasteryParameterType's ActiveSkill.
 local VISION_MASTERY_ACTIVE_SKILL = 1
