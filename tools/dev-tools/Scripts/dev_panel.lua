@@ -131,10 +131,21 @@ local function build_panel(player_controller, widget_blueprint_library, rows)
   return { widget = widget, row_widgets = row_widgets, status_text_block = status_text_block }
 end
 
----@param rows DevPanelRow[]
-local function open(rows)
+---The objects that switch the input mode.
+---@return APlayerController?
+---@return UWidgetBlueprintLibrary? # Both nil when either isn't found.
+local function find_input_mode_objects()
   local player_controller = find_player_controller()
   local widget_blueprint_library = game_objects.find_widget_blueprint_library()
+  if not (player_controller and widget_blueprint_library) then
+    return nil, nil
+  end
+  return player_controller, widget_blueprint_library
+end
+
+---@param rows DevPanelRow[]
+local function open(rows)
+  local player_controller, widget_blueprint_library = find_input_mode_objects()
   if not (player_controller and widget_blueprint_library) then
     return
   end
@@ -157,8 +168,7 @@ local function close()
   if panel.widget:IsValid() then
     panel.widget:RemoveFromParent()
   end
-  local player_controller = find_player_controller()
-  local widget_blueprint_library = game_objects.find_widget_blueprint_library()
+  local player_controller, widget_blueprint_library = find_input_mode_objects()
   if not (player_controller and widget_blueprint_library) then
     return
   end
@@ -167,11 +177,11 @@ end
 
 ---@return OpenDevPanel? # nil while the panel is closed.
 local function find_open_panel()
-  -- A map load removes the panel from the viewport.
-  if open_panel and open_panel.widget:IsValid() then
-    return open_panel
+  -- A map load removes the panel from the viewport, but the input mode stays the panel's until it's closed.
+  if open_panel and not open_panel.widget:IsValid() then
+    close()
   end
-  return nil
+  return open_panel
 end
 
 ---@param panel OpenDevPanel
@@ -184,22 +194,16 @@ local function read_highlighted_row_widget(panel)
   return row_widget
 end
 
+---@param panel OpenDevPanel
 ---@param step integer 1 moves the highlight down, -1 up; it wraps around.
-local function move_highlight(step)
-  local panel = find_open_panel()
-  if not panel then
-    return
-  end
+local function move_highlight(panel, step)
   set_text_color(read_highlighted_row_widget(panel).text_block, ROW_COLOR)
   highlighted_row_index = (highlighted_row_index - 1 + step) % #panel.row_widgets + 1
   set_text_color(read_highlighted_row_widget(panel).text_block, HIGHLIGHTED_ROW_COLOR)
 end
 
-local function run_highlighted_row()
-  local panel = find_open_panel()
-  if not panel then
-    return
-  end
+---@param panel OpenDevPanel
+local function run_highlighted_row(panel)
   local row = read_highlighted_row_widget(panel).row
   run_count = run_count + 1
   dev_log.write("runs " .. row.label)
@@ -223,27 +227,34 @@ function dev_panel.register(rows)
       if find_open_panel() then
         close()
       else
-        -- An earlier panel that a map load removed still holds the input mode.
-        close()
         open(rows)
       end
     end)
   end)
   ---@param key integer
-  ---@param on_key fun()
+  ---@param on_key fun(panel: OpenDevPanel)
   local function bind_panel_key(key, on_key)
     RegisterKeyBind(key, function()
-      if open_panel then
-        ExecuteInGameThread(on_key)
+      -- Only plain Lua outside the game thread.
+      if not open_panel then
+        return
       end
+      ExecuteInGameThread(function()
+        local panel = find_open_panel()
+        if panel then
+          on_key(panel)
+        end
+      end)
     end)
   end
-  bind_panel_key(Key.ESCAPE, close)
-  bind_panel_key(Key.W, function()
-    move_highlight(-1)
+  bind_panel_key(Key.ESCAPE, function(_)
+    close()
   end)
-  bind_panel_key(Key.S, function()
-    move_highlight(1)
+  bind_panel_key(Key.W, function(panel)
+    move_highlight(panel, -1)
+  end)
+  bind_panel_key(Key.S, function(panel)
+    move_highlight(panel, 1)
   end)
   bind_panel_key(Key.F, run_highlighted_row)
 end

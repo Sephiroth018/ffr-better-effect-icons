@@ -56,18 +56,19 @@ installs busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks'
 - **Test a conflict with another mod:** install it and run `checkout`; one that isn't installed can be copied into
   `ue4ss\DevMods` after `checkout`, and is deleted at the next swap.
 - **The development tools' panel:** Ctrl+F5 shows or hides it, Esc closes it, W and S move the highlight, F runs the
-  highlighted row; the panel's status line names the run, and UE4SS.log gets the row's output. Close it before a hot reload: a reload leaves the old panel on screen until the next map load.
+  highlighted row; the panel's status line names the run, and `UE4SS.log` gets the row's output.
 - **Probe the tooltips and a battle:** the row "Tooltip and battle probe" logs the skill tooltips on screen, in the
-  menus too, and hooks their fill (`tooltip_probe`). In battle it then logs the focused skill with its effect rows and the effect rows their
-  parameters name, each enemy's resistances to its status effects, and every unit's layout and continuing effects
-  with their turns left (`resist_probe` of the development tools). The hooked paths are module-level state of
-  `tooltip_probe`, an exception to "No mutable module-level state": `RegisterHook` adds a second hook on a second call.
-- **Self-check the mod's changes:** the row "Self-check" after a map load logs PASS or FAIL for each check of the data the mod
-  writes (`self_check` of the development tools).
-- **Census of skill effect targets and sources:** the row "Censuses" after a map load lists the skills whose icon is a status
-  effect icon (`skill_icon_census`), then logs who the skills' status effects target (`skill_effect_census`), then
-  which data sources name the skills, and so whether the player, enemies or both use them (`skill_source_census` of
-  the development tools).
+  menus too, and hooks their fill (`tooltip_probe`). In battle it then logs the focused skill with its effect rows and
+  the effect rows their parameters name, each enemy's resistances to its status effects, and every unit's layout and
+  continuing effects with their turns left (`resist_probe` of the development tools). The hooked paths are
+  module-level state of `tooltip_probe`, an exception to "No mutable module-level state": `RegisterHook` adds a second
+  hook on a second call.
+- **Self-check the mod's changes:** the row "Self-check" after a map load logs PASS or FAIL for each check of the data
+  the mod writes (`self_check` of the development tools).
+- **Census of skill effect targets and sources:** the row "Censuses" after a map load lists the skills whose icon is a
+  status effect icon (`skill_icon_census`), then logs who the skills' status effects target (`skill_effect_census`),
+  then which data sources name the skills, and so whether the player, enemies or both use them (`skill_source_census`
+  of the development tools).
 - **Dry run of a release:** `gh workflow run release.yml --ref <branch>` builds the release zip and the notes from the
   branch, as the run's artifact `release`, and publishes nothing; `gh run download <run id> --name release` fetches it.
   A ready PR that changes `release.yml` runs it too.
@@ -87,7 +88,8 @@ installs busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks'
 - **A DataTable's `RowStruct` reads from Lua,** named without the C++ prefix `F` (`SKILL_DATA`).
 - **The game's types are hand-written in `types/game.lua`.** The known casts: `StaticFindObject`'s `UObject` to the
   table, data asset, enum (`UEnum`), class (`UClass`) or default object the path names, `FindAllOf`'s and
-  `FindFirstOf`'s `UObject` to the class they name, `StaticConstructObject`'s `UObject` to the class it's given, a `TArray` element's or `TMap` value's `get()` to its struct or object (a canvas's `Slots` element to
+  `FindFirstOf`'s `UObject` to the class they name, `StaticConstructObject`'s `UObject` to the class it's given, a
+  `TArray` element's or `TMap` value's `get()` to its struct or object (a canvas's `Slots` element to
   `UCanvasPanelSlot`), a hook's context to the `RemoteUnrealParam` UE4SS passes, the prediction appearance's outer's
   outer to the prediction widget, a canvas child to the class its name was checked against, a widget to the class `IsA`
   checked, a widget tree's outer to its user widget, the widget library's `Create` to the class it's given, a
@@ -245,6 +247,8 @@ Confirmed in the running game.
 - The three pieces of the panel's module-level state are exceptions to "No mutable module-level state": the open panel,
   since the key binds that close it and move its highlight have only that to find it by; the highlighted row, so that
   the panel opens on the row last chosen; and the count of runs, so that each run changes the status line.
+- A deliberate limitation: a hot reload while the panel is open leaves the old panel on screen, without its key binds,
+  until the next map load; Ctrl+F5 twice gives the input back. Close the panel before a reload.
 
 ## Knowledge sources
 
@@ -263,9 +267,9 @@ coverage threshold in `ci.yml` covers the modules `.luacov` doesn't exclude; the
 tools run only in the game. Step 3 and everything the player sees are checks in the game by the user, on the junction
 (see "Commands"), listed in the PR's description; Claude then reads `UE4SS.log` for errors from the mod.
 
-The checklist of a PR that touches the mod asks for the self-check row after a map load (see "Commands"); Claude reads the result
-from `UE4SS.log`. It replaces the checks that the skill and status bar icons are as before, also after a map change. How
-an icon looks on screen, turn counts and the resist indication stay checks by the user.
+The checklist of a PR that touches the mod asks for the self-check row after a map load (see "Commands"); Claude reads
+the result from `UE4SS.log`. It replaces the checks that the skill and status bar icons are as before, also after a map
+change. How an icon looks on screen, turn counts and the resist indication stay checks by the user.
 
 A PR that touches only `CLAUDE.md`, the README, `CHANGELOG.md`, dotfiles and dot folders has no checklist: the game loads
 none of them.
