@@ -16,17 +16,20 @@ local skill_source_census = {}
 ---@field name string
 ---@field side SkillSide
 
--- eUnitCategory's values; Vision and Beast units are the party's summons.
+-- eUnitCategory's values.
 ---@type table<integer, UnitCategory?>
 local UNIT_CATEGORIES = {
   [1] = { name = "Playable", side = "player" },
   [2] = { name = "Enemy", side = "enemy" },
   [3] = { name = "Boss", side = "enemy" },
-  [4] = { name = "Vision", side = "player" },
-  [5] = { name = "Beast", side = "player" },
+  [4] = { name = "Vision", side = "unknown" },
+  [5] = { name = "Beast", side = "unknown" },
   [6] = { name = "Uncategorized", side = "unknown" },
   [7] = { name = "Test", side = "unknown" },
 }
+-- The eUnitCategory values whose AI isn't a source: a Vision's AI skills are resonance skills, which the mod leaves
+-- alone, or have other sources, and Beasts and summons can't be controlled, so no skill entry of theirs is shown.
+local AI_IGNORED_UNIT_CATEGORIES = { [4] = true, [5] = true }
 -- eVisionMasteryParameterType's ActiveSkill.
 local VISION_MASTERY_ACTIVE_SKILL = 1
 
@@ -266,6 +269,10 @@ local SOURCES = {
       ai_table:ForEachRow(function(row_name, row)
         -- A row's id is its unit's.
         local unit_id = property_number.read_integer(row.ID, row_name .. ".ID")
+        local category = context.unit_category_by_id[unit_id]
+        if category and AI_IGNORED_UNIT_CATEGORIES[category] then
+          return
+        end
         ---@param skill_ids integer[]
         local function record_ai_skills(skill_ids)
           record_for_unit(context, skill_ids, "unit AI", unit_id)
