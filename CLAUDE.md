@@ -55,14 +55,16 @@ installs busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks'
   picks up changed Lua files of the linked folders.
 - **Test a conflict with another mod:** install it and run `checkout`; one that isn't installed can be copied into
   `ue4ss\DevMods` after `checkout`, and is deleted at the next swap.
-- **Probe the tooltips and a battle:** Ctrl+F5 logs the skill tooltips on screen, in the menus too, and hooks their
-  fill (`tooltip_probe`). In battle it then logs the focused skill with its effect rows and the effect rows their
+- **The development tools' panel:** Ctrl+F5 shows or hides it, Esc closes it, a left click on a row runs it; UE4SS.log
+  gets the row's output. Close it before a hot reload: a reload leaves the old panel on screen until the next map load.
+- **Probe the tooltips and a battle:** the row "Tooltip and battle probe" logs the skill tooltips on screen, in the
+  menus too, and hooks their fill (`tooltip_probe`). In battle it then logs the focused skill with its effect rows and the effect rows their
   parameters name, each enemy's resistances to its status effects, and every unit's layout and continuing effects
   with their turns left (`resist_probe` of the development tools). The hooked paths are module-level state of
   `tooltip_probe`, an exception to "No mutable module-level state": `RegisterHook` adds a second hook on a second call.
-- **Self-check the mod's changes:** Ctrl+F6 after a map load logs PASS or FAIL for each check of the data the mod
+- **Self-check the mod's changes:** the row "Self-check" after a map load logs PASS or FAIL for each check of the data the mod
   writes (`self_check` of the development tools).
-- **Census of skill effect targets and sources:** Ctrl+F7 after a map load lists the skills whose icon is a status
+- **Census of skill effect targets and sources:** the row "Censuses" after a map load lists the skills whose icon is a status
   effect icon (`skill_icon_census`), then logs who the skills' status effects target (`skill_effect_census`), then
   which data sources name the skills, and so whether the player, enemies or both use them (`skill_source_census` of
   the development tools).
@@ -84,8 +86,8 @@ installs busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks'
   `StructProperty:GetStruct` on a script struct return a struct value; none has `ForEachProperty`.
 - **A DataTable's `RowStruct` reads from Lua,** named without the C++ prefix `F` (`SKILL_DATA`).
 - **The game's types are hand-written in `types/game.lua`.** The known casts: `StaticFindObject`'s `UObject` to the
-  table, data asset, enum (`UEnum`), class (`UClass`) or default object the path names, `FindAllOf`'s `UObject` to the
-  class it names, a `TArray` element's or `TMap` value's `get()` to its struct or object (a canvas's `Slots` element to
+  table, data asset, enum (`UEnum`), class (`UClass`) or default object the path names, `FindAllOf`'s and
+  `FindFirstOf`'s `UObject` to the class they name, `StaticConstructObject`'s `UObject` to the class it's given, a `TArray` element's or `TMap` value's `get()` to its struct or object (a canvas's `Slots` element to
   `UCanvasPanelSlot`), a hook's context to the `RemoteUnrealParam` UE4SS passes, the prediction appearance's outer's
   outer to the prediction widget, a canvas child to the class its name was checked against, a widget to the class `IsA`
   checked, a widget tree's outer to its user widget, the widget library's `Create` to the class it's given, a
@@ -230,6 +232,19 @@ Confirmed in the running game.
 - `tools/switch-game-mod.ps1 checkout` leaves the option off: it reloads on every save, half-finished edits included,
   and a failed load stops the mod mid-battle. Ctrl+R reloads when asked.
 
+## Development tools' panel
+
+Seen working in another mod (Loadout Manager); to be confirmed in the running game.
+
+- A panel can be built from Lua: `UWidgetBlueprintLibrary:Create` of the class `/Script/UMG.UserWidget`, then a
+  `WidgetTree` and its widgets made with `StaticConstructObject` and assigned to the user widget's `WidgetTree`.
+- With `SetInputMode_UIOnlyEx` and the player controller's `bShowMouseCursor`, the panel takes the input; UE4SS's key
+  binds still fire, the left mouse button included, and a row's `IsHovered()` tells which one a click is on.
+- A text block ignores the mouse by default, so `IsHovered()` stays false on it until its visibility is `Visible`.
+- `UButton`'s `OnClicked` has no known Lua binding in UE4SS 4.0.0, hence the key bind of the mouse.
+- The panel's module-level state, the open panel with its row widgets and their rows, is an exception to "No mutable
+  module-level state": the key binds that close it and run its rows have only that to find it by.
+
 ## Knowledge sources
 
 In order of authority:
@@ -247,7 +262,7 @@ coverage threshold in `ci.yml` covers the modules `.luacov` doesn't exclude; the
 tools run only in the game. Step 3 and everything the player sees are checks in the game by the user, on the junction
 (see "Commands"), listed in the PR's description; Claude then reads `UE4SS.log` for errors from the mod.
 
-The checklist of a PR that touches the mod asks for Ctrl+F6 after a map load (see "Commands"); Claude reads the result
+The checklist of a PR that touches the mod asks for the self-check row after a map load (see "Commands"); Claude reads the result
 from `UE4SS.log`. It replaces the checks that the skill and status bar icons are as before, also after a map change. How
 an icon looks on screen, turn counts and the resist indication stay checks by the user.
 

@@ -162,6 +162,40 @@ function UWidget:SetVisibility(InVisibility) end
 ---@return integer # `ESlateVisibility`.
 function UWidget:GetVisibility() end
 
+---@return boolean
+function UWidget:IsHovered() end
+
+function UWidget:RemoveFromParent() end
+
+---@class FVector2D
+---@field X number
+---@field Y number
+
+---@class FLinearColor
+---@field R number
+---@field G number
+---@field B number
+---@field A number
+
+---@class FMargin
+---@field Left number
+---@field Top number
+---@field Right number
+---@field Bottom number
+
+---@class FAnchors
+---@field Minimum FVector2D
+---@field Maximum FVector2D
+
+---@class APlayerController : UObject
+---@field bShowMouseCursor boolean
+
+---@class UTextBlock : UWidget
+local UTextBlock = {}
+
+---@param InText FText
+function UTextBlock:SetText(InText) end
+
 ---A panel's slot for one child.
 ---@class UPanelSlot : UObject
 ---@field Parent UPanelWidget
@@ -175,6 +209,38 @@ function UWidget:GetVisibility() end
 
 ---@class UUserWidget : UWidget
 ---@field WidgetTree UWidgetTree
+local UUserWidget = {}
+
+---@param ZOrder integer
+function UUserWidget:AddToViewport(ZOrder) end
+
+---@param bIsFocusable boolean
+function UUserWidget:SetIsFocusable(bIsFocusable) end
+
+---@class UBorder : UPanelWidget
+local UBorder = {}
+
+---@param Content UWidget
+function UBorder:SetContent(Content) end
+
+---@param InBrushColor FLinearColor
+function UBorder:SetBrushColor(InBrushColor) end
+
+---@param InPadding FMargin
+function UBorder:SetPadding(InPadding) end
+
+---@class UVerticalBoxSlot : UPanelSlot
+local UVerticalBoxSlot = {}
+
+---@param InPadding FMargin
+function UVerticalBoxSlot:SetPadding(InPadding) end
+
+---@class UVerticalBox : UPanelWidget
+local UVerticalBox = {}
+
+---@param Content UWidget
+---@return UVerticalBoxSlot
+function UVerticalBox:AddChildToVerticalBox(Content) end
 
 ---@class FAnchorData
 
@@ -194,6 +260,12 @@ function UCanvasPanelSlot:SetAutoSize(InbAutoSize) end
 ---@param InZOrder integer
 function UCanvasPanelSlot:SetZOrder(InZOrder) end
 
+---@param InAnchors FAnchors
+function UCanvasPanelSlot:SetAnchors(InAnchors) end
+
+---@param InAlignment FVector2D
+function UCanvasPanelSlot:SetAlignment(InAlignment) end
+
 ---Its `Slots` are `UCanvasPanelSlot` objects.
 ---@class UCanvasPanel : UPanelWidget
 local UCanvasPanel = {}
@@ -212,6 +284,22 @@ local UWidgetBlueprintLibrary = {}
 ---@param OwningPlayer UObject? An `APlayerController`.
 ---@return UWidget # A `UUserWidget` of the class.
 function UWidgetBlueprintLibrary:Create(WorldContextObject, WidgetType, OwningPlayer) end
+
+---@param PlayerController APlayerController
+---@param InWidgetToFocus UWidget
+---@param InMouseLockMode integer `EMouseLockMode`.
+---@param bFlushInput boolean
+function UWidgetBlueprintLibrary:SetInputMode_UIOnlyEx(
+  PlayerController,
+  InWidgetToFocus,
+  InMouseLockMode,
+  bFlushInput
+)
+end
+
+---@param PlayerController APlayerController
+---@param bFlushInput boolean
+function UWidgetBlueprintLibrary:SetInputMode_GameOnly(PlayerController, bFlushInput) end
 
 ---The layout of the widgets over one unit in battle.
 ---@class UWBP_Btl_UnitUILayout_C : UObject
