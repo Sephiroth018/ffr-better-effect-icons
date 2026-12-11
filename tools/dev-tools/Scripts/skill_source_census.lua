@@ -231,24 +231,27 @@ local SOURCES = {
     collect = function(data_table, context)
       local general_table = data_table --[[@as GameDataTable<FSKILL_GENERAL_DATA>]]
       general_table:ForEachRow(function(row_name, row)
-        for _, field in ipairs({
-          "normalAttackSkills",
-          "equipperActionVisionSkills",
-          "beastSkillsOfClive",
-          "mechaboAttackSkills",
-        }) do
-          local ids = read_ids(row[field] --[[@as TArray<integer>]], row_name .. "." .. field)
-          record_all(context, ids, "general data " .. field, "unknown")
+        ---@type table<string, TArray<integer>>
+        local id_lists = {
+          normalAttackSkills = row.normalAttackSkills,
+          equipperActionVisionSkills = row.equipperActionVisionSkills,
+          beastSkillsOfClive = row.beastSkillsOfClive,
+          mechaboAttackSkills = row.mechaboAttackSkills,
+        }
+        for field, id_list in pairs(id_lists) do
+          record_all(context, read_ids(id_list, row_name .. "." .. field), "general data " .. field, "unknown")
         end
-        for _, field in ipairs({
-          "wActionSkillId",
-          "wArmsSkillId",
-          "mimicSkillId",
-          "quadraMagicSkillId",
-          "twinCounterSkillId",
-        }) do
+        ---@type table<string, integer>
+        local ids = {
+          wActionSkillId = row.wActionSkillId,
+          wArmsSkillId = row.wArmsSkillId,
+          mimicSkillId = row.mimicSkillId,
+          quadraMagicSkillId = row.quadraMagicSkillId,
+          twinCounterSkillId = row.twinCounterSkillId,
+        }
+        for field, id in pairs(ids) do
           context.record(
-            property_number.read_integer(row[field], row_name .. "." .. field),
+            property_number.read_integer(id, row_name .. "." .. field),
             "general data " .. field,
             "unknown"
           )
@@ -271,9 +274,11 @@ local SOURCES = {
           property_number.read_integer(row.fightSkillId, row_name .. ".fightSkillId"),
           property_number.read_integer(row.chaseSkillId, row_name .. ".chaseSkillId"),
         })
-        for _, rand_data_list in ipairs({ row.skillRandData1, row.skillRandData2 }) do
+        ---@type table<string, TArray<FBTL_UNIT_AI_SKILL_RAND_DATA>>
+        local rand_data_lists = { skillRandData1 = row.skillRandData1, skillRandData2 = row.skillRandData2 }
+        for field, rand_data_list in pairs(rand_data_lists) do
           for _, rand_data in ipairs(dev_unreal.list_elements(rand_data_list)) do
-            record_ai_skills({ property_number.read_integer(rand_data.SkillId, row_name .. ".skillRandData") })
+            record_ai_skills({ property_number.read_integer(rand_data.SkillId, row_name .. "." .. field) })
           end
         end
         record_ai_skills(read_ids(row.counterSkillIdList, row_name .. ".counterSkillIdList"))
@@ -287,7 +292,7 @@ local SOURCES = {
       local command_table = data_table --[[@as GameDataTable<FUNIT_BATTLE_CMD_DATA>]]
       command_table:ForEachRow(function(row_name, row)
         -- Whose a row is isn't known: the label says what its id would be as a unit id.
-        local label = "battle commands, id as of "
+        local label = "battle commands, whose id is of "
           .. describe_unit(context, property_number.read_integer(row.ID, row_name .. ".ID"))
         for _, detail in ipairs(dev_unreal.list_elements(row.detailData)) do
           context.record(property_number.read_integer(detail.SkillId, row_name .. ".SkillId"), label, "unknown")
