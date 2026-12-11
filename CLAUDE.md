@@ -1,9 +1,5 @@
 # CLAUDE.md — Better Effect Icons
 
-Three parts: **General** applies to any project, **Lua** to any Lua project, **Project** to this one only; where it
-overrides a General or Lua rule, it wins. General and Lua are the shared files imported below. Instructions never go in
-HTML comments; they're stripped before this file is loaded.
-
 @.claude/shared/general.md
 
 @.claude/shared/lua.md
@@ -266,10 +262,10 @@ In order of authority:
 
 ## Verification
 
-CI runs the Definition of done's steps 2, 4 and 5 (`stylua --check`, `busted --coverage` and `emmylua_check`). The
-coverage threshold in `ci.yml` covers the modules `.luacov` doesn't exclude; the excluded ones and the development
-tools run only in the game. Step 3 and everything the player sees are checks in the game by the user, on the junction
-(see "Commands"), listed in the PR's description; Claude then reads `UE4SS.log` for errors from the mod.
+CI runs the Definition of done's steps 2-5 (`stylua --check`, `busted --coverage` and `emmylua_check`). The coverage
+threshold in `ci.yml` covers the modules `.luacov` doesn't exclude; the excluded ones and the development tools run only
+in the game. That the mod loads in the game and everything the player sees are checks in the game by the user, on the
+junction (see "Commands"), listed in the PR's description; Claude then reads `UE4SS.log` for errors from the mod.
 
 The checklist of a PR that touches the mod asks for the self-check row after a map load (see "Commands"); Claude reads
 the result from `UE4SS.log`. It replaces the checks that the skill and status bar icons are as before, also after a map
