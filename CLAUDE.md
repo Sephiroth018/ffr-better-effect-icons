@@ -129,7 +129,9 @@ Confirmed in the running game with `skill_source_census`, except where marked.
   talk events' added abilities, `DT_ConsumablesItemData` (used and thrown) and the vision masteries' `ActiveSkill`
   entries.
 - `DT_BtlUnitAIParameter` holds the AI's skills of `Enemy`, `Boss`, `Vision` and `Beast` units, none `Playable`; a
-  row's `ID` is its unit's. Vision and Beast units are the party's summons (from the user).
+  row's `ID` is its unit's.
+- The census counts Vision and Beast units as the player's, the party's summons: the user's ruling, not shown by the
+  data. Constrict (500590) and Allure (500610) count as the player's only through Beast units' AI rows.
 - Not loaded after a map load: the tables of `SKILL_FEED_ITEM_DATA`, `SKILL_MIX_ITEM_DATA`,
   `MAGIC_SWORD_DETAIL_DATA` and `SKILL_FIGHT_DATA`.
 - `DT_UnitBattleCmd`, `DT_BtlSkillLoadUnitData` and `DT_SkillGeneralData`'s lists name no skill with a status effect
