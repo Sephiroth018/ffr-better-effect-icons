@@ -55,8 +55,8 @@ installs busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks'
   picks up changed Lua files of the linked folders.
 - **Test a conflict with another mod:** install it and run `checkout`; one that isn't installed can be copied into
   `ue4ss\DevMods` after `checkout`, and is deleted at the next swap.
-- **The development tools' panel:** Ctrl+F5 shows or hides it, Esc closes it, a left click on a row runs it; UE4SS.log
-  gets the row's output. Close it before a hot reload: a reload leaves the old panel on screen until the next map load.
+- **The development tools' panel:** Ctrl+F5 shows or hides it, Esc closes it, W and S move the highlight, F runs the
+  highlighted row; the panel's status line names the run, and UE4SS.log gets the row's output. Close it before a hot reload: a reload leaves the old panel on screen until the next map load.
 - **Probe the tooltips and a battle:** the row "Tooltip and battle probe" logs the skill tooltips on screen, in the
   menus too, and hooks their fill (`tooltip_probe`). In battle it then logs the focused skill with its effect rows and the effect rows their
   parameters name, each enemy's resistances to its status effects, and every unit's layout and continuing effects
@@ -234,16 +234,17 @@ Confirmed in the running game.
 
 ## Development tools' panel
 
-Seen working in another mod (Loadout Manager); to be confirmed in the running game.
+Confirmed in the running game.
 
 - A panel can be built from Lua: `UWidgetBlueprintLibrary:Create` of the class `/Script/UMG.UserWidget`, then a
   `WidgetTree` and its widgets made with `StaticConstructObject` and assigned to the user widget's `WidgetTree`.
-- With `SetInputMode_UIOnlyEx` and the player controller's `bShowMouseCursor`, the panel takes the input; UE4SS's key
-  binds still fire, the left mouse button included, and a row's `IsHovered()` tells which one a click is on.
-- A text block ignores the mouse by default, so `IsHovered()` stays false on it until its visibility is `Visible`.
-- `UButton`'s `OnClicked` has no known Lua binding in UE4SS 4.0.0, hence the key bind of the mouse.
-- The panel's module-level state, the open panel with its row widgets and their rows, is an exception to "No mutable
-  module-level state": the key binds that close it and run its rows have only that to find it by.
+- `UUserWidget:SetIsFocusable` can't be called from UE4SS (it reads as a `TrivialObject`); the property
+  `bIsFocusable` can be set.
+- The game hides the Windows mouse cursor: `bShowMouseCursor` and `SetInputMode_UIOnlyEx` don't bring it back, so the
+  panel can't be aimed at with the mouse. Hence W, S and F, the game's own keys for up, down and confirm.
+- The three pieces of the panel's module-level state are exceptions to "No mutable module-level state": the open panel,
+  since the key binds that close it and move its highlight have only that to find it by; the highlighted row, so that
+  the panel opens on the row last chosen; and the count of runs, so that each run changes the status line.
 
 ## Knowledge sources
 

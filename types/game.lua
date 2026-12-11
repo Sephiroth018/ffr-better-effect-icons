@@ -162,9 +162,6 @@ function UWidget:SetVisibility(InVisibility) end
 ---@return integer # `ESlateVisibility`.
 function UWidget:GetVisibility() end
 
----@return boolean
-function UWidget:IsHovered() end
-
 function UWidget:RemoveFromParent() end
 
 ---@class FVector2D
@@ -187,11 +184,17 @@ function UWidget:RemoveFromParent() end
 ---@field Minimum FVector2D
 ---@field Maximum FVector2D
 
+---@class FSlateColor
+---@field SpecifiedColor FLinearColor
+---@field ColorUseRule integer `ESlateColorStylingMode`.
+
 ---@class APlayerController : UObject
----@field bShowMouseCursor boolean
 
 ---@class UTextBlock : UWidget
 local UTextBlock = {}
+
+---@param InColorAndOpacity FSlateColor
+function UTextBlock:SetColorAndOpacity(InColorAndOpacity) end
 
 ---@param InText FText
 function UTextBlock:SetText(InText) end
