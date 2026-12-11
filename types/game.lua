@@ -388,6 +388,7 @@ function UCPP_VM_BtlCmdUnitSelect:IsMultiTarget() end
 ---@field SkillId integer
 
 ---@class FBTL_UNIT_AI_PARAMETER
+---@field ID integer
 ---@field fightSkillId integer
 ---@field chaseSkillId integer
 ---@field skillRandData1 TArray<FBTL_UNIT_AI_SKILL_RAND_DATA>

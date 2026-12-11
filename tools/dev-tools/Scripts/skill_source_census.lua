@@ -294,9 +294,14 @@ local SOURCES = {
         for _, rand_data in ipairs(dev_unreal.list_elements(row.skillRandData2)) do
           skill_ids[#skill_ids + 1] = property_number.read_integer(rand_data.SkillId, row_name .. ".skillRandData2")
         end
-        record_all(context, skill_ids, "unit AI", "enemy")
-        record_all(context, read_ids(row.counterSkillIdList, row_name .. ".counterSkillIdList"), "unit AI", "enemy")
-        record_all(context, read_ids(row.highRiskSkillIdList, row_name .. ".highRiskSkillIdList"), "unit AI", "enemy")
+        for _, skill_id in ipairs(read_ids(row.counterSkillIdList, row_name .. ".counterSkillIdList")) do
+          skill_ids[#skill_ids + 1] = skill_id
+        end
+        for _, skill_id in ipairs(read_ids(row.highRiskSkillIdList, row_name .. ".highRiskSkillIdList")) do
+          skill_ids[#skill_ids + 1] = skill_id
+        end
+        -- Assumed: a row's id is its unit's.
+        record_for_unit(context, skill_ids, "unit AI", property_number.read_integer(row.ID, row_name .. ".ID"))
       end)
     end,
   },
