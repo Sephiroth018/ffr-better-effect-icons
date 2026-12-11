@@ -12,26 +12,28 @@ local skill_source_census = {}
 ---Whose a source is: the player's, enemies', or not known.
 ---@alias SkillSide "player" | "enemy" | "unknown"
 
--- eUnitCategory's names, by value.
-local UNIT_CATEGORY_NAMES = {
-  [1] = "Playable",
-  [2] = "Enemy",
-  [3] = "Boss",
-  [4] = "Vision",
-  [5] = "Beast",
-  [6] = "Uncategorized",
-  [7] = "Test",
+---@class UnitCategory
+---@field name string
+---@field side SkillSide
+
+-- eUnitCategory's values; Vision and Beast units are the party's summons.
+---@type table<integer, UnitCategory?>
+local UNIT_CATEGORIES = {
+  [1] = { name = "Playable", side = "player" },
+  [2] = { name = "Enemy", side = "enemy" },
+  [3] = { name = "Boss", side = "enemy" },
+  [4] = { name = "Vision", side = "player" },
+  [5] = { name = "Beast", side = "player" },
+  [6] = { name = "Uncategorized", side = "unknown" },
+  [7] = { name = "Test", side = "unknown" },
 }
----@type table<integer, SkillSide?>
--- Vision and Beast units are the party's summons.
-local SIDE_BY_UNIT_CATEGORY = { [1] = "player", [2] = "enemy", [3] = "enemy", [4] = "player", [5] = "player" }
 -- eVisionMasteryParameterType's ActiveSkill.
 local VISION_MASTERY_ACTIVE_SKILL = 1
 
 ---What a census source reads besides its own tables.
 ---@class SourceContext
 ---@field unit_category_by_id table<integer, integer?> `eUnitCategory` by unit id.
----@field tables_by_struct_name table<string, UDataTable[]?>
+---@field unit_ids_by_level_param_id table<integer, integer[]?>
 ---@field record fun(skill_id: integer, label: string, side: SkillSide) Records that the source names the skill.
 
 ---A data source that may name skills: a row struct and how to read skill ids from its tables.
@@ -52,34 +54,18 @@ end
 
 ---@param context SourceContext
 ---@param unit_id integer
----@return string # The unit's category, for a label.
-local function describe_unit(context, unit_id)
-  local category = context.unit_category_by_id[unit_id]
-  if not category then
-    return "units not in a unit table"
-  end
-  return (UNIT_CATEGORY_NAMES[category] or ("category %d"):format(category)) .. " units"
-end
-
----@param context SourceContext
----@param unit_id integer
+---@return string unit_description The unit's category, for a label.
 ---@return SkillSide
-local function read_unit_side(context, unit_id)
-  local category = context.unit_category_by_id[unit_id]
-  return category and SIDE_BY_UNIT_CATEGORY[category] or "unknown"
-end
-
----Records skills a source gives a unit; their side is the unit's.
----@param context SourceContext
----@param skill_ids integer[]
----@param label string
----@param unit_id integer
-local function record_for_unit(context, skill_ids, label, unit_id)
-  local unit_label = ("%s of %s"):format(label, describe_unit(context, unit_id))
-  local side = read_unit_side(context, unit_id)
-  for _, skill_id in ipairs(skill_ids) do
-    context.record(skill_id, unit_label, side)
+local function describe_unit(context, unit_id)
+  local category_value = context.unit_category_by_id[unit_id]
+  if not category_value then
+    return "units not in a unit table", "unknown"
   end
+  local category = UNIT_CATEGORIES[category_value]
+  if not category then
+    return ("category %d units"):format(category_value), "unknown"
+  end
+  return category.name .. " units", category.side
 end
 
 ---@param context SourceContext
@@ -92,6 +78,16 @@ local function record_all(context, skill_ids, label, side)
   end
 end
 
+---Records skills a source gives a unit; their side is the unit's.
+---@param context SourceContext
+---@param skill_ids integer[]
+---@param label string
+---@param unit_id integer
+local function record_for_unit(context, skill_ids, label, unit_id)
+  local unit_description, side = describe_unit(context, unit_id)
+  record_all(context, skill_ids, ("%s of %s"):format(label, unit_description), side)
+end
+
 ---@param context SourceContext
 ---@param init_units TArray<FSaveData_InitUnitData>
 ---@param label string
@@ -102,50 +98,30 @@ local function record_init_units(context, init_units, label)
   end
 end
 
----Maps a level list's ids to the skills its level tables add, each level table read once.
----@param context SourceContext
----@return table<integer, integer[]?>
-local function map_level_up_skill_ids(context)
-  ---@type table<integer, integer[]?>
-  local skill_ids_by_level_param_id = {}
-  local followed_count = 0
-  for _, list_table in ipairs(context.tables_by_struct_name["UNIT_LEVEL_PARAMETER_LIST"] or {}) do
-    -- The table's row struct is the one it's listed under.
-    local level_list = list_table --[[@as GameDataTable<FUNIT_LEVEL_PARAMETER_LIST>]]
-    level_list:ForEachRow(function(row_name, row)
-      local level_param_id = property_number.read_integer(row.ID, row_name .. ".ID")
-      local skill_ids = {}
-      if row.DataTable:IsValid() then
-        followed_count = followed_count + 1
-        -- A level list row's table holds level rows.
-        local level_table = row.DataTable --[[@as GameDataTable<FUNIT_LEVEL_PARAMETER>]]
-        level_table:ForEachRow(function(level_row_name, level_row)
-          for _, skill_id in ipairs(read_ids(level_row.AddSkills, level_row_name .. ".AddSkills")) do
-            skill_ids[#skill_ids + 1] = skill_id
-          end
-        end)
-      else
-        dev_log.write(("level list row %s: its level table isn't loaded"):format(row_name))
-      end
-      skill_ids_by_level_param_id[level_param_id] = skill_ids
-    end)
-  end
-  dev_log.write(("level tables followed: %d"):format(followed_count))
-  return skill_ids_by_level_param_id
-end
-
 -- The casts in the sources' collect functions are to the table the row struct names.
 ---@type SkillSource[]
 local SOURCES = {
   {
-    row_struct_name = "UNIT_PARAMETER",
+    -- Level-ups: a level list row names the level table of the units whose LevelParamId is its id.
+    row_struct_name = "UNIT_LEVEL_PARAMETER_LIST",
     collect = function(data_table, context)
-      local skill_ids_by_level_param_id = map_level_up_skill_ids(context)
-      local unit_table = data_table --[[@as GameDataTable<FUNIT_PARAMETER>]]
-      unit_table:ForEachRow(function(row_name, row)
-        local unit_id = property_number.read_integer(row.ID, row_name .. ".ID")
-        local level_param_id = property_number.read_integer(row.LevelParamId, row_name .. ".LevelParamId")
-        record_for_unit(context, skill_ids_by_level_param_id[level_param_id] or {}, "level-ups", unit_id)
+      local level_list = data_table --[[@as GameDataTable<FUNIT_LEVEL_PARAMETER_LIST>]]
+      level_list:ForEachRow(function(row_name, row)
+        local unit_ids = context.unit_ids_by_level_param_id[property_number.read_integer(row.ID, row_name .. ".ID")]
+        if not unit_ids then
+          return
+        end
+        if not row.DataTable:IsValid() then
+          dev_log.write(("level list row %s: its level table isn't loaded"):format(row_name))
+          return
+        end
+        local level_table = row.DataTable --[[@as GameDataTable<FUNIT_LEVEL_PARAMETER>]]
+        level_table:ForEachRow(function(level_row_name, level_row)
+          local skill_ids = read_ids(level_row.AddSkills, level_row_name .. ".AddSkills")
+          for _, unit_id in ipairs(unit_ids) do
+            record_for_unit(context, skill_ids, "level-ups", unit_id)
+          end
+        end)
       end)
     end,
   },
@@ -285,24 +261,23 @@ local SOURCES = {
     collect = function(data_table, context)
       local ai_table = data_table --[[@as GameDataTable<FBTL_UNIT_AI_PARAMETER>]]
       ai_table:ForEachRow(function(row_name, row)
-        local skill_ids = {
+        -- A row's id is its unit's.
+        local unit_id = property_number.read_integer(row.ID, row_name .. ".ID")
+        ---@param skill_ids integer[]
+        local function record_ai_skills(skill_ids)
+          record_for_unit(context, skill_ids, "unit AI", unit_id)
+        end
+        record_ai_skills({
           property_number.read_integer(row.fightSkillId, row_name .. ".fightSkillId"),
           property_number.read_integer(row.chaseSkillId, row_name .. ".chaseSkillId"),
-        }
-        for _, rand_data in ipairs(dev_unreal.list_elements(row.skillRandData1)) do
-          skill_ids[#skill_ids + 1] = property_number.read_integer(rand_data.SkillId, row_name .. ".skillRandData1")
+        })
+        for _, rand_data_list in ipairs({ row.skillRandData1, row.skillRandData2 }) do
+          for _, rand_data in ipairs(dev_unreal.list_elements(rand_data_list)) do
+            record_ai_skills({ property_number.read_integer(rand_data.SkillId, row_name .. ".skillRandData") })
+          end
         end
-        for _, rand_data in ipairs(dev_unreal.list_elements(row.skillRandData2)) do
-          skill_ids[#skill_ids + 1] = property_number.read_integer(rand_data.SkillId, row_name .. ".skillRandData2")
-        end
-        for _, skill_id in ipairs(read_ids(row.counterSkillIdList, row_name .. ".counterSkillIdList")) do
-          skill_ids[#skill_ids + 1] = skill_id
-        end
-        for _, skill_id in ipairs(read_ids(row.highRiskSkillIdList, row_name .. ".highRiskSkillIdList")) do
-          skill_ids[#skill_ids + 1] = skill_id
-        end
-        -- Assumed: a row's id is its unit's.
-        record_for_unit(context, skill_ids, "unit AI", property_number.read_integer(row.ID, row_name .. ".ID"))
+        record_ai_skills(read_ids(row.counterSkillIdList, row_name .. ".counterSkillIdList"))
+        record_ai_skills(read_ids(row.highRiskSkillIdList, row_name .. ".highRiskSkillIdList"))
       end)
     end,
   },
@@ -402,7 +377,7 @@ function skill_source_census.run()
   ---@type SourceContext
   local context = {
     unit_category_by_id = {},
-    tables_by_struct_name = tables_by_struct_name,
+    unit_ids_by_level_param_id = {},
     record = function(skill_id, label, side)
       -- The sources name every skill; only those of the census are recorded.
       if is_census_skill[skill_id] then
@@ -413,18 +388,23 @@ function skill_source_census.run()
   for _, unit_table in ipairs(tables_by_struct_name["UNIT_PARAMETER"] or {}) do
     local units = unit_table --[[@as GameDataTable<FUNIT_PARAMETER>]]
     units:ForEachRow(function(row_name, row)
-      context.unit_category_by_id[property_number.read_integer(row.ID, row_name .. ".ID")] =
-        property_number.read_integer(row.Category, row_name .. ".Category")
+      local unit_id = property_number.read_integer(row.ID, row_name .. ".ID")
+      context.unit_category_by_id[unit_id] = property_number.read_integer(row.Category, row_name .. ".Category")
+      local level_param_id = property_number.read_integer(row.LevelParamId, row_name .. ".LevelParamId")
+      local unit_ids = context.unit_ids_by_level_param_id[level_param_id] or {}
+      unit_ids[#unit_ids + 1] = unit_id
+      context.unit_ids_by_level_param_id[level_param_id] = unit_ids
     end)
   end
   for _, source in ipairs(SOURCES) do
     local tables = tables_by_struct_name[source.row_struct_name]
     if not tables then
       dev_log.write(("source %s: no table loaded"):format(source.row_struct_name))
-    end
-    for _, data_table in ipairs(tables or {}) do
-      dev_log.write(("source %s: %s"):format(source.row_struct_name, data_table:GetFullName()))
-      source.collect(data_table, context)
+    else
+      for _, data_table in ipairs(tables) do
+        dev_log.write(("source %s: %s"):format(source.row_struct_name, data_table:GetFullName()))
+        source.collect(data_table, context)
+      end
     end
   end
 
