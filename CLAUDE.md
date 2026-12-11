@@ -62,9 +62,10 @@ installs busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks'
   `tooltip_probe`, an exception to "No mutable module-level state": `RegisterHook` adds a second hook on a second call.
 - **Self-check the mod's changes:** Ctrl+F6 after a map load logs PASS or FAIL for each check of the data the mod
   writes (`self_check` of the development tools).
-- **Census of skill effect targets:** Ctrl+F7 after a map load lists the skills whose icon is a status effect icon
-  (`skill_icon_census`), then logs who the skills' status effects target (`skill_effect_census` of the development
-  tools).
+- **Census of skill effect targets and sources:** Ctrl+F7 after a map load lists the skills whose icon is a status
+  effect icon (`skill_icon_census`), then logs who the skills' status effects target (`skill_effect_census`), then
+  which data sources name the skills, and so whether the player, enemies or both use them (`skill_source_census` of
+  the development tools).
 - **Dry run of a release:** `gh workflow run release.yml --ref <branch>` builds the release zip and the notes from the
   branch, as the run's artifact `release`, and publishes nothing; `gh run download <run id> --name release` fetches it.
   A ready PR that changes `release.yml` runs it too.
@@ -86,7 +87,8 @@ installs busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks'
   class it names, a `TArray` element's or `TMap` value's `get()` to its struct or object (a canvas's `Slots` element to
   `UCanvasPanelSlot`), a hook's context to the `RemoteUnrealParam` UE4SS passes, the prediction appearance's outer's
   outer to the prediction widget, a canvas child to the class its name was checked against, a widget to the class `IsA`
-  checked, a widget tree's outer to its user widget, the widget library's `Create` to the class it's given, and
+  checked, a widget tree's outer to its user widget, the widget library's `Create` to the class it's given, a
+  `UDataTable` to the `GameDataTable` of the row struct its `RowStruct` names or a field types it with, and
   `UEnum:GetNameByValue`'s result, which the vendored definitions leave out, to `FName`.
 - **Game files are never copied into this repository**, and neither are other mods' files.
 
@@ -114,6 +116,27 @@ Confirmed in the running game.
   own has entries with a status effect.
 - The skills with a `statusCondition` of their own (Gravity, Graviga, Gravija) have no effect row for it, so no
   duration or application chance is known for them.
+
+## Skill sources
+
+Confirmed in the running game with `skill_source_census`, except where marked.
+
+- No `FSKILL_DATA` field says who uses a skill; the rows of other tables that name its id do.
+- A DataTable's `RowStruct` reads from Lua, named without the C++ prefix `F` (`SKILL_DATA`). The census finds its
+  tables by that name among `FindAllOf("DataTable")`, composite tables included, since their paths are many.
+- The player's sources: the level tables of `DT_UnitParameter`'s `Playable` units (`AddSkills`, through the
+  `DataTable` of the level list row their `LevelParamId` names), the starting units of `DT_InitGameSaveData`, the
+  talk events' added abilities, `DT_ConsumablesItemData` (used and thrown) and the vision masteries' `ActiveSkill`
+  entries.
+- `DT_BtlUnitAIParameter` holds the AI's skills of `Enemy`, `Boss`, `Vision` and `Beast` units, none `Playable`; a
+  row's `ID` is its unit's. Vision and Beast units are the party's summons (from the user).
+- Not loaded after a map load: the tables of `SKILL_FEED_ITEM_DATA`, `SKILL_MIX_ITEM_DATA`,
+  `MAGIC_SWORD_DETAIL_DATA` and `SKILL_FIGHT_DATA`.
+- `DT_UnitBattleCmd`, `DT_BtlSkillLoadUnitData` and `DT_SkillGeneralData`'s lists name no skill with a status effect
+  icon but Royal Guard, which a vision mastery gives too.
+- Most skills with a status effect icon are one side's only: about a fifth, the basic white and black magic and some
+  knives, are both the player's and enemies'. Mega Berserk (235080) has no source; assumed: a boss's AI blueprint
+  (`BP_BtlUnitAI_*`) names it.
 
 ## Status bar
 
