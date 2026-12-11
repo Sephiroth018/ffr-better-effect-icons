@@ -113,12 +113,14 @@ local function open(rows)
     return
   end
   local panel = build_panel(player_controller, widget_blueprint_library, rows)
+  -- The widget to focus must be focusable, which a plain user widget isn't. SetIsFocusable isn't a function UE4SS can
+  -- call in this game.
+  panel.widget.bIsFocusable = true
+  -- Kept before it's shown, so that the panel can be closed even if a call below fails.
+  open_panel = panel
   panel.widget:AddToViewport(VIEWPORT_Z_ORDER)
-  -- The widget to focus must be focusable, which a plain user widget isn't.
-  panel.widget:SetIsFocusable(true)
   widget_blueprint_library:SetInputMode_UIOnlyEx(player_controller, panel.widget, DO_NOT_LOCK_MOUSE, false)
   player_controller.bShowMouseCursor = true
-  open_panel = panel
 end
 
 local function close()

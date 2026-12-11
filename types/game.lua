@@ -209,13 +209,11 @@ function UTextBlock:SetText(InText) end
 
 ---@class UUserWidget : UWidget
 ---@field WidgetTree UWidgetTree
+---@field bIsFocusable boolean
 local UUserWidget = {}
 
 ---@param ZOrder integer
 function UUserWidget:AddToViewport(ZOrder) end
-
----@param bIsFocusable boolean
-function UUserWidget:SetIsFocusable(bIsFocusable) end
 
 ---@class UBorder : UPanelWidget
 local UBorder = {}
