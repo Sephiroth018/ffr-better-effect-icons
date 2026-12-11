@@ -247,8 +247,8 @@ Confirmed in the running game.
 - The three pieces of the panel's module-level state are exceptions to "No mutable module-level state": the open panel,
   since the key binds that close it and move its highlight have only that to find it by; the highlighted row, so that
   the panel opens on the row last chosen; and the count of runs, so that each run changes the status line.
-- A deliberate limitation: a hot reload while the panel is open leaves the old panel on screen, without its key binds,
-  until the next map load; Ctrl+F5 twice gives the input back. Close the panel before a reload.
+- A deliberate limitation, assumed from the code: a hot reload while the panel is open leaves the old panel on screen,
+  without its key binds, until the next map load; Ctrl+F5 twice gives the input back. Close the panel before a reload.
 
 ## Knowledge sources
 

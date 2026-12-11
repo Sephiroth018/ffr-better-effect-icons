@@ -218,11 +218,15 @@ local UUserWidget = {}
 ---@param ZOrder integer
 function UUserWidget:AddToViewport(ZOrder) end
 
----@class UBorder : UPanelWidget
-local UBorder = {}
+---A panel with one child.
+---@class UContentWidget : UPanelWidget
+local UContentWidget = {}
 
 ---@param Content UWidget
-function UBorder:SetContent(Content) end
+function UContentWidget:SetContent(Content) end
+
+---@class UBorder : UContentWidget
+local UBorder = {}
 
 ---@param InBrushColor FLinearColor
 function UBorder:SetBrushColor(InBrushColor) end
