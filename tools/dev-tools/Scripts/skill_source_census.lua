@@ -23,7 +23,8 @@ local UNIT_CATEGORY_NAMES = {
   [7] = "Test",
 }
 ---@type table<integer, SkillSide?>
-local SIDE_BY_UNIT_CATEGORY = { [1] = "player", [2] = "enemy", [3] = "enemy" }
+-- Vision and Beast units are the party's summons.
+local SIDE_BY_UNIT_CATEGORY = { [1] = "player", [2] = "enemy", [3] = "enemy", [4] = "player", [5] = "player" }
 -- eVisionMasteryParameterType's ActiveSkill.
 local VISION_MASTERY_ACTIVE_SKILL = 1
 
