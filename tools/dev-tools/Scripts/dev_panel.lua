@@ -206,12 +206,15 @@ end
 local function run_highlighted_row(panel)
   local row = read_highlighted_row_widget(panel).row
   run_count = run_count + 1
-  dev_log.write("runs " .. row.label)
+  -- The markers enclose the run's output in the log, with the status line's run number.
+  local marker_prefix = ("===== run %d: %s, "):format(run_count, row.label)
+  dev_log.write(marker_prefix .. "start =====")
   -- The panel shows the failure; the log gets the error.
   local has_run, error_message = xpcall(row.run, debug.traceback)
   if not has_run then
     dev_log.write(row.label .. " failed: " .. tostring(error_message))
   end
+  dev_log.write(marker_prefix .. (has_run and "end" or "failed") .. " =====")
   panel.status_text_block:SetText(
     FText(("Run %d: %s %s"):format(run_count, row.label, has_run and "ran" or "failed, see UE4SS.log"))
   )
