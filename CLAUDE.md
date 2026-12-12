@@ -52,19 +52,21 @@ installs busted and LuaCov; Lua's `bin` folder and the `bin` folder of LuaRocks'
 - **Test a conflict with another mod:** install it and run `checkout`; one that isn't installed can be copied into
   `ue4ss\DevMods` after `checkout`, and is deleted at the next swap.
 - **The development tools' panel:** Ctrl+F5 shows or hides it, Esc closes it, W and S move the highlight, F runs the
-  highlighted row; the panel's status line names the run, and `UE4SS.log` gets the row's output.
-- **Probe the tooltips and a battle:** the row "Tooltip and battle probe" logs the skill tooltips on screen, in the
-  menus too, and hooks their fill (`tooltip_probe`). In battle it then logs the focused skill with its effect rows and
-  the effect rows their parameters name, each enemy's resistances to its status effects, and every unit's layout and
-  continuing effects with their turns left (`resist_probe` of the development tools). The hooked paths are
-  module-level state of `tooltip_probe`, an exception to "No mutable module-level state": `RegisterHook` adds a second
-  hook on a second call.
+  highlighted row; the panel's status line names the run, and `UE4SS.log` gets the row's output between the markers
+  `===== run <n>: <row>, start =====` and `..., end =====`, or `..., failed =====` after a failed run's error. `<n>` is
+  the status line's run number.
 - **Self-check the mod's changes:** the row "Self-check" after a map load logs PASS or FAIL for each check of the data
   the mod writes (`self_check` of the development tools).
-- **Census of skill effect targets and sources:** the row "Censuses" after a map load lists the skills whose icon is a
-  status effect icon (`skill_icon_census`), then logs who the skills' status effects target (`skill_effect_census`),
-  then which data sources name the skills, and so whether the player, enemies or both use them (`skill_source_census`
-  of the development tools).
+- **Probe the tooltips and a battle:** the row "Tooltip probe" logs the skill tooltips on screen, in the menus too, and
+  hooks their fill (`tooltip_probe`); the hooks log on later fills, outside the run's markers. The row "Battle probe"
+  logs, in battle, the focused skill with its effect rows and the effect rows their parameters name, each enemy's
+  resistances to its status effects, and every unit's layout and continuing effects with their turns left
+  (`resist_probe` of the development tools). The hooked paths are module-level state of `tooltip_probe`, an exception
+  to "No mutable module-level state": `RegisterHook` adds a second hook on a second call.
+- **Census of skill effect targets and sources:** after a map load, the row "Skill icon census" lists the skills whose
+  icon is a status effect icon (`skill_icon_census`), "Skill effect census" logs who the skills' status effects target
+  (`skill_effect_census`), and "Skill source census" which data sources name the skills, and so whether the player,
+  enemies or both use them (`skill_source_census` of the development tools).
 - **Dry run of a release:** `gh workflow run release.yml --ref <branch>` builds the release zip and the notes from the
   branch, as the run's artifact `release`, and publishes nothing; `gh run download <run id> --name release` fetches it.
   A ready PR that changes `release.yml` runs it too.

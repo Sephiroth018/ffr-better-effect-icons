@@ -1,6 +1,5 @@
--- The development tools: a second UE4SS mod that reads the mod's modules. Ctrl+F5 shows a panel whose rows run the
--- tooltip probe, then in battle the resist probe; the self-check; and the list of the skills with a status effect
--- icon, then the skill effect and skill source censuses.
+-- The development tools: a second UE4SS mod that reads the mod's modules. Ctrl+F5 shows a panel with a row for each
+-- tool: the self-check, the tooltip and battle probes, and the skill icon, skill effect and skill source censuses.
 
 -- The source of this file is its path, as UE4SS loaded it from the development tools' folder in Mods.
 local script_info = debug.getinfo(1, "S")
@@ -24,21 +23,10 @@ local tooltip_probe = require("tooltip_probe")
 
 dev_log.write("reads the mod's modules from " .. mod_scripts_folder)
 dev_panel.register({
-  {
-    label = "Tooltip and battle probe",
-    run = function()
-      -- Two calls, so that an error in one probe leaves the other running.
-      ExecuteInGameThread(tooltip_probe.log_tooltips)
-      ExecuteInGameThread(resist_probe.log_battle)
-    end,
-  },
   { label = "Self-check", run = self_check.run },
-  {
-    label = "Censuses",
-    run = function()
-      skill_icon_census.run()
-      skill_effect_census.run()
-      skill_source_census.run()
-    end,
-  },
+  { label = "Tooltip probe", run = tooltip_probe.log_tooltips },
+  { label = "Battle probe", run = resist_probe.log_battle },
+  { label = "Skill icon census", run = skill_icon_census.run },
+  { label = "Skill effect census", run = skill_effect_census.run },
+  { label = "Skill source census", run = skill_source_census.run },
 })
